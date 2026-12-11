@@ -15,7 +15,7 @@ function renderDrawer(){
   <button class="d-item" onclick="closeDrawer();A.genCode()">${ic('share',20)} Gerar código de sync</button>
   <button class="d-item" onclick="closeDrawer();A.openAccount(S.profile.email?'login':'create')">${ic('user',20)} ${p.email?'Trocar conta':'Criar conta'}</button>
   <button class="d-item" onclick="A.toggleMute();closeDrawer()">${ic(S.muted?'volumeoff':'volume',20)} Voz: ${S.muted?'desligada':'ligada'}</button>
-  <div class="muted" style="font-size:11px;text-align:center;margin-top:14px">NEXUS OS · v2</div>`;
+  <div class="muted" style="font-size:11px;text-align:center;margin-top:14px">NEXUS OS · v2.4</div>`;
   renderMascots();
   updateInstallButtons();
 }

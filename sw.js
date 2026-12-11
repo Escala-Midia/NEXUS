@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='nexus-os-v2.3.0';
+const VERSION='nexus-os-v2.4.0';
 const CORE=['./','index.html','styles.css','core.js','mascots.js','assistant.js','sync.js','tabs.js','guide.js','main.js','manifest.json','icon.svg','icon-192.png','icon-512.png'];
 
 self.addEventListener('install',e=>{
@@ -30,8 +30,5 @@ self.addEventListener('fetch',e=>{
     return;
   }
 
-  e.respondWith(caches.match(req).then(hit=>{
-    const net=fetch(req).then(r=>{if(r&&r.ok){const cp=r.clone();caches.open(VERSION).then(c=>c.put(req,cp))}return r}).catch(()=>hit);
-    return hit||net;
-  }));
+  e.respondWith(fetch(req).then(r=>{if(r&&r.ok){const cp=r.clone();caches.open(VERSION).then(c=>c.put(req,cp))}return r}).catch(()=>caches.match(req,{ignoreSearch:true})));
 });
