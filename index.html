@@ -1,257 +1,53 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <title>NEXUS OS</title>
-<link href="https://cdn.tailwindcss.com" rel="stylesheet">
-<style>
-:root {
-  --bg-primary: #040507;
-  --glass-bg: rgba(12,16,20,0.65);
-  --glass-border-top: 1px solid rgba(0,255,102,0.35);
-  --glass-border-left: 1px solid rgba(255,255,255,0.12);
-  --glass-border-bottom: 1px solid rgba(0,0,0,0.6);
-  --neon-green: #00FF66;
-  --neon-pink: #FF2E93;
-  --neon-gold: #F5D08A;
-}
-html,body {
-  margin:0;
-  padding:0;
-  height:100%;
-  font-family: 'Inter', sans-serif;
-  background: var(--bg-primary);
-  color: #fff;
-  overflow-x:hidden;
-}
-#app {
-  display:flex;
-  flex-direction:column;
-  min-height:100vh;
-}
-header {
-  background: var(--glass-bg);
-  backdrop-filter: blur(24px) saturate(180%);
-  border-top: var(--glass-border-top);
-  border-left: var(--glass-border-left);
-  border-bottom: var(--glass-border-bottom);
-  padding:0.75rem;
-  position:relative;
-  z-index:10;
-}
-#drawer {
-  width:260px;
-  background: var(--glass-bg);
-  backdrop-filter: blur(12px);
-  padding:1rem;
-  position:fixed;
-  left:-260px;
-  top:0;
-  height:100vh;
-  transition:left .3s ease;
-  box-shadow:0 12px 40px -8px rgba(0,0,0,0.85);
-}
-#drawer.open {
-  left:0;
-}
-#drawer .menu-item {
-  @apply py-2 px-4 rounded hover:bg-gray-800;
-}
-#drawer .profile-section {
-  @apply mb-4 flex items-center gap-2;
-}
-#drawer .profile-section img {
-  width:48px;
-  height:48px;
-  border-radius:50%;
-}
-#drawer .rename-input {
-  @apply w-full border-none focus:ring-2 focus:ring-neon-green;
-}
-#drawer .rename-input:focus {
-  outline:none;
-}
-#floating-widget {
-  position:fixed;
-  right:1rem;
-  bottom:1rem;
-  width:120px;
-  height:120px;
-  background: var(--glass-bg);
-  backdrop-filter: blur(12px);
-  border-radius:9999px;
-  box-shadow:0 12px 40px -8px rgba(0,0,0,0.85),0 0 24px var(--neon-green);
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  cursor:grab;
-  user-select:none;
-  transition:transform .2s;
-}
-#floating-widget.dragging {
-  cursor:grabbing;
-  transform:translateY(5px);
-}
-#floating-widget .mascot {
-  width:90%;
-  height:auto;
-}
-#main {
-  flex:1;
-  padding:1rem;
-}
-</style>
+<meta name="description" content="NEXUS OS: assistente pessoal com finanças, agenda 2027, cérebro em grafo e mascotes animados.">
+<meta name="theme-color" content="#040507">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NEXUS OS">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
 </head>
-<body class="bg-gray-900 text-white">
-
+<body data-theme="green">
+<div class="orb o1"></div><div class="orb o2"></div>
 <div id="app">
-  <header class="bg-white/80 backdrop-filter blur-sm">
-    <div class="container mx-auto flex justify-between items-center">
-      <h1 class="text-2xl font-bold">NEXUS OS</h1>
-      <button id="menu-toggle" class="text-gray-500 hover:text-gray-300">☰</button>
-    </div>
-  </header>
-
-  <div id="drawer" class="drawer">
-    <div class="profile-section">
-      <label for="masc-name-m" class="block">Nome Masculino:</label>
-      <input id="masc-name-m" type="text" class="rename-input" placeholder="NEXUS">
-    </div>
-    <div class="profile-section">
-      <label for="masc-name-f" class="block">Nome Feminino:</label>
-      <input id="masc-name-f" type="text" class="rename-input" placeholder="BIBI">
-    </div>
-    <div class="menu-item">Perfil</div>
-    <div class="menu-item">Configurações</div>
-    <div class="menu-item">Sair</div>
+  <aside id="drawer" class="glass" aria-label="Menu lateral"></aside>
+  <div id="scrim"></div>
+  <div class="main">
+    <header id="top" class="glass">
+      <button id="menu-btn" class="icon-btn" aria-label="Abrir menu"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg></button>
+      <div class="brand"><b>NEXUS</b> OS<small data-name>NEXUS</small></div>
+      <button class="btn install js-install" onclick="installApp()">BAIXAR APP</button>
+    </header>
+    <main id="tabs">
+      <section id="tab-chat" class="tab active"></section>
+      <section id="tab-wallet" class="tab"></section>
+      <section id="tab-calendar" class="tab"></section>
+      <section id="tab-brain" class="tab"></section>
+      <section id="tab-focus" class="tab"></section>
+      <section id="tab-shortcuts" class="tab"></section>
+      <section id="tab-settings" class="tab"></section>
+    </main>
   </div>
-
-  <main id="main" class="container mx-auto">
-    <h2 class="text-3xl font-bold mb-4">Bem‑vindo ao NEXUS OS</h2>
-    <p class="mb-4">Este é o ecossistema completo, pronto para uso imediato.</p>
-
-    <!-- Floating Widget -->
-    <div id="floating-widget" class="draggable">
-      <svg class="mascot" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-        <!-- Cabeça -->
-        <circle cx="50" cy="50" r="45" fill="#11141A"/>
-        <!-- Topete (cabelo) -->
-        <path d="M30 20 C20 10 20 30 30 40" fill="#000"/>
-        <path d="M30 40 C25 30 25 20 30 15 C35 20 35 30 30 40" fill="#000"/>
-        <!-- Mechas neon verde -->
-        <rect x="45" y="35" width="10" height="10" fill="var(--neon-green)"/>
-        <!-- Óculos de sol -->
-        <ellipse cx="38" cy="45" rx="12" ry="6" fill="#000"/>
-        <ellipse cx="62" cy="45" rx="12" ry="6" fill="#000"/>
-        <rect x="35" y="42" width="30" height="6" fill="var(--neon-green)"/>
-      </svg>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-      <section class="p-4 bg-gray-800 rounded-lg shadow-lg">
-        <h3 class="text-xl font-semibold mb-2">Carteira</h3>
-        <p class="text-gray-300">Saldo: R$ 1.250,00</p>
-      </section>
-      <section class="p-4 bg-gray-800 rounded-lg shadow-lg">
-        <h3 class="text-xl font-semibold mb-2">Calendário 2027</h3>
-        <p class="text-gray-300">Próximo evento: 22/04/2027</p>
-      </section>
-      <section class="p-4 bg-gray-800 rounded-lg shadow-lg">
-        <h3 class="text-xl font-semibold mb-2">Cérebro</h3>
-        <p class="text-gray-300">Memórias vinculadas</p>
-      </section>
-    </div>
-  </main>
+  <nav id="bnav" class="glass" aria-label="Navegação principal"></nav>
 </div>
-
-<script>
-/* ---------- PWA Manifest ---------- */
-if ('manifest' in window) {
-  const link = document.createElement('link');
-  link.rel = 'manifest';
-  link.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify({
-    name: "NEXUS OS",
-    short_name: "NEXUS",
-    start_url: "./",
-    display: "standalone",
-    background_color: "#040507",
-    theme_color: "#00FF66",
-    icons: [
-      { "src": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCI+PHJlY3Qgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxMDAiIGZpbGw9IiNmZmYiIGZvbnQtZmFtaWx5PSJIZXJnIi8+PC9zdmc+" },
-      { "src": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCI+PHJlY3Qgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxMDAiIGZpbGw9IiNmZmYiIGZvbnQtZmFtaWx5PSJIZXJnIi8+PC9zdmc+" }
-    ]
-  }));
-  document.head.appendChild(link);
-}
-
-/* ---------- Service Worker ---------- */
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js')
-      .then(reg => console.log('SW registered', reg))
-      .catch(err => console.error('SW registration failed', err));
-  });
-}
-
-/* ---------- Draggable Floating Widget ---------- */
-const widget = document.getElementById('floating-widget');
-let isDragging = false;
-let offsetX = 0;
-let offsetY = 0;
-
-widget.addEventListener('pointerdown', (e) => {
-  isDragging = true;
-  const rect = widget.getBoundingClientRect();
-  offsetX = e.clientX - rect.left;
-  offsetY = e.clientY - rect.top;
-  widget.classList.add('dragging');
-});
-
-window.addEventListener('pointermove', (e) => {
-  if (!isDragging) return;
-  const x = e.clientX - offsetX;
-  const y = e.clientY - offsetY;
-  widget.style.left = `${x}px`;
-  widget.style.bottom = `${y}px`;
-});
-
-window.addEventListener('pointerup', () => {
-  isDragging = false;
-  widget.classList.remove('dragging');
-});
-
-/* ---------- Menu Toggle ---------- */
-document.getElementById('menu-toggle').addEventListener('click', () => {
-  const drawer = document.getElementById('drawer');
-  drawer.classList.toggle('open');
-});
-
-/* ---------- Rename Mascots ---------- */
-document.getElementById('masc-name-m').addEventListener('input', (e) => {
-  const newName = e.target.value.trim() || 'NEXUS';
-  localStorage.setItem('masc-name-m', newName);
-});
-
-document.getElementById('masc-name-f').addEventListener('input', (e) => {
-  const newName = e.target.value.trim() || 'BIBI';
-  localStorage.setItem('masc-name-f', newName);
-});
-
-window.addEventListener('DOMContentLoaded', () => {
-  const savedM = localStorage.getItem('masc-name-m');
-  const savedF = localStorage.getItem('masc-name-f');
-  if (savedM) document.getElementById('masc-name-m').value = savedM;
-  if (savedF) document.getElementById('masc-name-f').value = savedF;
-});
-</script>
-
-<!-- Service Worker (sw.js) – placeholder, can be replaced with real implementation -->
-<script type="module">
-  // This module registers a simple service worker that caches the app shell.
-  // In production replace the content with a proper sw.js file.
-  console.log('Service Worker placeholder loaded');
-</script>
-
+<div id="modal-root"></div>
+<div id="toast" class="glass"></div>
+<script src="core.js"></script>
+<script src="mascots.js"></script>
+<script src="assistant.js"></script>
+<script src="sync.js"></script>
+<script src="tabs.js"></script>
+<script src="main.js"></script>
 </body>
 </html>

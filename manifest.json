@@ -1,0 +1,24 @@
+{
+  "name": "NEXUS OS",
+  "short_name": "NEXUS OS",
+  "description": "Assistente pessoal com finanças, calendário 2027, cérebro em grafo e mascotes animados.",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#040507",
+  "theme_color": "#040507",
+  "lang": "pt-BR",
+  "categories": ["productivity", "finance", "utilities"],
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+  ],
+  "shortcuts": [
+    {"name": "Carteira", "url": "./index.html#wallet", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]},
+    {"name": "Calendário 2027", "url": "./index.html#calendar", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]}
+  ]
+}
