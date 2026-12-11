@@ -696,86 +696,110 @@ body.idle-frozen .mx .float{
   position:fixed;
   inset:0;
   z-index:200;
-  background:#000;
+  background:radial-gradient(circle at 50% 38%,rgba(var(--neon-rgb),.07),#000 62%);
   display:flex;
   flex-direction:column;
   align-items:center;
-  justify-content:center;
-  padding:24px;
+  justify-content:space-between;
+  padding:calc(var(--st) + 22px) 22px calc(var(--sb) + 22px);
   text-align:center;
   cursor:pointer;
   user-select:none;
   -webkit-user-select:none;
 }
+.idle-top{
+  width:100%;max-width:380px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  font-size:11.5px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;
+}
+.idle-live{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.idle-live i{width:7px;height:7px;border-radius:50%;background:var(--neon);box-shadow:0 0 8px var(--neon)}
 .idle-card{
   display:flex;
   flex-direction:column;
   align-items:center;
   gap:14px;
-  max-width:340px;
+  max-width:360px;
+  width:100%;
 }
 .idle-mx{
-  width:190px;
-  height:190px;
+  width:184px;
+  height:184px;
   aspect-ratio:1/1;
-  filter:drop-shadow(0 0 28px rgba(var(--neon-rgb),.22));
+  border-radius:50%;
+  padding:8px;
+  background:radial-gradient(circle,rgba(var(--neon-rgb),.10),transparent 70%);
+  filter:drop-shadow(0 0 26px rgba(var(--neon-rgb),.24));
 }
 .idle-name{
   font-family:'Space Grotesk',sans-serif;
-  font-size:24px;
+  font-size:22px;
   font-weight:700;
-  letter-spacing:.18em;
+  letter-spacing:.22em;
   color:var(--neon);
   text-transform:uppercase;
   text-shadow:0 0 18px rgba(var(--neon-rgb),.45);
 }
 .idle-rotator{
-  min-height:64px;
+  width:min(280px,88vw);
+  min-height:74px;
   display:flex;
   flex-direction:column;
   align-items:center;
   justify-content:center;
-  padding:10px 22px;
-  border-radius:18px;
+  padding:12px 24px;
+  border-radius:20px;
   background:rgba(255,255,255,.035);
-  border-top:1px solid rgba(255,255,255,.12);
-  border-bottom:1px solid rgba(0,0,0,.9);
-  transition:opacity .35s ease,transform .35s ease;
+  border-top:1px solid rgba(255,255,255,.14);
+  border-bottom:1px solid rgba(0,0,0,.92);
+  box-shadow:0 16px 32px -12px rgba(0,0,0,.95);
+  transition:opacity .32s ease,transform .32s ease;
 }
 .idle-rotator.fade{opacity:0;transform:translateY(4px)}
 .idle-rot-lbl{
-  font-size:11px;
+  font-size:10.5px;
   font-weight:600;
-  letter-spacing:.14em;
+  letter-spacing:.16em;
   text-transform:uppercase;
   color:var(--muted);
-  margin-bottom:3px;
+  margin-bottom:4px;
 }
 .idle-rot-val{
   font-family:'JetBrains Mono',monospace;
   font-variant-numeric:tabular-nums;
-  font-size:28px;
+  font-size:32px;
   font-weight:700;
   color:#f0f6f3;
   letter-spacing:.04em;
 }
+.idle-info-row{
+  display:flex;flex-wrap:wrap;gap:8px;justify-content:center;
+}
 .idle-sync-pill{
   font-size:11.5px;
   color:var(--muted);
-  padding:5px 12px;
+  padding:6px 12px;
   border-radius:999px;
   background:rgba(255,255,255,.03);
-  border:1px solid rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.08);
 }
+.idle-dock{
+  display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;
+  padding:8px 10px;border-radius:999px;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);
+}
+.idle-dock button{
+  min-height:38px;padding:0 14px;border-radius:999px;border:0;
+  background:rgba(255,255,255,.07);color:var(--text);
+  font:600 12.5px 'Inter',sans-serif;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.idle-dock button.prim{background:rgba(var(--neon-rgb),.22);color:var(--neon);border:1px solid rgba(var(--neon-rgb),.4)}
 .idle-hint{
-  position:fixed;
-  bottom:calc(var(--sb) + 24px);
-  left:50%;
-  transform:translateX(-50%);
-  font-size:12px;
+  font-size:11.5px;
   color:rgba(255,255,255,.35);
-  letter-spacing:.04em;
-  white-space:nowrap;
+  letter-spacing:.05em;
+  margin-top:6px;
 }
 </style>
 </head>
@@ -834,8 +858,12 @@ body.idle-frozen .mx .float{
   </form>
 </div>
 
-<!-- Tela AMOLED de Celular Inativo -->
+<!-- Tela AMOLED de Celular Inativo (StandBy Launcher) -->
 <div id="idle-screen" class="hidden" onclick="exitIdleMode()" role="button" tabindex="0" aria-label="Tela de celular inativo, toque para sair">
+  <div class="idle-top">
+    <span class="idle-live"><i></i> Modo Inativo</span>
+    <span id="idle-date" class="mono"></span>
+  </div>
   <div class="idle-card">
     <div id="idle-mx" class="idle-mx"></div>
     <div id="idle-name" class="idle-name">NEXUS</div>
@@ -843,9 +871,20 @@ body.idle-frozen .mx .float{
       <div id="idle-rot-lbl" class="idle-rot-lbl">Horário atual</div>
       <div id="idle-rot-val" class="idle-rot-val">00:00</div>
     </div>
-    <div id="idle-sync-pill" class="idle-sync-pill">Sistema congelado · aguardando evento</div>
+    <div class="idle-info-row">
+      <div id="idle-next-pill" class="idle-sync-pill hidden"></div>
+      <div id="idle-sync-pill" class="idle-sync-pill">CPU pausada · aguardando evento</div>
+    </div>
   </div>
-  <div class="idle-hint">Toque em qualquer lugar para despertar</div>
+  <div>
+    <div class="idle-dock" onclick="event.stopPropagation()">
+      <button class="prim" onclick="exitIdleMode()">Despertar</button>
+      <button onclick="exitIdleMode();go('chat');setTimeout(listen,180)">Falar</button>
+      <button onclick="exitIdleMode();go('focus')">Foco</button>
+      <button onclick="exitIdleMode();go('wallet')">Carteira</button>
+    </div>
+    <div class="idle-hint">Ou toque em qualquer lugar da tela</div>
+  </div>
 </div>
 
 <!-- Tela de bloqueio por PIN -->
@@ -1555,30 +1594,43 @@ function stopSpeak(){
   setState('idle');
 }
 const VOICE_PRESETS=[
-  {id:0,name:'Voz 1 · Natural',rate:1.13,pitch:1.00},
-  {id:1,name:'Voz 2 · Ágil',rate:1.18,pitch:1.05},
-  {id:2,name:'Voz 3 · Suave',rate:1.06,pitch:0.98},
-  {id:3,name:'Voz 4 · Grave',rate:1.10,pitch:0.93},
-  {id:4,name:'Voz 5 · Expressiva',rate:1.15,pitch:1.08}
+  {id:0,name:'Voz 1 · Natural',rate:1.12,pitch:1.00},
+  {id:1,name:'Voz 2 · Jovem/Ágil',rate:1.26,pitch:1.15},
+  {id:2,name:'Voz 3 · Calma',rate:0.94,pitch:0.96},
+  {id:3,name:'Voz 4 · Grave',rate:1.06,pitch:0.78},
+  {id:4,name:'Voz 5 · Expressiva',rate:1.18,pitch:1.24}
 ];
+let _cachedPtVoices=[];
 function scoreVoice(v){
   const nm=(v.name||'').toLowerCase(),lg=(v.lang||'').toLowerCase();
   let sc=0;
-  if(lg==='pt-br'||lg==='pt_br')sc+=60;
+  if(lg==='pt-br'||lg==='pt_br')sc+=70;
   else if(lg.startsWith('pt'))sc+=25;
   else return -1;
-  if(/natural|neural|online|enhanced|premium|wavenet|studio|siri/.test(nm))sc+=120;
-  if(/google|luciana|felipe|francisca|antonio|thalita|camila|fernanda|vitoria|daniel/.test(nm))sc+=50;
-  if(!/compact|espeak|festival/.test(nm))sc+=15;
+  if(v.localService)sc+=40;
+  if(/enhanced|premium|siri|natural|neural|google|luciana|felipe|francisca|antonio|thalita|camila|fernanda|vitoria|daniel/.test(nm))sc+=90;
+  if(/compact|espeak|festival/.test(nm))sc-=30;
   return sc;
 }
-function getPtVoices(){
+function refreshPtVoices(){
   if(!('speechSynthesis' in window))return [];
   const all=speechSynthesis.getVoices()||[];
-  return all.map(v=>({v,s:scoreVoice(v)})).filter(x=>x.s>=0).sort((a,b)=>b.s-a.s).map(x=>x.v);
+  _cachedPtVoices=all.map(v=>({v,s:scoreVoice(v)})).filter(x=>x.s>=0).sort((a,b)=>b.s-a.s).map(x=>x.v);
+  return _cachedPtVoices;
 }
-if('speechSynthesis' in window&&'onvoiceschanged' in speechSynthesis){
-  speechSynthesis.onvoiceschanged=()=>{if(curTab==='settings')renderSettings()};
+function getPtVoices(){
+  return _cachedPtVoices.length?_cachedPtVoices:refreshPtVoices();
+}
+function warmVoices(){
+  refreshPtVoices();
+  if('speechSynthesis' in window){
+    speechSynthesis.onvoiceschanged=()=>{
+      refreshPtVoices();
+      if(curTab==='settings')renderSettings();
+    };
+    setTimeout(()=>{if(!_cachedPtVoices.length){refreshPtVoices();if(curTab==='settings')renderSettings()}},300);
+    setTimeout(()=>{if(!_cachedPtVoices.length){refreshPtVoices();if(curTab==='settings')renderSettings()}},1100);
+  }
 }
 function pickVoiceForSlot(slot){
   const list=getPtVoices();
@@ -1593,27 +1645,30 @@ A.setVoiceSlot=function(slot){
   A.testVoice();
 };
 A.testVoice=function(){
-  const wasMuted=S.muted;
-  if(wasMuted)toast('Voz está silenciada — ative acima para ouvir');
+  if(S.muted)toast('Voz está silenciada — ative acima para ouvir');
   say('Olá! Eu sou '+activeName()+'.',true);
 };
 function say(text,speakIt){
   const fwSay=$('#fwp-say');if(fwSay)fwSay.textContent=text;
   if(!S.muted&&speakIt!==false&&'speechSynthesis' in window){
     try{
-      speechSynthesis.cancel();
-      const u=new SpeechSynthesisUtterance(text);
-      const {voice,preset}=pickVoiceForSlot(S.voiceSlot||0);
-      if(voice)u.voice=voice;
-      u.lang=(voice&&voice.lang)||'pt-BR';
-      const mascotOffset=S.profile.mascot==='bibi'?0.04:0;
-      u.pitch=Math.max(0.85,Math.min(1.25,preset.pitch+mascotOffset));
-      u.rate=preset.rate;
-      speaking=true;
-      setState('speaking');
-      u.onend=()=>{speaking=false;setState('idle')};
-      u.onerror=()=>{speaking=false;setState('idle')};
-      speechSynthesis.speak(u);
+      const wasBusy=speechSynthesis.speaking||speechSynthesis.pending;
+      if(wasBusy)speechSynthesis.cancel();
+      const speakNow=()=>{
+        const u=new SpeechSynthesisUtterance(text);
+        const {voice,preset}=pickVoiceForSlot(S.voiceSlot||0);
+        if(voice)u.voice=voice;
+        u.lang=(voice&&voice.lang)||'pt-BR';
+        const mascotOffset=S.profile.mascot==='bibi'?0.05:0;
+        u.pitch=Math.max(0.7,Math.min(1.4,preset.pitch+mascotOffset));
+        u.rate=preset.rate;
+        speaking=true;
+        setState('speaking');
+        u.onend=()=>{speaking=false;setState('idle')};
+        u.onerror=()=>{speaking=false;setState('idle')};
+        speechSynthesis.speak(u);
+      };
+      if(wasBusy)setTimeout(speakNow,45);else speakNow();
     }catch(e){setMood('speaking',1800)}
   }
 }
@@ -3063,7 +3118,17 @@ function enterIdleMode(){
   const mxEl=$('#idle-mx'),nmEl=$('#idle-name');
   if(mxEl)mxEl.innerHTML=mascotSVG(S.profile.mascot,'idle_');
   if(nmEl)nmEl.textContent=activeName().toUpperCase();
-  updateIdleDevicePing(cloudOn()?'Congelado · escutando outro aparelho (60s)':'Site congelado · economia máxima de CPU');
+  const dNow=new Date();
+  const idDate=$('#idle-date');if(idDate)idDate.textContent=WDS[dNow.getDay()]+', '+dNow.getDate()+' '+MONTHS[dNow.getMonth()].slice(0,3);
+  const nxtPill=$('#idle-next-pill');
+  if(nxtPill){
+    const tds=todayStr(dNow);
+    const ev=S.events.filter(e=>e.date>=tds).sort((a,b)=>a.date.localeCompare(b.date))[0];
+    if(P.run){nxtPill.textContent='Foco: '+fmtT(P.mode==='stopwatch'?P.sw:P.left);nxtPill.classList.remove('hidden')}
+    else if(ev){nxtPill.textContent='Agenda: '+ev.title.slice(0,22)+' ('+fmtDate(ev.date).slice(0,5)+')';nxtPill.classList.remove('hidden')}
+    else nxtPill.classList.add('hidden');
+  }
+  updateIdleDevicePing(cloudOn()?'Sync 60s ativo':'Economia máxima de CPU');
   updateIdleDisplay(false);
   clearInterval(idleIv);
   clearInterval(idleRotIv);
@@ -3237,6 +3302,7 @@ A.pinKey=async function(d){
   renderDrawer();
   renderBnav();
   applyNames();
+  warmVoices();
   $('#menu-btn').onclick=openDrawer;
   $('#scrim').onclick=closeDrawer;
   go('chat');
