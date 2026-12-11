@@ -112,7 +112,7 @@ A.testCloud=async function(){
 };
 A.saveCloudKeys=function(){
   S.keys.sbUrl=val('sb-url').trim();S.keys.sbKey=val('sb-key').trim();
-  S.keys.groq=val('k-groq').trim();S.keys.gemini=val('k-gemini').trim();
+  S.keys.groq=cleanKey(val('k-groq'));S.keys.gemini=cleanKey(val('k-gemini'));modelCache={};
   persist();
 };
 A.saveKeys=async function(){

@@ -172,26 +172,79 @@ function localParse(orig){
   return null;
 }
 
+let lastLLMErr='',modelCache={};
+function cleanKey(k){return String(k||'').trim().replace(/^["']|["']$/g,'')}
+async function errText(r){let t='';try{t=(await r.text()).replace(/\s+/g,' ').slice(0,140)}catch(e){}return r.status+(t?' - '+t:'')}
+
+async function groqModel(){
+  if(modelCache.groq)return modelCache.groq;
+  const pref=['llama-3.3-70b-versatile','llama-3.1-8b-instant','openai/gpt-oss-20b','openai/gpt-oss-120b'];
+  const r=await fetch('https://api.groq.com/openai/v1/models',{headers:{Authorization:'Bearer '+cleanKey(S.keys.groq)}});
+  if(!r.ok){lastLLMErr='Groq: '+await errText(r);return null}
+  const d=await r.json(),ids=(d.data||[]).map(m=>m.id);
+  const m=pref.find(x=>ids.indexOf(x)>=0)||ids.find(i=>/llama|gpt-oss|qwen|gemma/.test(i)&&!/whisper|guard|tts|prompt/.test(i));
+  if(!m){lastLLMErr='Groq: nenhum modelo de texto disponível';return null}
+  modelCache.groq=m;return m;
+}
+async function callGroq(sys,user,json,hist){
+  try{
+    const model=await groqModel();if(!model)return null;
+    const msgs=[{role:'system',content:sys}].concat(hist||[]).concat([{role:'user',content:user}]);
+    const body={model:model,messages:msgs,temperature:.4};
+    if(json)body.response_format={type:'json_object'};
+    const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+cleanKey(S.keys.groq)},body:JSON.stringify(body)});
+    if(!r.ok){lastLLMErr='Groq: '+await errText(r);if(r.status===400||r.status===404)delete modelCache.groq;return null}
+    const d=await r.json(),t=d.choices&&d.choices[0]&&d.choices[0].message.content;
+    if(t)return t;
+    lastLLMErr='Groq: resposta vazia';return null;
+  }catch(e){lastLLMErr='Groq: sem conexão ('+(e.message||e)+')';return null}
+}
+
+async function geminiModel(){
+  if(modelCache.gemini)return modelCache.gemini;
+  const pref=['gemini-2.5-flash','gemini-flash-latest','gemini-2.0-flash','gemini-1.5-flash'];
+  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key='+encodeURIComponent(cleanKey(S.keys.gemini)));
+  if(!r.ok){lastLLMErr='Gemini: '+await errText(r);return null}
+  const d=await r.json(),ok=(d.models||[]).filter(m=>(m.supportedGenerationMethods||[]).indexOf('generateContent')>=0).map(m=>m.name.replace('models/',''));
+  const m=pref.find(x=>ok.indexOf(x)>=0)||ok.find(i=>/flash/.test(i)&&!/image|tts|live|thinking|lite/.test(i))||ok[0];
+  if(!m){lastLLMErr='Gemini: nenhum modelo disponível';return null}
+  modelCache.gemini=m;return m;
+}
+async function callGemini(sys,user,json,hist){
+  try{
+    const model=await geminiModel();if(!model)return null;
+    const body={systemInstruction:{parts:[{text:sys}]},contents:(hist||[]).map(h=>({role:h.role==='assistant'?'model':'user',parts:[{text:h.content}]})).concat([{role:'user',parts:[{text:user}]}]),generationConfig:{temperature:.4}};
+    if(json)body.generationConfig.responseMimeType='application/json';
+    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent?key='+encodeURIComponent(cleanKey(S.keys.gemini)),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(!r.ok){lastLLMErr='Gemini: '+await errText(r);if(r.status===400||r.status===404)delete modelCache.gemini;return null}
+    const d=await r.json(),t=d.candidates&&d.candidates[0]&&d.candidates[0].content&&d.candidates[0].content.parts.map(p=>p.text).join('');
+    if(t)return t;
+    lastLLMErr='Gemini: resposta vazia ou bloqueada';return null;
+  }catch(e){lastLLMErr='Gemini: sem conexão ('+(e.message||e)+')';return null}
+}
 async function callLLM(sys,user,json,hist){
-  const msgs=[{role:'system',content:sys}].concat(hist||[]).concat([{role:'user',content:user}]);
-  if(S.keys.groq){
-    try{
-      const body={model:'llama-3.3-70b-versatile',messages:msgs,temperature:.4};
-      if(json)body.response_format={type:'json_object'};
-      const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+S.keys.groq},body:JSON.stringify(body)});
-      if(r.ok){const d=await r.json();const t=d.choices&&d.choices[0]&&d.choices[0].message.content;if(t)return t}
-    }catch(e){}
-  }
-  if(S.keys.gemini){
-    try{
-      const body={systemInstruction:{parts:[{text:sys}]},contents:(hist||[]).map(h=>({role:h.role==='assistant'?'model':'user',parts:[{text:h.content}]})).concat([{role:'user',parts:[{text:user}]}]),generationConfig:{temperature:.4}};
-      if(json)body.generationConfig.responseMimeType='application/json';
-      const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+encodeURIComponent(S.keys.gemini),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-      if(r.ok){const d=await r.json();const t=d.candidates&&d.candidates[0]&&d.candidates[0].content.parts.map(p=>p.text).join('');if(t)return t}
-    }catch(e){}
-  }
+  lastLLMErr='';
+  if(S.keys.groq){const t=await callGroq(sys,user,json,hist);if(t)return t}
+  if(S.keys.gemini){const t=await callGemini(sys,user,json,hist);if(t)return t}
   return null;
 }
+
+A.testKeys=async function(){
+  A.saveCloudKeys();
+  const g=cleanKey(S.keys.groq),m=cleanKey(S.keys.gemini);
+  let out='';
+  const warn=[];
+  if(/^xai-/i.test(g))warn.push('A chave do campo Groq começa com "xai-": essa é do Grok (xAI), outro serviço. O app usa <b>Groq</b> (console.groq.com), cuja chave começa com "gsk_".');
+  if(/^gsk_/i.test(m))warn.push('A chave do campo Gemini começa com "gsk_": essa é do Groq. Troque os campos.');
+  if(/^AIza/.test(g))warn.push('A chave do campo Groq começa com "AIza": essa é do Gemini. Troque os campos.');
+  sheet('<h3>Testando chaves...</h3><p class="muted" id="tk-out">Aguarde.</p>');
+  const rows=[];
+  if(g){lastLLMErr='';const t=await callGroq('Responda apenas com a palavra ok.','teste',false,[]);rows.push('<div class="flow-box"><b>Groq:</b> '+(t?'funcionando ('+esc(modelCache.groq||'')+')':esc(lastLLMErr||'falhou'))+'</div>')}
+  else rows.push('<div class="flow-box"><b>Groq:</b> sem chave</div>');
+  if(m){lastLLMErr='';const t=await callGemini('Responda apenas com a palavra ok.','teste',false,[]);rows.push('<div class="flow-box"><b>Gemini:</b> '+(t?'funcionando ('+esc(modelCache.gemini||'')+')':esc(lastLLMErr||'falhou'))+'</div>')}
+  else rows.push('<div class="flow-box"><b>Gemini:</b> sem chave</div>');
+  sheet('<h3>Resultado do teste</h3>'+warn.map(w=>'<p style="color:var(--warn)">'+w+'</p>').join('')+rows.join('')+'<p class="muted">Erro 401 ou 403 = chave inválida ou copiada incompleta. Erro 429 = limite gratuito atingido, espere um pouco. "Sem conexão" = internet bloqueada ou bloqueador de anúncios.</p>');
+};
 
 function execAction(a){
   try{
@@ -245,6 +298,7 @@ async function ask(text){
   let res=null;
   try{res=localParse(text)}catch(e){res=null}
   if(!res)res=await llmAsk(text);
+  if(!res&&(S.keys.groq||S.keys.gemini)&&lastLLMErr)res={reply:'Não consegui falar com a IA. '+lastLLMErr+' Toque em "Testar chaves" em Configurações para ver o detalhe.'};
   if(!res)res={reply:'Não entendi totalmente. Tente "gastei 42,50 no mercado", "agende reunião dia 22/04/2027 às 14:00" ou diga "ajuda". Para conversas livres, adicione uma chave Groq ou Gemini em Configurações.'};
   say(res.reply,res.celebrate);
   if(curTab==='wallet'||curTab==='calendar'||curTab==='focus'||curTab==='brain'){if(curTab!=='brain'||brainMode==='list')render()}

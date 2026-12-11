@@ -575,9 +575,9 @@ function renderSettings(){
    <button class="btn full" style="margin-top:8px" onclick="copyText($('#sql-code').textContent)">${ic('copy',16)} Copiar SQL</button>
    <p class="muted" style="font-size:12px">Cole no SQL Editor do Supabase e clique em RUN. Depois entre na conta aqui.</p></section>
   <section class="glass pad"><div class="sec-t">${ic('brain',16)} Inteligência (chaves gratuitas)</div>
-   <label class="lb">Groq API Key (Llama 3.3)</label><input id="k-groq" class="in" type="password" value="${esc(k.groq)}">
-   <label class="lb" style="margin-top:8px">Google Gemini API Key (Flash)</label><input id="k-gemini" class="in" type="password" value="${esc(k.gemini)}">
-   <button class="btn primary full" style="margin-top:10px" onclick="A.saveKeys()">Salvar chaves</button>
+   <label class="lb">Groq API Key (começa com gsk_, em console.groq.com)</label><input id="k-groq" class="in" type="password" value="${esc(k.groq)}">
+   <label class="lb" style="margin-top:8px">Google Gemini API Key (começa com AIza, em aistudio.google.com)</label><input id="k-gemini" class="in" type="password" value="${esc(k.gemini)}">
+   <div class="row wrap" style="margin-top:10px"><button class="btn primary grow" onclick="A.saveKeys()">Salvar chaves</button><button class="btn grow" onclick="A.testKeys()">Testar chaves</button></div>
    <p class="muted" style="font-size:12px">As chaves ficam somente neste aparelho e não são sincronizadas. Sem chaves, o assistente usa regras offline.</p></section>
   </div></div>`;
   updateInstallButtons();
