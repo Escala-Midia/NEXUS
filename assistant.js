@@ -200,26 +200,39 @@ async function callGroq(sys,user,json,hist){
   }catch(e){lastLLMErr='Groq: sem conexão ('+(e.message||e)+')';return null}
 }
 
-async function geminiModel(){
-  if(modelCache.gemini)return modelCache.gemini;
-  const pref=['gemini-2.5-flash','gemini-flash-latest','gemini-2.0-flash','gemini-1.5-flash'];
+async function geminiModels(){
+  if(modelCache.geminiList)return modelCache.geminiList;
   const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key='+encodeURIComponent(cleanKey(S.keys.gemini)));
   if(!r.ok){lastLLMErr='Gemini: '+await errText(r);return null}
-  const d=await r.json(),ok=(d.models||[]).filter(m=>(m.supportedGenerationMethods||[]).indexOf('generateContent')>=0).map(m=>m.name.replace('models/',''));
-  const m=pref.find(x=>ok.indexOf(x)>=0)||ok.find(i=>/flash/.test(i)&&!/image|tts|live|thinking|lite/.test(i))||ok[0];
-  if(!m){lastLLMErr='Gemini: nenhum modelo disponível';return null}
-  modelCache.gemini=m;return m;
+  const d=await r.json();
+  let ok=(d.models||[]).filter(m=>(m.supportedGenerationMethods||[]).indexOf('generateContent')>=0).map(m=>m.name.replace('models/',''))
+    .filter(n=>/gemini|gemma/.test(n)&&!/image|tts|live|audio|embedding|robotics|computer|preview-\d|exp/.test(n));
+  const ver=n=>{const m=n.match(/(\d+(?:\.\d+)?)/);return m?parseFloat(m[1]):0};
+  const rank=n=>(/latest/.test(n)?100:0)+(/flash/.test(n)?50:0)+(/lite/.test(n)?-10:0)+(/pro/.test(n)?-5:0)+ver(n);
+  ok.sort((a,b)=>rank(b)-rank(a));
+  if(!ok.length){lastLLMErr='Gemini: nenhum modelo disponível para esta chave';return null}
+  modelCache.geminiList=ok;return ok;
 }
 async function callGemini(sys,user,json,hist){
   try{
-    const model=await geminiModel();if(!model)return null;
+    const list=await geminiModels();if(!list)return null;
     const body={systemInstruction:{parts:[{text:sys}]},contents:(hist||[]).map(h=>({role:h.role==='assistant'?'model':'user',parts:[{text:h.content}]})).concat([{role:'user',parts:[{text:user}]}]),generationConfig:{temperature:.4}};
     if(json)body.generationConfig.responseMimeType='application/json';
-    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent?key='+encodeURIComponent(cleanKey(S.keys.gemini)),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-    if(!r.ok){lastLLMErr='Gemini: '+await errText(r);if(r.status===400||r.status===404)delete modelCache.gemini;return null}
-    const d=await r.json(),t=d.candidates&&d.candidates[0]&&d.candidates[0].content&&d.candidates[0].content.parts.map(p=>p.text).join('');
-    if(t)return t;
-    lastLLMErr='Gemini: resposta vazia ou bloqueada';return null;
+    const order=modelCache.gemini?[modelCache.gemini].concat(list.filter(x=>x!==modelCache.gemini)):list;
+    let tries=0;
+    for(const model of order){
+      if(tries++>=8)break;
+      const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent?key='+encodeURIComponent(cleanKey(S.keys.gemini)),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      if(r.ok){
+        const d=await r.json(),t=d.candidates&&d.candidates[0]&&d.candidates[0].content&&d.candidates[0].content.parts.map(p=>p.text).join('');
+        if(t){modelCache.gemini=model;return t}
+        lastLLMErr='Gemini ('+model+'): resposta vazia ou bloqueada';continue;
+      }
+      lastLLMErr='Gemini ('+model+'): '+await errText(r);
+      if(r.status===401||r.status===403||r.status===429)return null;
+      if(modelCache.gemini===model)delete modelCache.gemini;
+    }
+    return null;
   }catch(e){lastLLMErr='Gemini: sem conexão ('+(e.message||e)+')';return null}
 }
 async function callLLM(sys,user,json,hist){
