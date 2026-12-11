@@ -129,11 +129,11 @@ async function copyText(t){
 const TABS=[
   {id:'chat',label:'Assistente',icon:'chat'},{id:'wallet',label:'Carteira',icon:'wallet'},
   {id:'calendar',label:'Calendário',icon:'calendar'},{id:'brain',label:'Cérebro',icon:'brain'},
-  {id:'focus',label:'Foco',icon:'timer'},{id:'shortcuts',label:'Atalhos',icon:'grid'},{id:'settings',label:'Configurações',icon:'settings'}
+  {id:'focus',label:'Foco',icon:'timer'},{id:'shortcuts',label:'Atalhos',icon:'grid'},{id:'guide',label:'Guia',icon:'file'},{id:'settings',label:'Configurações',icon:'settings'}
 ];
 let curTab='chat';
 function renderTab(id){
-  ({chat:renderChat,wallet:renderWallet,calendar:renderCalendar,brain:renderBrain,focus:renderFocus,shortcuts:renderShortcuts,settings:renderSettings})[id]();
+  ({chat:renderChat,wallet:renderWallet,calendar:renderCalendar,brain:renderBrain,focus:renderFocus,shortcuts:renderShortcuts,guide:renderGuide,settings:renderSettings})[id]();
   renderMascots();
 }
 function go(id){

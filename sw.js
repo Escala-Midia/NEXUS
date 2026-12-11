@@ -1,6 +1,6 @@
 'use strict';
-const VERSION='nexus-os-v2.0.0';
-const CORE=['./','index.html','styles.css','core.js','mascots.js','assistant.js','sync.js','tabs.js','main.js','manifest.json','icon.svg','icon-192.png','icon-512.png'];
+const VERSION='nexus-os-v2.1.0';
+const CORE=['./','index.html','styles.css','core.js','mascots.js','assistant.js','sync.js','tabs.js','guide.js','main.js','manifest.json','icon.svg','icon-192.png','icon-512.png'];
 
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(VERSION).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()));

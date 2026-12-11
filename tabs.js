@@ -54,6 +54,7 @@ function renderChat(){
       <button class="chip" data-q="Abrir YouTube" onclick="A.quick(this.dataset.q)">YouTube</button>
       <button class="chip" data-q="Ajuda" onclick="A.quick(this.dataset.q)">Ajuda</button>
       <button class="chip" onclick="openMsgGen()">${ic('msg',16)} Gerar mensagem</button>
+      <button class="chip" onclick="go('guide')">${ic('file',16)} Entenda como o NEXUS funciona</button>
     </div>
   </section>
   <section class="glass pad chatbox">
@@ -148,7 +149,13 @@ A.delFixed=function(id){S.fixed=S.fixed.filter(f=>f.id!==id);save();render()};
 A.payFixed=function(id){const f=S.fixed.find(x=>x.id===id);if(!f)return;addTx('out',f.amt,'Contas Fixas',f.name,{fixedId:f.id});render()};
 
 /* ===================== CALENDÁRIO 2027 ===================== */
-const HOL={'01-01':'Confraternização Universal','02-08':'Carnaval','02-09':'Carnaval','02-10':'Quarta-feira de Cinzas','03-26':'Sexta-feira Santa','03-28':'Páscoa','04-21':'Tiradentes','05-01':'Dia do Trabalho','05-27':'Corpus Christi','09-07':'Independência do Brasil','10-12':'Nossa Sra. Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-25':'Natal'};
+const HOL={'01-01':{t:'n',n:'Confraternização Universal'},'01-06':{t:'c',n:'Dia de Reis'},'02-08':{t:'f',n:'Carnaval (segunda)'},'02-09':{t:'f',n:'Carnaval (terça)'},'02-10':{t:'f',n:'Quarta-feira de Cinzas (até 14h)'},'03-06':{t:'r',n:'Data Magna de Pernambuco'},'03-08':{t:'c',n:'Dia Internacional da Mulher'},'03-15':{t:'c',n:'Dia do Consumidor'},'03-21':{t:'c',n:'Domingo de Ramos'},'03-25':{t:'f',n:'Quinta-feira Santa'},'03-26':{t:'n',n:'Sexta-feira Santa'},'03-28':{t:'c',n:'Páscoa'},'04-19':{t:'c',n:'Dia dos Povos Indígenas'},'04-21':{t:'n',n:'Tiradentes'},'04-22':{t:'c',n:'Descobrimento do Brasil'},'05-01':{t:'n',n:'Dia do Trabalho'},'05-09':{t:'c',n:'Dia das Mães'},'05-18':{t:'k',n:'Emancipação política de Caruaru'},'05-27':{t:'f',n:'Corpus Christi'},'06-12':{t:'c',n:'Dia dos Namorados'},'06-24':{t:'r',n:'São João'},'06-29':{t:'r',n:'São Pedro'},'07-16':{t:'r',n:'Nossa Senhora do Carmo (Recife)'},'07-20':{t:'c',n:'Dia do Amigo'},'08-08':{t:'c',n:'Dia dos Pais'},'09-07':{t:'n',n:'Independência do Brasil'},'09-15':{t:'k',n:'Nossa Senhora das Dores, padroeira de Caruaru'},'10-12':{t:'n',n:'Nossa Sra. Aparecida'},'10-15':{t:'c',n:'Dia do Professor'},'10-31':{t:'c',n:'Halloween'},'11-02':{t:'n',n:'Finados'},'11-15':{t:'n',n:'Proclamação da República'},'11-20':{t:'n',n:'Consciência Negra'},'11-26':{t:'c',n:'Black Friday'},'12-08':{t:'r',n:'Nossa Senhora da Conceição (Recife)'},'12-24':{t:'c',n:'Véspera de Natal'},'12-25':{t:'n',n:'Natal'},'12-31':{t:'c',n:'Véspera de Ano Novo'}};
+const HOLT={n:'Feriado nacional',f:'Ponto facultativo',r:'Feriado regional (PE/Recife)',k:'Feriado municipal (Caruaru)',c:'Data comemorativa'};
+function holListHTML(){
+  const m=pad(calM+1);
+  const l=Object.keys(HOL).filter(k=>k.slice(0,2)===m).sort();
+  return `<div class="hol-list"><div class="sec-t" style="margin:8px 0 4px">${ic('flame',16)} Feriados de ${MONTHS[calM]}</div>`+(l.map(k=>{const d=+k.slice(3),h=HOL[k],wd=WDS[new Date(2027,calM,d).getDay()];return `<button class="hol-row" onclick="A.calSelect('2027-${k}')"><span class="dn">${d}</span><span class="grow">${esc(h.n)}<br><small>${wd} · ${HOLT[h.t]}</small></span></button>`}).join('')||'<p class="muted">Sem feriados neste mês.</p>')+`<div class="hol-leg"><span><i style="background:#ffc857"></i>Nacional/facultativo</span><span><i style="background:#5eead4"></i>Regional PE/Recife</span><span><i style="background:#b79cff"></i>Caruaru</span><span><i style="background:var(--neon)"></i>Comemorativa</span></div></div>`;
+}
 let calM=0,calSel='2027-01-01';
 function initCal(){
   const t=new Date();
@@ -171,7 +178,7 @@ function renderCalendar(){
   for(let d=1;d<=days;d++){
     const ds='2027-'+pad(calM+1)+'-'+pad(d),evs=S.events.filter(e=>e.date===ds),hol=HOL[pad(calM+1)+'-'+pad(d)];
     const urg=evs.some(e=>e.prio==='urgente');
-    cells+=`<button class="d ${hol?'hol':''} ${ds===today?'today':''} ${ds===calSel?'sel':''}" onclick="A.calSelect('${ds}')">${d}${evs.length?`<span class="dot ${urg?'u':''}"></span>`:''}</button>`;
+    cells+=`<button class="d ${hol?'hol-'+hol.t:''} ${ds===today?'today':''} ${ds===calSel?'sel':''}" title="${hol?esc(hol.n):''}" onclick="A.calSelect('${ds}')">${d}${evs.length?`<span class="dot ${urg?'u':''}"></span>`:''}</button>`;
   }
   const sd=calSel.split('-'),sdate=new Date(+sd[0],+sd[1]-1,+sd[2]);
   const dayEvs=S.events.filter(e=>e.date===calSel).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
@@ -182,11 +189,12 @@ function renderCalendar(){
    <div class="between" style="margin-bottom:10px"><button class="icon-btn" onclick="A.calMove(-1)" ${calM===0?'disabled style="opacity:.3"':''} aria-label="Mês anterior">${ic('chevL')}</button><h3 class="h-title">${MONTHS[calM]} 2027</h3><button class="icon-btn" onclick="A.calMove(1)" ${calM===11?'disabled style="opacity:.3"':''} aria-label="Próximo mês">${ic('chevR')}</button></div>
    <div class="cal-h">${WDS.map(w=>`<span>${w}</span>`).join('')}</div>
    <div class="cal" id="cal-grid">${cells}</div>
+   ${holListHTML()}
    <div class="row wrap" style="margin-top:10px;gap:6px">${MONTHS.map((m,i)=>`<button class="chip" style="min-height:32px;padding:0 10px;font-size:11px;${i===calM?'background:rgba(var(--neon-rgb),.3)':''}" onclick="calM=${i};A.calMove(0)">${m.slice(0,3)}</button>`).join('')}</div>
   </section>
   <div class="col">
    <section class="glass pad"><div class="sec-t">${ic('calendar',16)} ${WD[sdate.getDay()]}, ${+sd[2]} de ${MONTHS[+sd[1]-1]}</div>
-    ${hol?`<p style="color:var(--warn);margin:-4px 0 8px">Feriado: ${hol}</p>`:''}
+    ${hol?`<p class="hol-tag hol-${hol.t}">${esc(HOLT[hol.t])}: ${esc(hol.n)}</p>`:''}
     ${dayEvs.map(e=>`<div class="li"><div class="li-ic mono" style="font-size:12px">${esc(e.time||'--')}</div><div class="grow"><b>${esc(e.title)}</b><small class="prio-${e.prio}">${esc(e.cat)} · ${esc(e.prio)}</small></div><button class="icon-btn sm" onclick="A.delEvent('${e.id}')" aria-label="Remover">${ic('trash',16)}</button></div>`).join('')||'<p class="muted">Nenhum compromisso neste dia.</p>'}
     <div style="margin-top:10px"><div class="grid2s" style="margin:0 0 8px"><input id="ev-time" type="time" class="in mono" value="09:00"><select id="ev-cat" class="in"><option>Pessoal</option><option>Trabalho</option><option>Reunião</option><option>Saúde</option><option>Financeiro</option><option>Outro</option></select></div>
     <input id="ev-title" class="in" placeholder="Título do compromisso">

@@ -8,6 +8,7 @@ function renderDrawer(){
   <div class="d-prof"><div class="d-mx" data-mx="active"></div><div class="grow"><div class="h-title" style="font-size:18px" data-name>${esc(activeName())}</div><div class="muted" style="font-size:12px;overflow:hidden;text-overflow:ellipsis">${esc(p.name||'Visitante')}${p.email?' · '+esc(p.email):''}</div></div></div>
   ${TABS.map(t=>`<button class="d-item ${curTab===t.id?'active':''}" data-go="${t.id}" onclick="go('${t.id}')">${ic(t.icon,20)} ${t.label}</button>`).join('')}
   <div class="d-sep"></div>
+  <button class="d-item" onclick="go('guide')" style="color:var(--neon)">${ic('file',20)} Entenda como o NEXUS funciona</button>
   <button class="d-item js-install" onclick="installApp()" style="color:var(--neon)">${ic('download',20)} BAIXAR APP</button>
   <button class="d-item" onclick="A.switchMascot();closeDrawer()">${ic('swap',20)} Trocar mascote</button>
   <button class="d-item" onclick="A.syncNow();closeDrawer()">${ic('cloud',20)} Sincronizar agora</button>
