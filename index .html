@@ -61,7 +61,7 @@ html,body{
   font-size:15px;
   font-weight:400;
   line-height:1.5;
-  overscroll-behavior:none;
+  overscroll-behavior-x:none;overscroll-behavior-y:bounce;
   -webkit-font-smoothing:antialiased;
 }
 body{min-height:100dvh}
@@ -142,7 +142,7 @@ h4{font-size:.98rem;font-weight:600;line-height:1.35}
   border-radius:0 24px 24px 0;
 }
 body.drawer-open #drawer{transform:none}
-#scrim{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:70;opacity:0;pointer-events:none;transition:opacity .3s}
+#scrim{position:fixed;inset:0;background:rgba(2,4,3,.84);z-index:70;opacity:0;pointer-events:none;transition:opacity .3s}
 body.drawer-open #scrim{opacity:1;pointer-events:auto}
 .main{min-height:100dvh;overflow-x:clip;padding-bottom:calc(108px + var(--sb))}
 #top{
@@ -491,7 +491,7 @@ label.lb{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:
 /* Modal / Toast */
 #modal-root{position:fixed;inset:0;z-index:100;display:none}
 #modal-root.open{display:block}
-.modal-back{position:absolute;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:flex-end;justify-content:center;animation:fadeIn .2s}
+.modal-back{position:absolute;inset:0;background:rgba(2,4,3,.84);display:flex;align-items:flex-end;justify-content:center;animation:fadeIn .2s}
 .sheet{position:relative;width:min(560px,100%);max-height:90dvh;overflow-y:auto;padding:24px 20px calc(var(--sb) + 24px);border-radius:24px 24px 0 0;animation:up .28s var(--ease)}
 @keyframes up{from{transform:translateY(36px);opacity:0}to{transform:none;opacity:1}}
 .sheet h3{margin:0 44px 14px 0;font-size:19px}
@@ -499,7 +499,9 @@ label.lb{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:
 .x-btn:hover{background:rgba(255,255,255,.16);transform:scale(1.06)}
 .step{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:14px;background:rgba(255,255,255,.05);margin-bottom:10px}
 .step .n{width:34px;height:34px;border-radius:50%;background:var(--neon);color:#031008;font:700 15px 'Space Grotesk';display:flex;align-items:center;justify-content:center;flex:none}
-#toast{position:fixed;left:50%;bottom:calc(var(--sb) + 100px);transform:translate(-50%,20px);z-index:220;padding:12px 20px;border-radius:14px;max-width:90vw;opacity:0;pointer-events:none;transition:.28s var(--ease);text-align:center;font-weight:600}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.lock-dots.shake{animation:shake .34s ease}
+#toast{position:fixed;left:50%;bottom:calc(var(--sb) + 100px);transform:translate(-50%,20px);z-index:265;padding:12px 20px;border-radius:14px;max-width:90vw;opacity:0;pointer-events:none;transition:.28s var(--ease);text-align:center;font-weight:600}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 
 /* Widget flutuante */
@@ -834,6 +836,93 @@ body.idle-frozen .mx .float{
   .idle-dock button{min-height:42px;padding:0 18px;font-size:13.5px;transition:transform .16s var(--ease),background-color .18s}
   .idle-dock button:hover{transform:translateY(-1px);background:rgba(255,255,255,.14)}
 }
+
+/* 1. Pulso tátil e brilho neon ao salvar/confirmar (sem trocar rótulo) */
+@keyframes btnPulse{
+  0%{transform:scale(1);box-shadow:0 0 0 0 rgba(var(--neon-rgb),.75)}
+  42%{transform:scale(1.055);box-shadow:0 0 22px 4px rgba(var(--neon-rgb),.68),inset 0 0 12px rgba(var(--neon-rgb),.3)}
+  100%{transform:scale(1);box-shadow:0 0 0 0 rgba(var(--neon-rgb),0)}
+}
+.btn-pulse{
+  animation:btnPulse .42s cubic-bezier(.2,.8,.2,1)!important;
+}
+
+/* 2 & 4. Escurecimento de fundo ativo (rgba(2, 4, 3, 0.84)) e expansão contínua no próprio eixo */
+.modal-back,#scrim{
+  background:rgba(2,4,3,.84)!important;
+}
+#focus-backdrop{
+  position:fixed;
+  inset:0;
+  z-index:88;
+  background:rgba(2,4,3,.84);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .32s var(--ease);
+}
+#focus-backdrop.open{
+  opacity:1;
+  pointer-events:auto;
+}
+.sec-card{
+  cursor:pointer;
+  transition:transform .34s cubic-bezier(.2,.8,.2,1),box-shadow .34s var(--ease),border-color .34s var(--ease),background-color .34s var(--ease);
+  will-change:transform;
+}
+.sec-card.card-expanded{
+  position:relative;
+  z-index:90;
+  cursor:default;
+  background:linear-gradient(180deg,rgba(255,255,255,.06) 0%,rgba(255,255,255,.015) 36%,rgba(0,0,0,.22) 100%),rgba(14,19,25,.96);
+  border-color:rgba(var(--neon-rgb),.55);
+  box-shadow:
+    0 28px 64px -10px rgba(0,0,0,.95),
+    0 0 32px rgba(var(--neon-rgb),.24),
+    inset 0 1px 0 rgba(255,255,255,.26);
+  transform:scale(var(--exp-scale,1.035));
+}
+.sec-card-close{
+  position:absolute;
+  top:12px;
+  right:12px;
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  border:1px solid rgba(var(--neon-rgb),.38);
+  background:rgba(var(--neon-rgb),.14);
+  color:var(--neon);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  z-index:3;
+  transition:transform .16s var(--ease),background-color .16s;
+}
+.sec-card-close:active{transform:scale(.9)}
+
+/* 3. Fim de lista com física elástica */
+html,body,.msgs,.gs-res,.sheet,#drawer,#wallet-tx-list,.hol-list,.code{
+  overscroll-behavior-y:bounce;
+}
+.elastic-spring{
+  transition:transform .52s cubic-bezier(.18,1.38,.32,1)!important;
+}
+
+/* 5. Zero animação no fluxo principal (Assistente e campo de comando = 0ms) */
+#tab-chat,
+#tab-chat.tab,
+#tab-chat .hero,
+#tab-chat .chatbox,
+#tab-chat .msgs,
+#tab-chat .msg,
+#tab-chat .chat-in,
+#chat-input,
+#fwp,
+#fwp .msg,
+#fwp-in{
+  animation:none!important;
+  transition:none!important;
+}
 </style>
 </head>
 <body data-theme="green">
@@ -938,6 +1027,7 @@ body.idle-frozen .mx .float{
   </div>
 </div>
 
+<div id="focus-backdrop" aria-hidden="true"></div>
 <div id="modal-root"></div>
 <div id="toast" class="glass"></div>
 
@@ -1685,14 +1775,19 @@ A.testVoice=function(){
   if(S.muted)toast('Voz está silenciada — ative acima para ouvir');
   say('Olá! Eu sou '+activeName()+'.',true);
 };
+let _speakWatch=null;
 function say(text,speakIt){
   const fwSay=$('#fwp-say');if(fwSay)fwSay.textContent=text;
   if(!S.muted&&speakIt!==false&&'speechSynthesis' in window){
     try{
+      clearTimeout(_speakWatch);
+      const cleanSpeech=String(text||'').replace(/[*#`•_]+/g,' ').replace(/\s+/g,' ').trim();
+      if(!cleanSpeech)return;
       const wasBusy=speechSynthesis.speaking||speechSynthesis.pending;
       if(wasBusy)speechSynthesis.cancel();
+      const finishSpeak=()=>{clearTimeout(_speakWatch);speaking=false;if(curState==='speaking')setState('idle')};
       const speakNow=()=>{
-        const u=new SpeechSynthesisUtterance(text);
+        const u=new SpeechSynthesisUtterance(cleanSpeech);
         const {voice,preset}=pickVoiceForSlot(S.voiceSlot||0);
         if(voice)u.voice=voice;
         u.lang=(voice&&voice.lang)||'pt-BR';
@@ -1701,12 +1796,13 @@ function say(text,speakIt){
         u.rate=preset.rate;
         speaking=true;
         setState('speaking');
-        u.onend=()=>{speaking=false;setState('idle')};
-        u.onerror=()=>{speaking=false;setState('idle')};
+        u.onend=finishSpeak;
+        u.onerror=finishSpeak;
+        _speakWatch=setTimeout(finishSpeak,Math.max(3200,cleanSpeech.length*95));
         speechSynthesis.speak(u);
       };
       if(wasBusy)setTimeout(speakNow,45);else speakNow();
-    }catch(e){setMood('speaking',1800)}
+    }catch(e){speaking=false;setMood('speaking',1800)}
   }
 }
 function listen(){
@@ -1784,30 +1880,263 @@ Tarefas pendentes: ${(S.todos||[]).filter(x=>!x.done).map(x=>x.text).join('; ')|
 Orçamentos: ${JSON.stringify(S.budgets||{})}.
 Memórias do Cérebro: ${memTxt}.`;
 }
+/* ===================== TOOLS & IA AVANÇADA ===================== */
+const AI_TOOLS=[
+  {
+    type:'function',
+    function:{
+      name:'registrar_transacao',
+      description:'Registra uma entrada (receita/venda/pix) ou saída (gasto/despesa) na Carteira.',
+      parameters:{
+        type:'object',
+        properties:{
+          tipo:{type:'string',enum:['in','out'],description:'in para entrada, out para saída'},
+          valor:{type:'number',description:'Valor numérico em reais (ex: 45.5)'},
+          categoria:{type:'string',enum:CATS},
+          descricao:{type:'string',description:'Descrição curta do lançamento'}
+        },
+        required:['tipo','valor','categoria','descricao']
+      }
+    }
+  },
+  {
+    type:'function',
+    function:{
+      name:'depositar_meta',
+      description:'Deposita um valor em um cofrinho/meta existente na Carteira.',
+      parameters:{
+        type:'object',
+        properties:{
+          nome_meta:{type:'string',description:'Nome aproximado da meta (ex: Meu PC)'},
+          valor:{type:'number',description:'Valor a depositar em reais'}
+        },
+        required:['nome_meta','valor']
+      }
+    }
+  },
+  {
+    type:'function',
+    function:{
+      name:'criar_evento',
+      description:'Agenda um compromisso no Calendário 2027.',
+      parameters:{
+        type:'object',
+        properties:{
+          titulo:{type:'string'},
+          data:{type:'string',description:'Data no formato YYYY-MM-DD (padrão ano 2027)'},
+          hora:{type:'string',description:'Hora no formato HH:MM (ex: 14:30)'},
+          categoria:{type:'string',enum:['Pessoal','Trabalho','Reunião','Saúde','Financeiro','Outro']},
+          prioridade:{type:'string',enum:['normal','importante','urgente']}
+        },
+        required:['titulo','data']
+      }
+    }
+  },
+  {
+    type:'function',
+    function:{
+      name:'criar_lembrete',
+      description:'Cria um lembrete com alerta sonoro e notificação.',
+      parameters:{
+        type:'object',
+        properties:{
+          texto:{type:'string'},
+          quando:{type:'string',description:'Data e hora ISO local YYYY-MM-DDTHH:MM'}
+        },
+        required:['texto','quando']
+      }
+    }
+  },
+  {
+    type:'function',
+    function:{
+      name:'salvar_memoria',
+      description:'Salva uma informação importante, ideia ou regra no Cérebro.',
+      parameters:{
+        type:'object',
+        properties:{
+          titulo:{type:'string'},
+          conteudo:{type:'string'},
+          categoria:{type:'string',enum:MEM_CATS},
+          tags:{type:'array',items:{type:'string'}}
+        },
+        required:['titulo','conteudo','categoria']
+      }
+    }
+  },
+  {
+    type:'function',
+    function:{
+      name:'adicionar_tarefa',
+      description:'Adiciona um item à lista rápida de tarefas/compras.',
+      parameters:{
+        type:'object',
+        properties:{
+          texto:{type:'string'}
+        },
+        required:['texto']
+      }
+    }
+  }
+];
+
+function executeAITool(name,args){
+  args=args||{};
+  if(name==='registrar_transacao'&&args.valor>0){
+    addTx(args.tipo==='in'?'in':'out',Number(args.valor),args.categoria||'Outros',args.descricao||'');
+    return `Transação registrada: ${args.tipo==='in'?'+':'-'}${brl(args.valor,true)} (${args.categoria}).`;
+  }
+  if(name==='depositar_meta'&&args.valor>0){
+    const q=norm(args.nome_meta||'');
+    const g=S.goals.find(x=>norm(x.name).includes(q)||q.includes(norm(x.name)));
+    if(!g)return `Meta "${args.nome_meta}" não encontrada.`;
+    g.saved+=Number(args.valor);
+    addTx('out',Number(args.valor),'Investimento','Meta: '+g.name,{goalId:g.id});
+    if(g.saved>=g.target)setMood('clap',2600);
+    return `Depositado ${brl(args.valor,true)} na meta "${g.name}" (${brl(g.saved,true)}/${brl(g.target,true)}).`;
+  }
+  if(name==='criar_evento'&&args.titulo&&args.data){
+    S.events.push({
+      id:uid(),
+      date:args.data.slice(0,10),
+      time:args.hora||'09:00',
+      title:args.titulo,
+      cat:args.categoria||'Pessoal',
+      prio:args.prioridade||'normal',
+      recur:'none'
+    });
+    save();
+    return `Evento "${args.titulo}" agendado para ${fmtDate(args.data)} às ${args.hora||'09:00'}.`;
+  }
+  if(name==='criar_lembrete'&&args.texto&&args.quando){
+    S.reminders.push({id:uid(),text:args.texto,when:args.quando.slice(0,16),recur:'none',done:false});
+    save();
+    return `Lembrete "${args.texto}" criado para ${fmtDate(args.quando)} às ${args.quando.slice(11,16)}.`;
+  }
+  if(name==='salvar_memoria'&&args.titulo){
+    addMemory({
+      title:args.titulo,
+      body:args.conteudo||'',
+      cat:args.categoria||'Ideias',
+      tags:Array.isArray(args.tags)?args.tags:keywords(args.titulo+' '+(args.conteudo||'')).slice(0,3)
+    });
+    setMood('celebrate',1500);
+    return `Memória "${args.titulo}" salva no Cérebro (${args.categoria||'Ideias'}).`;
+  }
+  if(name==='adicionar_tarefa'&&args.texto){
+    if(!S.todos)S.todos=[];
+    S.todos.unshift({id:uid(),text:args.texto,done:false});
+    save();
+    return `Tarefa "${args.texto}" adicionada à lista.`;
+  }
+  return 'Ação não executada por falta de parâmetros.';
+}
+
+function getRecentMessages(sys){
+  const hist=S.chat.slice(-7,-1).map(m=>({
+    role:m.role==='user'?'user':'assistant',
+    content:m.text
+  }));
+  return [{role:'system',content:sys}].concat(hist);
+}
+
 async function askAI(prompt){
-  const sys=`Você é ${activeName()}, assistente pessoal em português do Brasil do app ${activeName()} OS. Responda de forma direta, amigável e precisa usando os dados reais abaixo quando relevante (nunca invente valores).\n\nDADOS DO USUÁRIO:\n${buildAIContext()}`;
+  const sys=`Você é ${activeName()}, assistente pessoal em português do Brasil do app ${activeName()} OS. Hoje é ${fmtDate(todayStr())} (${nowLocalISO()}). Responda de forma direta, amigável e precisa. Sempre que o usuário pedir para registrar gasto, ganho, meta, evento, lembrete, memória ou tarefa, chame as ferramentas disponíveis (pode chamar várias na mesma resposta).\n\nDADOS ATUAIS:\n${buildAIContext()}`;
+  const msgs=getRecentMessages(sys).concat([{role:'user',content:prompt}]);
+
+  /* 1. Groq com Function Calling + Histórico */
   if(S.keys.groq){
     try{
       const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{
         method:'POST',
         headers:{'Content-Type':'application/json','Authorization':'Bearer '+S.keys.groq},
-        body:JSON.stringify({model:'llama-3.3-70b-versatile',messages:[{role:'system',content:sys},{role:'user',content:prompt}],max_tokens:350})
+        body:JSON.stringify({
+          model:'llama-3.3-70b-versatile',
+          messages:msgs,
+          tools:AI_TOOLS,
+          tool_choice:'auto',
+          max_tokens:450
+        })
       });
-      if(r.ok){const d=await r.json();const tx=d.choices?.[0]?.message?.content;if(tx)return tx.trim()}
+      if(r.ok){
+        const d=await r.json();
+        const choice=d.choices?.[0]?.message;
+        if(choice?.tool_calls?.length){
+          const results=[];
+          for(const tc of choice.tool_calls){
+            let parsed={};
+            try{parsed=JSON.parse(tc.function.arguments||'{}')}catch(_){}
+            results.push(executeAITool(tc.function.name,parsed));
+          }
+          if(curTab!=='chat')render();
+          if(choice.content)return choice.content.trim();
+          return 'Pronto!\n• '+results.join('\n• ');
+        }
+        if(choice?.content)return choice.content.trim();
+      }
     }catch(e){}
   }
+
+  /* 2. Google Gemini com Function Calling + Histórico */
   if(S.keys.gemini){
     try{
+      const geminiTools=[{
+        functionDeclarations:AI_TOOLS.map(t=>({
+          name:t.function.name,
+          description:t.function.description,
+          parameters:t.function.parameters
+        }))
+      }];
+      const contents=S.chat.slice(-7,-1).map(m=>({
+        role:m.role==='user'?'user':'model',
+        parts:[{text:m.text}]
+      })).concat([{role:'user',parts:[{text:prompt}]}]);
+
       const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+encodeURIComponent(S.keys.gemini),{
         method:'POST',
         headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({contents:[{parts:[{text:sys+'\n\nUsuário: '+prompt}]}]})
+        body:JSON.stringify({
+          systemInstruction:{parts:[{text:sys}]},
+          contents:contents,
+          tools:geminiTools
+        })
       });
-      if(r.ok){const d=await r.json();const tx=d.candidates?.[0]?.content?.parts?.[0]?.text;if(tx)return tx.trim()}
+      if(r.ok){
+        const d=await r.json();
+        const parts=d.candidates?.[0]?.content?.parts||[];
+        const calls=parts.filter(p=>p.functionCall);
+        if(calls.length){
+          const results=calls.map(c=>executeAITool(c.functionCall.name,c.functionCall.args));
+          if(curTab!=='chat')render();
+          const txtPart=parts.find(p=>p.text)?.text;
+          return txtPart?txtPart.trim():('Pronto!\n• '+results.join('\n• '));
+        }
+        const tx=parts.find(p=>p.text)?.text;
+        if(tx)return tx.trim();
+      }
     }catch(e){}
   }
+
+  /* 3. Fallback Gratuito Sem Chave (Pollinations.ai) */
+  try{
+    const r=await fetch('https://text.pollinations.ai/openai',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'openai',
+        messages:msgs
+      })
+    });
+    if(r.ok){
+      const d=await r.json();
+      const tx=d.choices?.[0]?.message?.content;
+      if(tx)return tx.trim();
+    }
+  }catch(e){}
+
   return null;
 }
+
 async function ask(raw){
   const text=String(raw||'').trim();
   if(!text)return;
@@ -1816,82 +2145,68 @@ async function ask(raw){
   const n=norm(text);
   let reply=null;
 
+  /* Atalhos instantâneos 0ms (sem gastar cota de API) */
   if(/^(ajuda|comandos|o que voce faz)/.test(n)){
-    reply='Comandos rápidos:\n• "adicione 50 reais de venda"\n• "gastei 35 no mercado"\n• "qual meu saldo?"\n• "memorize que [fato]"\n• "agende [evento] dia DD/MM/AAAA às HH:MM"\n• "me lembra de [tarefa]"\n• "iniciar pomodoro" · "resumo do dia" · "abrir YouTube"';
-  }else if(/saldo|quanto eu tenho|carteira/.test(n)){
+    reply='Você pode falar naturalmente comigo! Exemplos:\n• "Gastei 35 no mercado e recebi 120 de venda"\n• "Separa 50 reais para a meta Meu PC"\n• "Agenda reunião dia 15/03/2027 às 14:00"\n• "Me lembra amanhã às 09:00 de pagar a internet"\n• "Memorize que a senha do Wi-Fi é 1234"\n• "Qual meu saldo?" · "Resumo do dia" · "Iniciar pomodoro"';
+  }else if(/^(qual (e )?(o )?meu )?saldo\??$/.test(n)){
     const inn=S.tx.filter(t=>t.type==='in').reduce((a,t)=>a+t.amt,0);
     const out=S.tx.filter(t=>t.type==='out').reduce((a,t)=>a+t.amt,0);
     reply=`Seu saldo atual é ${brl(inn-out,true)} (Entradas: ${brl(inn,true)} · Saídas: ${brl(out,true)}).`;
-  }else if(/resumo|briefing/.test(n)){
+  }else if(/^(resumo|briefing)( do dia)?\??$/.test(n)){
     reply=buildBriefing();
-  }else if(/quanto gastei|gasto.*(com|em|no|na)/.test(n)){
-    const hitCat=CATS.find(c=>n.includes(norm(c)));
-    const cm=todayStr().slice(0,7);
-    if(hitCat){
-      const totCat=S.tx.filter(t=>t.type==='out'&&t.cat===hitCat&&t.date.slice(0,7)===cm).reduce((a,t)=>a+t.amt,0);
-      reply=`Neste mês você gastou ${brl(totCat,true)} na categoria ${hitCat}.`;
-    }else{
-      const totM=S.tx.filter(t=>t.type==='out'&&t.date.slice(0,7)===cm).reduce((a,t)=>a+t.amt,0);
-      reply=`Suas saídas totais neste mês somam ${brl(totM,true)}.`;
-    }
-  }else if(/(o que tenho|eventos|agenda).*(hoje|amanha)/.test(n)){
-    const d=new Date();if(n.includes('amanha'))d.setDate(d.getDate()+1);
-    const ds=todayStr(d);
-    const list=S.events.filter(e=>e.date===ds);
-    reply=list.length?(`Em ${fmtDate(ds)}: `+list.map(e=>`${e.time||'--'} ${e.title}`).join(' · ')):`Nenhum evento marcado para ${fmtDate(ds)}.`;
-  }else if(/(iniciar|comecar|rodar).*(pomodoro|foco)/.test(n)){
+  }else if(/^(iniciar|comecar|rodar)\s+(pomodoro|foco)$/.test(n)){
     if(!P.run)pomoToggle();
     reply='Pomodoro iniciado! 25 minutos de foco.';
   }else if(/^(abrir|abre)\s+/.test(n)){
     const target=n.replace(/^(abrir|abre)\s+/,'').trim();
     const allSc=DEFAULT_SC.concat(S.shortcuts);
     const hit=allSc.find(s=>norm(s.name).includes(target)||target.includes(norm(s.name)));
-    if(hit){window.open(hit.url,'_blank','noopener');reply='Abrindo '+hit.name+'.'}
-    else reply='Não encontrei o atalho "'+target+'". Você pode adicioná-lo na aba Atalhos.';
-  }else if(/(adicione|adicionar|ganhei|recebi|entrou|venda|vendi)/.test(n)&&parseMoney(text)){
-    const m=parseMoney(text);
-    const cat=guessCat(text);
-    addTx('in',m.v,cat,text);
-    reply=`Entrada registrada: +${brl(m.v,true)} em ${cat}.`;
-    if(curTab==='wallet')renderWallet();
-  }else if(/(gastei|paguei|comprei|saiu|despesa)/.test(n)&&parseMoney(text)){
-    const m=parseMoney(text);
-    const cat=guessCat(text);
-    addTx('out',m.v,cat,text);
-    reply=`Saída registrada: -${brl(m.v,true)} em ${cat}.`;
-    if(curTab==='wallet')renderWallet();
-  }else if(/(memorize|lembre que|anote|guardar memoria)/.test(n)){
-    const body=text.replace(/^(memorize que|memorize|anote que|anote)\s*/i,'').trim();
-    const title=body.split(/[.,;]/)[0].slice(0,48)||'Memória rápida';
-    addMemory({title:title,body:body,cat:'Ideias',tags:keywords(body).slice(0,3)});
-    setMood('celebrate',1500);
-    reply=`Memorizado no Cérebro: "${title}".`;
-    if(curTab==='brain')renderBrain();
-  }else if(/(me lembra|lembrete)/.test(n)){
-    const txt=text.replace(/.*?(me lembra de|me lembra|lembrete)\s*/i,'').trim()||text;
-    const d0=new Date(Date.now()+3600000);
-    S.reminders.push({id:uid(),text:txt,when:nowLocalISO(d0),done:false});
-    save();
-    reply=`Lembrete criado para ${fmtDate(nowLocalISO(d0))} às ${nowLocalISO(d0).slice(11,16)}: "${txt}".`;
-    if(curTab==='focus')renderFocus();
-  }else if(/(agende|agendar|marcar|reuniao)/.test(n)){
-    const dm=text.match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?/);
-    const tm=text.match(/(\d{1,2})[:h](\d{2})?/);
-    const yr=dm&&dm[3]?dm[3]:'2027';
-    const ds=dm?(yr+'-'+pad(dm[2])+'-'+pad(dm[1])):(calSel||'2027-01-01');
-    const ts=tm?(pad(tm[1])+':'+pad(tm[2]||'00')):'09:00';
-    const title=text.replace(/^(agende|agendar|marcar)\s*/i,'').replace(/\s+dia\s+\d{1,2}\/\d{1,2}(?:\/\d{4})?/i,'').replace(/\s+as\s+\d{1,2}[:h]\d{0,2}/i,'').trim()||'Compromisso';
-    S.events.push({id:uid(),date:ds,time:ts,title:title,cat:'Pessoal',prio:'normal'});
-    save();
-    reply=`Evento agendado: "${title}" em ${fmtDate(ds)} às ${ts}.`;
-    if(curTab==='calendar')renderCalendar();
+    if(hit){window.open(hit.url,'_blank','noopener');reply='Abrindo '+hit.name+'.';}
   }
 
+  /* Chama a IA (Groq/Gemini com Tools + Histórico, ou Fallback gratuito) */
   if(!reply){
-    const ai=await askAI(text);
-    reply=ai||'Entendi! Para conversas livres, adicione uma chave gratuita Groq ou Gemini em Configurações. Ou diga "ajuda" para comandos offline.';
+    reply=await askAI(text);
   }
+
+  /* Fallback offline inteligente caso esteja 100% sem internet */
+  if(!reply){
+    const mathM=n.replace(/,/g,'.').match(/^(?:quanto\s+(?:e|da|fica)\s+|calcule\s+)?([0-9.\s+\-*/()%]+)\??$/);
+    if(mathM&&/[+\-*/]/.test(mathM[1])&&/\d/.test(mathM[1])){
+      try{
+        const expr=mathM[1].replace(/(\d+(?:\.\d+)?)%/g,'($1/100)');
+        if(/^[0-9.\s+\-*/()]+$/.test(expr)){
+          const valRes=Function('"use strict";return ('+expr+')')();
+          if(typeof valRes==='number'&&isFinite(valRes))reply='Resultado: '+Number(valRes.toFixed(4)).toLocaleString('pt-BR');
+        }
+      }catch(_){}
+    }
+  }
+  if(!reply){
+    if(/(adicione|ganhei|recebi|venda|vendi)/.test(n)&&parseMoney(text)){
+      const m=parseMoney(text),cat=guessCat(text);
+      addTx('in',m.v,cat,text);
+      reply=`Entrada registrada (modo offline): +${brl(m.v,true)} em ${cat}.`;
+    }else if(/(gastei|paguei|comprei|despesa)/.test(n)&&parseMoney(text)){
+      const m=parseMoney(text),cat=guessCat(text);
+      addTx('out',m.v,cat,text);
+      reply=`Saída registrada (modo offline): -${brl(m.v,true)} em ${cat}.`;
+    }else if(/^(?:tarefa|comprar|anotar tarefa)[:\s]+(.+)/i.test(text)){
+      const item=text.replace(/^(?:tarefa|comprar|anotar tarefa)[:\s]+/i,'').trim();
+      if(!S.todos)S.todos=[];
+      S.todos.unshift({id:uid(),text:item,done:false});save();
+      reply=`Tarefa "${item}" adicionada à lista (modo offline).`;
+    }else if(/^(?:memorize|memorizar|anote|anota)(?:\s+que)?[:\s]+(.+)/i.test(text)){
+      const body=text.replace(/^(?:memorize|memorizar|anote|anota)(?:\s+que)?[:\s]+/i,'').trim();
+      addMemory({title:body.slice(0,42),body:body,cat:'Ideias',tags:keywords(body).slice(0,3)});
+      reply=`Salvo no Cérebro (modo offline): "${body.slice(0,50)}".`;
+    }else{
+      reply='Você está offline no momento. Use comandos diretos como "gastei 20 no lanche", "tarefa comprar pão", "quanto é 45 * 3" ou digite "ajuda".';
+    }
+  }
+
   pushChat('bot',reply);
+
   let ctxMood=null;
   if(/^(oi|ola|bom dia|boa tarde|boa noite|e ai)\b/.test(n))ctxMood='hi';
   else if(/\b(tchau|ate mais|ate logo|falou|adeus)\b/.test(n))ctxMood='bye';
@@ -1900,6 +2215,7 @@ async function ask(raw){
   else if(/\b(raiva|bravo|odio|irritado)\b/.test(n))ctxMood='angry';
   else if(/\b(dormir|sono|soneca)\b/.test(n))ctxMood='sleeping';
   else if(/\?|\b(duvida|como|por que|porque)\b/.test(n))ctxMood='doubt';
+
   say(reply,true);
   if(ctxMood&&!speaking){
     if(ctxMood==='sleeping')A.playAnim('sleeping');
@@ -1935,7 +2251,7 @@ const SQL_SETUP=`create table if not exists nexus_sync (
 alter table nexus_sync enable row level security;
 create policy "nexus_rw" on nexus_sync for all using (true) with check (true);`;
 
-let syncIv=null;
+let syncIv=null,pushT=null;
 const SYNC_INTERVAL_MS=60000; /* Mínimo de 60 segundos para checagem em segundo plano */
 
 function cloudOn(){return !!(S.keys.sbUrl&&S.keys.sbKey&&S.profile.ckey)}
@@ -2084,8 +2400,18 @@ A.genCode=function(){
   <div class="code" id="sync-code-box">${esc(code)}</div>
   <div class="row wrap" style="margin-top:12px"><button class="btn primary grow" onclick="copyText($('#sync-code-box').textContent)">${ic('copy',16)} Copiar código</button><button class="btn grow" onclick="dl('backup-'+todayStr()+'.nexus', $('#sync-code-box').textContent)">${ic('download',16)} Baixar .nexus</button></div>`);
 };
+A.loadNexusFile=function(inp){
+  const f=inp&&inp.files&&inp.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{const box=$('#res-in');if(box)box.value=String(r.result||'').trim();toast('Arquivo carregado — clique em Restaurar')};
+  r.readAsText(f);
+};
 A.openRestore=function(){
-  sheet(`<h3>Restaurar backup</h3><textarea id="res-in" class="in" placeholder="Cole aqui o Código de Sincronização"></textarea>
+  sheet(`<h3>Restaurar backup</h3>
+  <label class="lb">Selecionar arquivo .nexus</label>
+  <input type="file" accept=".nexus,.txt,.json" class="in" style="padding:10px" onchange="A.loadNexusFile(this)">
+  <label class="lb" style="margin-top:10px">Ou cole o Código de Sincronização</label>
+  <textarea id="res-in" class="in" placeholder="Cole aqui o Código de Sincronização"></textarea>
   <button class="btn primary full" style="margin-top:12px" onclick="A.doRestore()">Restaurar</button>`);
 };
 A.doRestore=function(){
@@ -2357,10 +2683,7 @@ function renderWallet(){
     <div class="pbar"><i style="width:${p}%"></i></div>
     <div class="between"><span class="mono">${brl(g.saved)} / ${brl(g.target)}</span><b class="mono" style="color:var(--pos-bright)">${p}%</b></div>
     <div class="row" style="margin-top:10px"><input id="gd-${g.id}" class="in" inputmode="decimal" placeholder="Valor"><button class="btn sm" onclick="A.depositGoal('${g.id}')">Depositar</button></div></div>`}).join('')||'<p class="muted">Crie um cofrinho para acompanhar uma meta.</p>';
-  const txHtml=filteredTx.slice(0,40).map(t=>`<div class="li"><div class="li-ic ${t.type}">${ic(t.type==='in'?'plus':'minus')}</div>
-    <div class="grow"><b>${esc(t.desc||t.cat)}</b><small>${esc(t.cat)} · ${new Date(t.date).toLocaleDateString('pt-BR',{day:'2-digit',month:'short'})}</small></div>
-    <b class="mono amt ${t.type}">${t.type==='in'?'+':'-'}${brl(t.amt)}</b>
-    <button class="icon-btn sm" onclick="A.delTx('${t.id}')" aria-label="Remover">${ic('trash',16)}</button></div>`).join('')||'<p class="muted">Nenhum lançamento para o filtro selecionado.</p>';
+
   $('#tab-wallet').innerHTML=`
   <section class="glass pad">
     <div class="between"><span class="muted">Saldo total</span><button class="icon-btn sm" onclick="A.toggleHide()" aria-label="Ocultar valores">${ic(S.hide?'eyeoff':'eye')}</button></div>
@@ -2370,32 +2693,32 @@ function renderWallet(){
     <div class="row wrap">${[10,50,100].map(v=>`<button class="btn grow" onclick="A.quickAdd(${v})">+R$ ${v}</button>`).join('')}</div>
   </section>
   <div class="grid2">
-   <section class="glass pad"><div class="sec-t">${ic('target',16)} Distribuição por categoria</div>${buildDonutHTML()}</section>
-   <section class="glass pad"><div class="sec-t">${ic('wallet',16)} Evolução mensal (Entradas × Saídas)</div>${buildMonthlyChartHTML()}</section>
+   <section class="glass pad sec-card" data-card-id="w-donut"><div class="sec-t">${ic('target',16)} Distribuição por categoria</div>${buildDonutHTML()}</section>
+   <section class="glass pad sec-card" data-card-id="w-monthly"><div class="sec-t">${ic('wallet',16)} Evolução mensal (Entradas × Saídas)</div>${buildMonthlyChartHTML()}</section>
   </div>
   <div class="grid2">
-   <section class="glass pad"><div class="sec-t">${ic('plus',16)} Novo lançamento</div>
+   <section class="glass pad sec-card" data-card-id="w-newtx"><div class="sec-t">${ic('plus',16)} Novo lançamento</div>
     <div class="seg" id="tx-seg" style="margin-bottom:12px"><button data-t="in" class="${txType==='in'?'on':''}" onclick="A.setTxType('in')">Entrada</button><button data-t="out" class="${txType==='out'?'on':''}" onclick="A.setTxType('out')">Saída</button></div>
     <input id="tx-amt" class="in mono" inputmode="decimal" placeholder="Valor (ex.: 42,50)">
     <select id="tx-cat" class="in" style="margin-top:10px">${CATS.map(c=>`<option>${c}</option>`).join('')}</select>
     <input id="tx-desc" class="in" style="margin-top:10px" placeholder="Descrição">
     <button class="btn primary full" style="margin-top:12px" onclick="A.addTxForm()">Lançar</button></section>
-   <section class="glass pad"><div class="sec-t">${ic('target',16)} Orçamento mensal por categoria</div>
+   <section class="glass pad sec-card" data-card-id="w-budget"><div class="sec-t">${ic('target',16)} Orçamento mensal por categoria</div>
     ${buildBudgetsHTML()}
     <div class="row" style="margin-top:10px"><select id="b-cat" class="in">${CATS.map(c=>`<option>${c}</option>`).join('')}</select><input id="b-lim" class="in mono" inputmode="decimal" placeholder="Limite R$" style="max-width:125px"></div>
     <button class="btn full" style="margin-top:10px" onclick="A.setBudget()">${ic('plus',16)} Definir limite</button></section>
   </div>
   <div class="grid2">
-   <section class="glass pad"><div class="sec-t">${ic('target',16)} Cofrinhos e metas</div>${goalsHtml}
+   <section class="glass pad sec-card" data-card-id="w-goals"><div class="sec-t">${ic('target',16)} Cofrinhos e metas</div>${goalsHtml}
     <div class="row" style="margin-top:8px"><input id="g-name" class="in" placeholder="Meta (ex.: Meu PC)"><input id="g-target" class="in mono" inputmode="decimal" placeholder="R$ alvo" style="max-width:120px"></div>
     <button class="btn full" style="margin-top:10px" onclick="A.addGoal()">${ic('plus',16)} Criar meta</button></section>
   </div>
   <div class="grid2">
-   <section class="glass pad"><div class="sec-t">${ic('bell',16)} Gastos fixos / assinaturas</div>
+   <section class="glass pad sec-card" data-card-id="w-fixed"><div class="sec-t">${ic('bell',16)} Gastos fixos / assinaturas</div>
     <p class="muted" style="margin:-4px 0 10px">Total mensal: <b class="mono">${brl(fixTotal)}</b></p>${fixedHtml}
     <div class="row" style="margin-top:10px"><input id="f-name" class="in" placeholder="Nome"><input id="f-amt" class="in mono" inputmode="decimal" placeholder="R$" style="max-width:90px"><input id="f-day" class="in mono" inputmode="numeric" placeholder="Dia" style="max-width:70px"></div>
     <button class="btn full" style="margin-top:10px" onclick="A.addFixed()">${ic('plus',16)} Adicionar conta fixa</button></section>
-   <section class="glass pad"><div class="sec-t">${ic('target',16)} Calculadora de Vendas e Margem</div>
+   <section class="glass pad sec-card" data-card-id="w-margin"><div class="sec-t">${ic('target',16)} Calculadora de Vendas e Margem</div>
     <div class="grid2s" style="margin:0">
       <div><label class="lb">Custo (R$)</label><input id="mc-cost" class="in mono" inputmode="decimal" placeholder="50,00" oninput="A.calcMargin()"></div>
       <div><label class="lb">Lucro desejado (%)</label><input id="mc-margin" class="in mono" inputmode="decimal" value="40" oninput="A.calcMargin()"></div>
@@ -2405,7 +2728,7 @@ function renderWallet(){
     <div id="mc-out" class="flow-box" style="margin-top:12px">Preencha o custo para calcular o preço ideal de venda.</div>
     <button class="btn full" style="margin-top:8px" onclick="A.launchCalcSale()">${ic('plus',16)} Lançar venda na Carteira</button>
    </section>
-   <section class="glass pad"><div class="between" style="margin-bottom:14px"><div class="sec-t" style="margin:0">${ic('file',16)} Histórico</div><button class="btn sm" onclick="A.exportCSV()">${ic('download',15)} Exportar CSV</button></div>
+   <section class="glass pad sec-card" data-card-id="w-history"><div class="between" style="margin-bottom:14px"><div class="sec-t" style="margin:0">${ic('file',16)} Histórico</div><button class="btn sm" onclick="A.exportCSV()">${ic('download',15)} Exportar CSV</button></div>
     <div class="grid2s" style="margin:0 0 10px">
       <select class="in" style="min-height:40px;font-size:13px" onchange="A.setWFilter('m',this.value)"><option value="all" ${wFilterM==='all'?'selected':''}>Todos os meses</option>${monthsAvail.map(m=>`<option value="${m}" ${wFilterM===m?'selected':''}>${m.slice(5,7)}/${m.slice(0,4)}</option>`).join('')}</select>
       <select class="in" style="min-height:40px;font-size:13px" onchange="A.setWFilter('t',this.value)"><option value="all" ${wFilterT==='all'?'selected':''}>Entradas e Saídas</option><option value="in" ${wFilterT==='in'?'selected':''}>Só Entradas</option><option value="out" ${wFilterT==='out'?'selected':''}>Só Saídas</option></select>
@@ -2420,7 +2743,7 @@ A.addTxForm=function(){
   const v=num(val('tx-amt'));if(!(v>0)){toast('Informe um valor válido');return}
   addTx(txType,v,val('tx-cat'),val('tx-desc').trim());render();
 };
-A.delTx=function(id){const t=S.tx.find(x=>x.id===id);if(t&&t.goalId){const g=S.goals.find(x=>x.id===t.goalId);if(g)g.saved=Math.max(0,g.saved-t.amt)}S.tx=S.tx.filter(x=>x.id!==id);save();render()};
+A.delTx=function(id){const t=S.tx.find(x=>x.id===id);if(t&&t.goalId){const g=S.goals.find(x=>x.id===t.goalId);if(g)g.saved=Math.max(0,g.saved-t.amt)}S.tx=S.tx.filter(x=>x.id!==id);save();render();toast('Lançamento removido')};
 A.addGoal=function(){const n=val('g-name').trim(),t=num(val('g-target'));if(!n||!(t>0)){toast('Informe nome e valor alvo');return}S.goals.push({id:uid(),name:n,target:t,saved:0});save();render()};
 A.delGoal=function(id){S.goals=S.goals.filter(g=>g.id!==id);save();render()};
 A.depositGoal=function(id){
@@ -2492,7 +2815,7 @@ function renderCalendar(){
    ${holListHTML()}
   </section>
   <div class="col">
-   <section class="glass pad">
+   <section class="glass pad sec-card" data-card-id="c-day">
     <div class="cal-day-head">
       <div class="cal-day-num">${+sd[2]}</div>
       <div class="grow">
@@ -2512,7 +2835,7 @@ function renderCalendar(){
     <div class="grid2s" style="margin:10px 0 0"><select id="ev-prio" class="in"><option value="normal">Normal</option><option value="importante">Importante</option><option value="urgente">Urgente</option></select><select id="ev-recur" class="in"><option value="none">Sem repetição</option><option value="daily">Diário</option><option value="weekly">Semanal</option><option value="monthly">Mensal</option></select></div>
     <button class="btn primary full" style="margin-top:12px" onclick="A.addEvent()">${ic('plus',16)} Adicionar evento</button></div>
    </section>
-   <section class="glass pad"><div class="sec-t">${ic('timer',16)} Próximos eventos</div>
+   <section class="glass pad sec-card" data-card-id="c-upcoming"><div class="sec-t">${ic('timer',16)} Próximos eventos</div>
     ${up.map(e=>`<div class="li"><div class="grow"><b>${esc(e.title)}</b><small>${fmtDate(e.date)} ${esc(e.time||'')}</small></div><span class="badge ${daysTo(e.date,e.time)<=7?'warn':''} mono">${daysTo(e.date,e.time)===0?'Hoje':daysTo(e.date,e.time)+'d'}</span></div>`).join('')||'<p class="muted">Sem eventos futuros.</p>'}
    </section>
   </div></div>`;
@@ -2727,6 +3050,16 @@ function startGraph(){
   cv.onpointerdown=e=>{const p=pos(e),n=hit(p);if(n){GR.drag={node:n,sx:p.x,sy:p.y,moved:false};try{cv.setPointerCapture(e.pointerId)}catch(_){}}};
   cv.onpointermove=e=>{const d=GR.drag;if(!d)return;const p=pos(e);if(Math.hypot(p.x-d.sx,p.y-d.sy)>6)d.moved=true;if(d.moved&&d.node.type!=='c'){d.node.x=p.x;d.node.y=p.y}};
   cv.onpointerup=cv.onpointercancel=()=>{const d=GR.drag;GR.drag=null;if(d&&!d.moved)A.nodeTap(d.node)};
+  if(!GR._rz){
+    GR._rz=true;
+    window.addEventListener('resize',()=>{
+      const c2=$('#bgraph');
+      if(!c2||curTab!=='brain'||brainMode!=='graph')return;
+      const w2=c2.parentElement;
+      GR.dpr=window.devicePixelRatio||1;GR.w=w2.clientWidth||340;GR.h=w2.clientHeight||420;
+      c2.width=GR.w*GR.dpr;c2.height=GR.h*GR.dpr;GR.ctx=c2.getContext('2d');GR.ctx.setTransform(GR.dpr,0,0,GR.dpr,0,0);
+    });
+  }
   GR.raf=requestAnimationFrame(graphLoop);
 }
 function stopGraph(){if(GR.raf){cancelAnimationFrame(GR.raf);GR.raf=0}GR.drag=null}
@@ -2792,10 +3125,15 @@ function fmtT(s){
   const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=s%60;
   return h>0?(pad(h)+':'+pad(m)+':'+pad(sec)):(pad(m)+':'+pad(sec));
 }
+let _audioCtx=null;
 function beep(){
   if(S.muted)return;
   try{
-    const ac=new (window.AudioContext||window.webkitAudioContext)();
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return;
+    if(!_audioCtx||_audioCtx.state==='closed')_audioCtx=new AC();
+    if(_audioCtx.state==='suspended')_audioCtx.resume();
+    const ac=_audioCtx;
     const tone=S.alarmTone||'chime';
     const seq=tone==='bell'?[[660,0,.35],[880,.28,.45]]
       :tone==='arcade'?[[523,0,.12],[659,.13,.12],[784,.26,.12],[1046,.4,.26]]
@@ -3045,7 +3383,7 @@ function renderSettings(){
    <label class="lb">Groq API Key (começa com gsk_, em console.groq.com)</label><input id="k-groq" class="in" type="password" value="${esc(k.groq)}">
    <label class="lb" style="margin-top:10px">Google Gemini API Key (começa com AIza, em aistudio.google.com)</label><input id="k-gemini" class="in" type="password" value="${esc(k.gemini)}">
    <div class="row wrap" style="margin-top:12px"><button class="btn primary grow" onclick="A.saveKeys()">Salvar chaves</button><button class="btn grow" onclick="A.testKeys()">Testar chaves</button></div>
-   <p class="muted" style="font-size:12px">As chaves ficam somente neste aparelho e não são sincronizadas. Sem chaves, o assistente usa regras offline.</p></section>
+   <p class="muted" style="font-size:12px">As chaves ficam somente neste aparelho e não são sincronizadas. Sem chaves, o assistente usa IA gratuita automática e regras offline.</p></section>
   </div></div>`;
   updateInstallButtons();
 }
@@ -3204,13 +3542,43 @@ function renderBnav(){
 }
 
 let deferredPrompt=null;
+function setupPWA(){
+  try{
+    const cv=document.createElement('canvas');cv.width=192;cv.height=192;
+    const ctx=cv.getContext('2d');
+    if(ctx){
+      ctx.fillStyle='#040507';ctx.fillRect(0,0,192,192);
+      const grd=ctx.createRadialGradient(96,96,10,96,96,88);
+      grd.addColorStop(0,'rgba(0,255,102,0.38)');grd.addColorStop(1,'rgba(0,255,102,0)');
+      ctx.fillStyle=grd;ctx.fillRect(0,0,192,192);
+      ctx.strokeStyle='#00FF66';ctx.lineWidth=6;ctx.beginPath();ctx.arc(96,96,66,0,Math.PI*2);ctx.stroke();
+      ctx.fillStyle='#00FF66';ctx.font='700 44px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText('NX',96,98);
+      const png=cv.toDataURL('image/png');
+      const apple=document.createElement('link');apple.rel='apple-touch-icon';apple.href=png;document.head.appendChild(apple);
+      const manifest={name:activeName()+' OS',short_name:activeName(),start_url:'.',display:'standalone',background_color:'#040507',theme_color:'#040507',icons:[{src:png,sizes:'192x192',type:'image/png'}]};
+      const ml=document.createElement('link');ml.rel='manifest';
+      ml.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(manifest));
+      document.head.appendChild(ml);
+    }
+  }catch(_){}
+}
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;updateInstallButtons()});
 function updateInstallButtons(){
-  $$('.js-install').forEach(b=>{b.style.display=deferredPrompt?'inline-flex':'none'});
+  const standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+  $$('.js-install').forEach(b=>{b.style.display=standalone?'none':'inline-flex'});
 }
+A.downloadSelfHTML=function(){
+  dl('nexus-os.html','<!DOCTYPE html>
+'+document.documentElement.outerHTML,'text/html;charset=utf-8');
+  toast('Arquivo HTML baixado!');
+};
 function installApp(){
-  if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.finally(()=>{deferredPrompt=null;updateInstallButtons()})}
-  else toast('Use o menu do navegador para instalar como app');
+  if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.finally(()=>{deferredPrompt=null;updateInstallButtons()});return}
+  sheet(`<h3>Instalar ${esc(activeName())} OS</h3>
+  <div class="step"><div class="n">1</div><div><b>No iPhone (Safari):</b> toque no botão <b>Compartilhar</b> (quadrado com seta para cima) e escolha <b>Adicionar à Tela de Início</b>.</div></div>
+  <div class="step"><div class="n">2</div><div><b>No Android (Chrome):</b> toque nos <b>3 pontinhos (⋮)</b> no canto superior e escolha <b>Instalar aplicativo</b> ou <b>Adicionar à tela inicial</b>.</div></div>
+  <button class="btn primary full" style="margin-top:8px" onclick="A.downloadSelfHTML()">${ic('download',18)} Baixar arquivo HTML completo</button>`);
 }
 
 document.addEventListener('visibilitychange',()=>{
@@ -3253,9 +3621,13 @@ function initFloatingWidget(){
   const applyPos=()=>{
     const sz=S.widget.small?56:96;
     const x=S.widget.x!=null?Math.max(8,Math.min(window.innerWidth-sz-8,S.widget.x)):(window.innerWidth-sz-14);
-    const y=S.widget.y!=null?Math.max(8,Math.min(window.innerHeight-sz-8,S.widget.y)):(window.innerHeight-sz-84);
+    const y=S.widget.y!=null?Math.max(64,Math.min(window.innerHeight-sz-76,S.widget.y)):Math.max(72,window.innerHeight-sz-152);
     fw.style.left=x+'px';fw.style.top=y+'px';
   };
+  document.addEventListener('pointerdown',e=>{
+    const p=$('#fwp');
+    if(p&&!p.classList.contains('hidden')&&!p.contains(e.target)&&!fw.contains(e.target))p.classList.add('hidden');
+  });
   fw.classList.toggle('small',!!S.widget.small);
   if(btn)btn.innerHTML=ic(S.widget.small?'expand':'minimize',16);
   applyPos();
@@ -3320,6 +3692,9 @@ A.pinClear=function(){pinBuf='';updateLockDots()};
 A.pinBack=function(){pinBuf=pinBuf.slice(0,-1);updateLockDots()};
 A.pinKey=async function(d){
   if(pinBuf.length>=4)return;
+  const msg=$('#lock-msg'),dots=$('#lock-dots');
+  if(msg&&pinBuf.length===0)msg.textContent='Digite seu PIN de 4 dígitos';
+  if(dots)dots.classList.remove('shake');
   pinBuf+=d;updateLockDots();
   if(pinBuf.length===4){
     const h=await sha256(pinBuf+'|nexus-app-lock');
@@ -3327,14 +3702,214 @@ A.pinKey=async function(d){
       const ls=$('#lock-screen');if(ls)ls.classList.add('hidden');
       pinBuf='';updateLockDots();setMood('hi',1400);
     }else{
-      const msg=$('#lock-msg');if(msg)msg.textContent='PIN incorreto, tente novamente';
+      if(msg)msg.textContent='PIN incorreto, tente novamente';
+      if(dots){void dots.offsetWidth;dots.classList.add('shake')}
       pinBuf='';updateLockDots();setMood('angry',1200);
     }
   }
 };
+window.addEventListener('keydown',e=>{
+  if(isIdleMode&&(e.key==='Escape'||e.key===' '||e.key==='Enter')){e.preventDefault();exitIdleMode()}
+});
+
+/* ===================== INTERAÇÕES TÁTEIS, EXPANSÃO E FÍSICA ELÁSTICA ===================== */
+let _pendingPulseSig=null;
+let _expandedCardId=null;
+
+function triggerBtnPulse(btn){
+  if(!btn)return;
+  btn.classList.remove('btn-pulse');
+  void btn.offsetWidth;
+  btn.classList.add('btn-pulse');
+  clearTimeout(btn._pulseT);
+  btn._pulseT=setTimeout(()=>btn.classList.remove('btn-pulse'),450);
+}
+
+function replayPendingPulse(){
+  if(!_pendingPulseSig)return;
+  const sig=_pendingPulseSig;
+  _pendingPulseSig=null;
+  const match=Array.from(document.querySelectorAll('button')).find(b=>b.getAttribute('onclick')===sig);
+  if(match)triggerBtnPulse(match);
+}
+
+function expandSecCard(card){
+  if(!card)return;
+  const id=card.dataset.cardId;
+  if(!id)return;
+  if(_expandedCardId&&_expandedCardId!==id)collapseSecCard(true);
+  _expandedCardId=id;
+
+  const rect=card.getBoundingClientRect();
+  const vw=window.innerWidth||360;
+  const relX=(rect.left+rect.width/2)/vw;
+  const ox=vw>=1024?(relX<0.45?'18%':(relX>0.55?'82%':'50%')):'50%';
+  const scale=vw>=1024?1.055:1.03;
+
+  card.style.transformOrigin=`${ox} center`;
+  card.style.setProperty('--exp-scale',String(scale));
+  card.classList.add('card-expanded');
+
+  if(!card.querySelector('.sec-card-close')){
+    const closeBtn=document.createElement('button');
+    closeBtn.type='button';
+    closeBtn.className='sec-card-close';
+    closeBtn.setAttribute('aria-label','Recolher cartão');
+    closeBtn.innerHTML=ic('x',16);
+    closeBtn.onclick=e=>{e.stopPropagation();collapseSecCard()};
+    card.appendChild(closeBtn);
+  }
+
+  const bd=$('#focus-backdrop');
+  if(bd)bd.classList.add('open');
+  card.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function collapseSecCard(keepBackdrop){
+  _expandedCardId=null;
+  $$('.sec-card.card-expanded').forEach(c=>{
+    c.classList.remove('card-expanded');
+    const cb=c.querySelector('.sec-card-close');
+    if(cb)cb.remove();
+  });
+  if(!keepBackdrop){
+    const bd=$('#focus-backdrop');
+    if(bd)bd.classList.remove('open');
+  }
+}
+
+function syncExpandedCard(){
+  if(!_expandedCardId)return;
+  const card=document.querySelector(`.sec-card[data-card-id="${_expandedCardId}"]`);
+  if(card)expandSecCard(card);
+  else collapseSecCard();
+}
+
+function initElasticLists(){
+  let startY=0,pulling=false,scroller=null,target=null;
+  const isAtTop=el=>el.scrollTop<=0;
+  const isAtBottom=el=>el.scrollTop+el.clientHeight>=el.scrollHeight-1;
+
+  document.addEventListener('touchstart',e=>{
+    if(e.touches.length!==1)return;
+    startY=e.touches[0].clientY;
+    pulling=false;
+    const found=e.target.closest('.msgs,#wallet-tx-list,.hol-list,.gs-res,.sheet,#drawer,.code');
+    if(found&&found.scrollHeight>found.clientHeight+1){
+      scroller=found;
+      target=found;
+    }else{
+      scroller=document.scrollingElement||document.documentElement;
+      target=$('#tabs');
+    }
+  },{passive:true});
+
+  document.addEventListener('touchmove',e=>{
+    if(!scroller||!target||e.touches.length!==1)return;
+    const dy=e.touches[0].clientY-startY;
+    const overTop=dy>0&&isAtTop(scroller);
+    const overBottom=dy<0&&isAtBottom(scroller);
+    if(overTop||overBottom){
+      pulling=true;
+      const maxPull=86;
+      const damped=Math.sign(dy)*maxPull*(1-Math.exp(-Math.abs(dy)/145));
+      target.classList.remove('elastic-spring');
+      target.style.transition='none';
+      target.style.transform=`translate3d(0,${damped.toFixed(1)}px,0)`;
+      if(e.cancelable&&Math.abs(damped)>2)e.preventDefault();
+    }else if(pulling){
+      pulling=false;
+      target.style.transform='translate3d(0,0,0)';
+    }
+  },{passive:false});
+
+  const releaseElastic=()=>{
+    if(!pulling||!target)return;
+    pulling=false;
+    const el=target;
+    el.style.transition='';
+    el.classList.add('elastic-spring');
+    el.style.transform='translate3d(0,0,0)';
+    clearTimeout(el._elT);
+    el._elT=setTimeout(()=>{
+      el.classList.remove('elastic-spring');
+      el.style.transform='';
+    },540);
+  };
+  document.addEventListener('touchend',releaseElastic,{passive:true});
+  document.addEventListener('touchcancel',releaseElastic,{passive:true});
+}
+
+function initInteractionPhysics(){
+  const bd=$('#focus-backdrop');
+  if(bd)bd.onclick=()=>collapseSecCard();
+
+  /* Pulso tátil no botão sem alterar o texto original */
+  document.addEventListener('click',e=>{
+    const btn=e.target.closest('button.btn,button.icon-btn.primary');
+    if(!btn)return;
+    const oc=btn.getAttribute('onclick')||'';
+    const isConfirm=btn.classList.contains('primary')||/A\.(add|save|set|deposit|pay|create|submit|doRestore|launch|connect|sync|quickAdd)/.test(oc);
+    if(isConfirm){
+      triggerBtnPulse(btn);
+      if(oc){
+        _pendingPulseSig=oc;
+        setTimeout(()=>{if(_pendingPulseSig===oc)_pendingPulseSig=null},120);
+      }
+    }
+  },true);
+
+  /* Expansão contínua ao tocar em cartão secundário (Carteira ou Agenda) */
+  document.addEventListener('click',e=>{
+    if(e.target.closest('button,input,select,textarea,a,label,option,summary'))return;
+    const card=e.target.closest('.sec-card');
+    if(card&&!card.classList.contains('card-expanded'))expandSecCard(card);
+  });
+
+  window.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&_expandedCardId)collapseSecCard();
+  });
+
+  /* Integra re-renderizações para manter cartão expandido e pulso pós-render */
+  const _origRenderTab=renderTab;
+  renderTab=function(id){
+    _origRenderTab(id);
+    syncExpandedCard();
+    replayPendingPulse();
+  };
+  const _origRenderWallet=renderWallet;
+  renderWallet=function(){
+    _origRenderWallet();
+    syncExpandedCard();
+    replayPendingPulse();
+  };
+  const _origRenderCalendar=renderCalendar;
+  renderCalendar=function(){
+    _origRenderCalendar();
+    syncExpandedCard();
+    replayPendingPulse();
+  };
+  const _origGo=go;
+  go=function(id){
+    collapseSecCard();
+    _origGo(id);
+    if(id==='chat'){
+      const ci=$('#chat-input');
+      if(ci&&window.innerWidth>=1024)ci.focus();
+    }
+  };
+  const _origSheet=sheet;
+  sheet=function(html,onOpen){
+    collapseSecCard();
+    _origSheet(html,onOpen);
+  };
+
+  initElasticLists();
+}
 
 (function init(){
   applyTheme();
+  setupPWA();
   initCal();
   renderDrawer();
   renderBnav();
@@ -3350,6 +3925,7 @@ A.pinKey=async function(d){
   startSyncLoop();
   if(cloudOn())pullCloud(true);
   resetSleepTimer();
+  initInteractionPhysics();
 })();
 </script>
 </body>
