@@ -1784,30 +1784,263 @@ Tarefas pendentes: ${(S.todos||[]).filter(x=>!x.done).map(x=>x.text).join('; ')|
 Orçamentos: ${JSON.stringify(S.budgets||{})}.
 Memórias do Cérebro: ${memTxt}.`;
 }
+/* ===================== TOOLS & IA AVANÇADA ===================== */
+const AI_TOOLS=[
+  {
+    type:'function',
+    function:{
+      name:'registrar_transacao',
+      description:'Registra uma entrada (receita/venda/pix) ou saída (gasto/despesa) na Carteira.',
+      parameters:{
+        type:'object',
+        properties:{
+          tipo:{type:'string',enum:['in','out'],description:'in para entrada, out para saída'},
+          valor:{type:'number',description:'Valor numérico em reais (ex: 45.5)'},
+          categoria:{type:'string',enum:CATS},
+          descricao:{type:'string',description:'Descrição curta do lançamento'}
+        },
+        required:['tipo','valor','categoria','descricao']
+      }
+    }
+  },
+  {
+    type:'function',
+    function:{
+      name:'depositar_meta',
+      description:'Deposita um valor em um cofrinho/meta existente na Carteira.',
+      parameters:{
+        type:'object',
+        properties:{
+          nome_meta:{type:'string',description:'Nome aproximado da meta (ex: Meu PC)'},
+          valor:{type:'number',description:'Valor a depositar em reais'}
+        },
+        required:['nome_meta','valor']
+      }
+    }
+  },
+  {
+    type:'function',
+    function:{
+      name:'criar_evento',
+      description:'Agenda um compromisso no Calendário 2027.',
+      parameters:{
+        type:'object',
+        properties:{
+          titulo:{type:'string'},
+          data:{type:'string',description:'Data no formato YYYY-MM-DD (padrão ano 2027)'},
+          hora:{type:'string',description:'Hora no formato HH:MM (ex: 14:30)'},
+          categoria:{type:'string',enum:['Pessoal','Trabalho','Reunião','Saúde','Financeiro','Outro']},
+          prioridade:{type:'string',enum:['normal','importante','urgente']}
+        },
+        required:['titulo','data']
+      }
+    }
+  },
+  {
+    type:'function',
+    function:{
+      name:'criar_lembrete',
+      description:'Cria um lembrete com alerta sonoro e notificação.',
+      parameters:{
+        type:'object',
+        properties:{
+          texto:{type:'string'},
+          quando:{type:'string',description:'Data e hora ISO local YYYY-MM-DDTHH:MM'}
+        },
+        required:['texto','quando']
+      }
+    }
+  },
+  {
+    type:'function',
+    function:{
+      name:'salvar_memoria',
+      description:'Salva uma informação importante, ideia ou regra no Cérebro.',
+      parameters:{
+        type:'object',
+        properties:{
+          titulo:{type:'string'},
+          conteudo:{type:'string'},
+          categoria:{type:'string',enum:MEM_CATS},
+          tags:{type:'array',items:{type:'string'}}
+        },
+        required:['titulo','conteudo','categoria']
+      }
+    }
+  },
+  {
+    type:'function',
+    function:{
+      name:'adicionar_tarefa',
+      description:'Adiciona um item à lista rápida de tarefas/compras.',
+      parameters:{
+        type:'object',
+        properties:{
+          texto:{type:'string'}
+        },
+        required:['texto']
+      }
+    }
+  }
+];
+
+function executeAITool(name,args){
+  args=args||{};
+  if(name==='registrar_transacao'&&args.valor>0){
+    addTx(args.tipo==='in'?'in':'out',Number(args.valor),args.categoria||'Outros',args.descricao||'');
+    return `Transação registrada: ${args.tipo==='in'?'+':'-'}${brl(args.valor,true)} (${args.categoria}).`;
+  }
+  if(name==='depositar_meta'&&args.valor>0){
+    const q=norm(args.nome_meta||'');
+    const g=S.goals.find(x=>norm(x.name).includes(q)||q.includes(norm(x.name)));
+    if(!g)return `Meta "${args.nome_meta}" não encontrada.`;
+    g.saved+=Number(args.valor);
+    addTx('out',Number(args.valor),'Investimento','Meta: '+g.name,{goalId:g.id});
+    if(g.saved>=g.target)setMood('clap',2600);
+    return `Depositado ${brl(args.valor,true)} na meta "${g.name}" (${brl(g.saved,true)}/${brl(g.target,true)}).`;
+  }
+  if(name==='criar_evento'&&args.titulo&&args.data){
+    S.events.push({
+      id:uid(),
+      date:args.data.slice(0,10),
+      time:args.hora||'09:00',
+      title:args.titulo,
+      cat:args.categoria||'Pessoal',
+      prio:args.prioridade||'normal',
+      recur:'none'
+    });
+    save();
+    return `Evento "${args.titulo}" agendado para ${fmtDate(args.data)} às ${args.hora||'09:00'}.`;
+  }
+  if(name==='criar_lembrete'&&args.texto&&args.quando){
+    S.reminders.push({id:uid(),text:args.texto,when:args.quando.slice(0,16),recur:'none',done:false});
+    save();
+    return `Lembrete "${args.texto}" criado para ${fmtDate(args.quando)} às ${args.quando.slice(11,16)}.`;
+  }
+  if(name==='salvar_memoria'&&args.titulo){
+    addMemory({
+      title:args.titulo,
+      body:args.conteudo||'',
+      cat:args.categoria||'Ideias',
+      tags:Array.isArray(args.tags)?args.tags:keywords(args.titulo+' '+(args.conteudo||'')).slice(0,3)
+    });
+    setMood('celebrate',1500);
+    return `Memória "${args.titulo}" salva no Cérebro (${args.categoria||'Ideias'}).`;
+  }
+  if(name==='adicionar_tarefa'&&args.texto){
+    if(!S.todos)S.todos=[];
+    S.todos.unshift({id:uid(),text:args.texto,done:false});
+    save();
+    return `Tarefa "${args.texto}" adicionada à lista.`;
+  }
+  return 'Ação não executada por falta de parâmetros.';
+}
+
+function getRecentMessages(sys){
+  const hist=S.chat.slice(-7,-1).map(m=>({
+    role:m.role==='user'?'user':'assistant',
+    content:m.text
+  }));
+  return [{role:'system',content:sys}].concat(hist);
+}
+
 async function askAI(prompt){
-  const sys=`Você é ${activeName()}, assistente pessoal em português do Brasil do app ${activeName()} OS. Responda de forma direta, amigável e precisa usando os dados reais abaixo quando relevante (nunca invente valores).\n\nDADOS DO USUÁRIO:\n${buildAIContext()}`;
+  const sys=`Você é ${activeName()}, assistente pessoal em português do Brasil do app ${activeName()} OS. Hoje é ${fmtDate(todayStr())} (${nowLocalISO()}). Responda de forma direta, amigável e precisa. Sempre que o usuário pedir para registrar gasto, ganho, meta, evento, lembrete, memória ou tarefa, chame as ferramentas disponíveis (pode chamar várias na mesma resposta).\n\nDADOS ATUAIS:\n${buildAIContext()}`;
+  const msgs=getRecentMessages(sys).concat([{role:'user',content:prompt}]);
+
+  /* 1. Groq com Function Calling + Histórico */
   if(S.keys.groq){
     try{
       const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{
         method:'POST',
         headers:{'Content-Type':'application/json','Authorization':'Bearer '+S.keys.groq},
-        body:JSON.stringify({model:'llama-3.3-70b-versatile',messages:[{role:'system',content:sys},{role:'user',content:prompt}],max_tokens:350})
+        body:JSON.stringify({
+          model:'llama-3.3-70b-versatile',
+          messages:msgs,
+          tools:AI_TOOLS,
+          tool_choice:'auto',
+          max_tokens:450
+        })
       });
-      if(r.ok){const d=await r.json();const tx=d.choices?.[0]?.message?.content;if(tx)return tx.trim()}
+      if(r.ok){
+        const d=await r.json();
+        const choice=d.choices?.[0]?.message;
+        if(choice?.tool_calls?.length){
+          const results=[];
+          for(const tc of choice.tool_calls){
+            let parsed={};
+            try{parsed=JSON.parse(tc.function.arguments||'{}')}catch(_){}
+            results.push(executeAITool(tc.function.name,parsed));
+          }
+          if(curTab!=='chat')render();
+          if(choice.content)return choice.content.trim();
+          return 'Pronto!\n• '+results.join('\n• ');
+        }
+        if(choice?.content)return choice.content.trim();
+      }
     }catch(e){}
   }
+
+  /* 2. Google Gemini com Function Calling + Histórico */
   if(S.keys.gemini){
     try{
+      const geminiTools=[{
+        functionDeclarations:AI_TOOLS.map(t=>({
+          name:t.function.name,
+          description:t.function.description,
+          parameters:t.function.parameters
+        }))
+      }];
+      const contents=S.chat.slice(-7,-1).map(m=>({
+        role:m.role==='user'?'user':'model',
+        parts:[{text:m.text}]
+      })).concat([{role:'user',parts:[{text:prompt}]}]);
+
       const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+encodeURIComponent(S.keys.gemini),{
         method:'POST',
         headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({contents:[{parts:[{text:sys+'\n\nUsuário: '+prompt}]}]})
+        body:JSON.stringify({
+          systemInstruction:{parts:[{text:sys}]},
+          contents:contents,
+          tools:geminiTools
+        })
       });
-      if(r.ok){const d=await r.json();const tx=d.candidates?.[0]?.content?.parts?.[0]?.text;if(tx)return tx.trim()}
+      if(r.ok){
+        const d=await r.json();
+        const parts=d.candidates?.[0]?.content?.parts||[];
+        const calls=parts.filter(p=>p.functionCall);
+        if(calls.length){
+          const results=calls.map(c=>executeAITool(c.functionCall.name,c.functionCall.args));
+          if(curTab!=='chat')render();
+          const txtPart=parts.find(p=>p.text)?.text;
+          return txtPart?txtPart.trim():('Pronto!\n• '+results.join('\n• '));
+        }
+        const tx=parts.find(p=>p.text)?.text;
+        if(tx)return tx.trim();
+      }
     }catch(e){}
   }
+
+  /* 3. Fallback Gratuito Sem Chave (Pollinations.ai) */
+  try{
+    const r=await fetch('https://text.pollinations.ai/openai',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'openai',
+        messages:msgs
+      })
+    });
+    if(r.ok){
+      const d=await r.json();
+      const tx=d.choices?.[0]?.message?.content;
+      if(tx)return tx.trim();
+    }
+  }catch(e){}
+
   return null;
 }
+
 async function ask(raw){
   const text=String(raw||'').trim();
   if(!text)return;
@@ -1816,82 +2049,47 @@ async function ask(raw){
   const n=norm(text);
   let reply=null;
 
+  /* Atalhos instantâneos 0ms (sem gastar cota de API) */
   if(/^(ajuda|comandos|o que voce faz)/.test(n)){
-    reply='Comandos rápidos:\n• "adicione 50 reais de venda"\n• "gastei 35 no mercado"\n• "qual meu saldo?"\n• "memorize que [fato]"\n• "agende [evento] dia DD/MM/AAAA às HH:MM"\n• "me lembra de [tarefa]"\n• "iniciar pomodoro" · "resumo do dia" · "abrir YouTube"';
-  }else if(/saldo|quanto eu tenho|carteira/.test(n)){
+    reply='Você pode falar naturalmente comigo! Exemplos:\n• "Gastei 35 no mercado e recebi 120 de venda"\n• "Separa 50 reais para a meta Meu PC"\n• "Agenda reunião dia 15/03/2027 às 14:00"\n• "Me lembra amanhã às 09:00 de pagar a internet"\n• "Memorize que a senha do Wi-Fi é 1234"\n• "Qual meu saldo?" · "Resumo do dia" · "Iniciar pomodoro"';
+  }else if(/^(qual (e )?(o )?meu )?saldo\??$/.test(n)){
     const inn=S.tx.filter(t=>t.type==='in').reduce((a,t)=>a+t.amt,0);
     const out=S.tx.filter(t=>t.type==='out').reduce((a,t)=>a+t.amt,0);
     reply=`Seu saldo atual é ${brl(inn-out,true)} (Entradas: ${brl(inn,true)} · Saídas: ${brl(out,true)}).`;
-  }else if(/resumo|briefing/.test(n)){
+  }else if(/^(resumo|briefing)( do dia)?\??$/.test(n)){
     reply=buildBriefing();
-  }else if(/quanto gastei|gasto.*(com|em|no|na)/.test(n)){
-    const hitCat=CATS.find(c=>n.includes(norm(c)));
-    const cm=todayStr().slice(0,7);
-    if(hitCat){
-      const totCat=S.tx.filter(t=>t.type==='out'&&t.cat===hitCat&&t.date.slice(0,7)===cm).reduce((a,t)=>a+t.amt,0);
-      reply=`Neste mês você gastou ${brl(totCat,true)} na categoria ${hitCat}.`;
-    }else{
-      const totM=S.tx.filter(t=>t.type==='out'&&t.date.slice(0,7)===cm).reduce((a,t)=>a+t.amt,0);
-      reply=`Suas saídas totais neste mês somam ${brl(totM,true)}.`;
-    }
-  }else if(/(o que tenho|eventos|agenda).*(hoje|amanha)/.test(n)){
-    const d=new Date();if(n.includes('amanha'))d.setDate(d.getDate()+1);
-    const ds=todayStr(d);
-    const list=S.events.filter(e=>e.date===ds);
-    reply=list.length?(`Em ${fmtDate(ds)}: `+list.map(e=>`${e.time||'--'} ${e.title}`).join(' · ')):`Nenhum evento marcado para ${fmtDate(ds)}.`;
-  }else if(/(iniciar|comecar|rodar).*(pomodoro|foco)/.test(n)){
+  }else if(/^(iniciar|comecar|rodar)\s+(pomodoro|foco)$/.test(n)){
     if(!P.run)pomoToggle();
     reply='Pomodoro iniciado! 25 minutos de foco.';
   }else if(/^(abrir|abre)\s+/.test(n)){
     const target=n.replace(/^(abrir|abre)\s+/,'').trim();
     const allSc=DEFAULT_SC.concat(S.shortcuts);
     const hit=allSc.find(s=>norm(s.name).includes(target)||target.includes(norm(s.name)));
-    if(hit){window.open(hit.url,'_blank','noopener');reply='Abrindo '+hit.name+'.'}
-    else reply='Não encontrei o atalho "'+target+'". Você pode adicioná-lo na aba Atalhos.';
-  }else if(/(adicione|adicionar|ganhei|recebi|entrou|venda|vendi)/.test(n)&&parseMoney(text)){
-    const m=parseMoney(text);
-    const cat=guessCat(text);
-    addTx('in',m.v,cat,text);
-    reply=`Entrada registrada: +${brl(m.v,true)} em ${cat}.`;
-    if(curTab==='wallet')renderWallet();
-  }else if(/(gastei|paguei|comprei|saiu|despesa)/.test(n)&&parseMoney(text)){
-    const m=parseMoney(text);
-    const cat=guessCat(text);
-    addTx('out',m.v,cat,text);
-    reply=`Saída registrada: -${brl(m.v,true)} em ${cat}.`;
-    if(curTab==='wallet')renderWallet();
-  }else if(/(memorize|lembre que|anote|guardar memoria)/.test(n)){
-    const body=text.replace(/^(memorize que|memorize|anote que|anote)\s*/i,'').trim();
-    const title=body.split(/[.,;]/)[0].slice(0,48)||'Memória rápida';
-    addMemory({title:title,body:body,cat:'Ideias',tags:keywords(body).slice(0,3)});
-    setMood('celebrate',1500);
-    reply=`Memorizado no Cérebro: "${title}".`;
-    if(curTab==='brain')renderBrain();
-  }else if(/(me lembra|lembrete)/.test(n)){
-    const txt=text.replace(/.*?(me lembra de|me lembra|lembrete)\s*/i,'').trim()||text;
-    const d0=new Date(Date.now()+3600000);
-    S.reminders.push({id:uid(),text:txt,when:nowLocalISO(d0),done:false});
-    save();
-    reply=`Lembrete criado para ${fmtDate(nowLocalISO(d0))} às ${nowLocalISO(d0).slice(11,16)}: "${txt}".`;
-    if(curTab==='focus')renderFocus();
-  }else if(/(agende|agendar|marcar|reuniao)/.test(n)){
-    const dm=text.match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?/);
-    const tm=text.match(/(\d{1,2})[:h](\d{2})?/);
-    const yr=dm&&dm[3]?dm[3]:'2027';
-    const ds=dm?(yr+'-'+pad(dm[2])+'-'+pad(dm[1])):(calSel||'2027-01-01');
-    const ts=tm?(pad(tm[1])+':'+pad(tm[2]||'00')):'09:00';
-    const title=text.replace(/^(agende|agendar|marcar)\s*/i,'').replace(/\s+dia\s+\d{1,2}\/\d{1,2}(?:\/\d{4})?/i,'').replace(/\s+as\s+\d{1,2}[:h]\d{0,2}/i,'').trim()||'Compromisso';
-    S.events.push({id:uid(),date:ds,time:ts,title:title,cat:'Pessoal',prio:'normal'});
-    save();
-    reply=`Evento agendado: "${title}" em ${fmtDate(ds)} às ${ts}.`;
-    if(curTab==='calendar')renderCalendar();
+    if(hit){window.open(hit.url,'_blank','noopener');reply='Abrindo '+hit.name+'.';}
   }
 
+  /* Chama a IA (Groq/Gemini com Tools + Histórico, ou Fallback gratuito) */
   if(!reply){
-    const ai=await askAI(text);
-    reply=ai||'Entendi! Para conversas livres, adicione uma chave gratuita Groq ou Gemini em Configurações. Ou diga "ajuda" para comandos offline.';
+    reply=await askAI(text);
   }
+
+  /* Fallback offline final caso esteja 100% sem internet */
+  if(!reply){
+    if(/(adicione|ganhei|recebi|venda|vendi)/.test(n)&&parseMoney(text)){
+      const m=parseMoney(text),cat=guessCat(text);
+      addTx('in',m.v,cat,text);
+      reply=`Entrada registrada (modo offline): +${brl(m.v,true)} em ${cat}.`;
+    }else if(/(gastei|paguei|comprei|despesa)/.test(n)&&parseMoney(text)){
+      const m=parseMoney(text),cat=guessCat(text);
+      addTx('out',m.v,cat,text);
+      reply=`Saída registrada (modo offline): -${brl(m.v,true)} em ${cat}.`;
+    }else{
+      reply='Você está offline no momento. Use comandos diretos como "gastei 20 no lanche" ou digite "ajuda".';
+    }
+  }
+
   pushChat('bot',reply);
+
   let ctxMood=null;
   if(/^(oi|ola|bom dia|boa tarde|boa noite|e ai)\b/.test(n))ctxMood='hi';
   else if(/\b(tchau|ate mais|ate logo|falou|adeus)\b/.test(n))ctxMood='bye';
@@ -1900,6 +2098,7 @@ async function ask(raw){
   else if(/\b(raiva|bravo|odio|irritado)\b/.test(n))ctxMood='angry';
   else if(/\b(dormir|sono|soneca)\b/.test(n))ctxMood='sleeping';
   else if(/\?|\b(duvida|como|por que|porque)\b/.test(n))ctxMood='doubt';
+
   say(reply,true);
   if(ctxMood&&!speaking){
     if(ctxMood==='sleeping')A.playAnim('sleeping');
@@ -3045,7 +3244,7 @@ function renderSettings(){
    <label class="lb">Groq API Key (começa com gsk_, em console.groq.com)</label><input id="k-groq" class="in" type="password" value="${esc(k.groq)}">
    <label class="lb" style="margin-top:10px">Google Gemini API Key (começa com AIza, em aistudio.google.com)</label><input id="k-gemini" class="in" type="password" value="${esc(k.gemini)}">
    <div class="row wrap" style="margin-top:12px"><button class="btn primary grow" onclick="A.saveKeys()">Salvar chaves</button><button class="btn grow" onclick="A.testKeys()">Testar chaves</button></div>
-   <p class="muted" style="font-size:12px">As chaves ficam somente neste aparelho e não são sincronizadas. Sem chaves, o assistente usa regras offline.</p></section>
+   <p class="muted" style="font-size:12px">As chaves ficam somente neste aparelho e não são sincronizadas. Sem chaves, o assistente usa IA gratuita automática e regras offline.</p></section>
   </div></div>`;
   updateInstallButtons();
 }
