@@ -499,7 +499,9 @@ label.lb{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:
 .x-btn:hover{background:rgba(255,255,255,.16);transform:scale(1.06)}
 .step{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:14px;background:rgba(255,255,255,.05);margin-bottom:10px}
 .step .n{width:34px;height:34px;border-radius:50%;background:var(--neon);color:#031008;font:700 15px 'Space Grotesk';display:flex;align-items:center;justify-content:center;flex:none}
-#toast{position:fixed;left:50%;bottom:calc(var(--sb) + 100px);transform:translate(-50%,20px);z-index:220;padding:12px 20px;border-radius:14px;max-width:90vw;opacity:0;pointer-events:none;transition:.28s var(--ease);text-align:center;font-weight:600}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.lock-dots.shake{animation:shake .34s ease}
+#toast{position:fixed;left:50%;bottom:calc(var(--sb) + 100px);transform:translate(-50%,20px);z-index:265;padding:12px 20px;border-radius:14px;max-width:90vw;opacity:0;pointer-events:none;transition:.28s var(--ease);text-align:center;font-weight:600}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 
 /* Widget flutuante */
@@ -1685,14 +1687,19 @@ A.testVoice=function(){
   if(S.muted)toast('Voz está silenciada — ative acima para ouvir');
   say('Olá! Eu sou '+activeName()+'.',true);
 };
+let _speakWatch=null;
 function say(text,speakIt){
   const fwSay=$('#fwp-say');if(fwSay)fwSay.textContent=text;
   if(!S.muted&&speakIt!==false&&'speechSynthesis' in window){
     try{
+      clearTimeout(_speakWatch);
+      const cleanSpeech=String(text||'').replace(/[*#`•_]+/g,' ').replace(/\s+/g,' ').trim();
+      if(!cleanSpeech)return;
       const wasBusy=speechSynthesis.speaking||speechSynthesis.pending;
       if(wasBusy)speechSynthesis.cancel();
+      const finishSpeak=()=>{clearTimeout(_speakWatch);speaking=false;if(curState==='speaking')setState('idle')};
       const speakNow=()=>{
-        const u=new SpeechSynthesisUtterance(text);
+        const u=new SpeechSynthesisUtterance(cleanSpeech);
         const {voice,preset}=pickVoiceForSlot(S.voiceSlot||0);
         if(voice)u.voice=voice;
         u.lang=(voice&&voice.lang)||'pt-BR';
@@ -1701,12 +1708,13 @@ function say(text,speakIt){
         u.rate=preset.rate;
         speaking=true;
         setState('speaking');
-        u.onend=()=>{speaking=false;setState('idle')};
-        u.onerror=()=>{speaking=false;setState('idle')};
+        u.onend=finishSpeak;
+        u.onerror=finishSpeak;
+        _speakWatch=setTimeout(finishSpeak,Math.max(3200,cleanSpeech.length*95));
         speechSynthesis.speak(u);
       };
       if(wasBusy)setTimeout(speakNow,45);else speakNow();
-    }catch(e){setMood('speaking',1800)}
+    }catch(e){speaking=false;setMood('speaking',1800)}
   }
 }
 function listen(){
@@ -2073,7 +2081,19 @@ async function ask(raw){
     reply=await askAI(text);
   }
 
-  /* Fallback offline final caso esteja 100% sem internet */
+  /* Fallback offline inteligente caso esteja 100% sem internet */
+  if(!reply){
+    const mathM=n.replace(/,/g,'.').match(/^(?:quanto\s+(?:e|da|fica)\s+|calcule\s+)?([0-9.\s+\-*/()%]+)\??$/);
+    if(mathM&&/[+\-*/]/.test(mathM[1])&&/\d/.test(mathM[1])){
+      try{
+        const expr=mathM[1].replace(/(\d+(?:\.\d+)?)%/g,'($1/100)');
+        if(/^[0-9.\s+\-*/()]+$/.test(expr)){
+          const valRes=Function('"use strict";return ('+expr+')')();
+          if(typeof valRes==='number'&&isFinite(valRes))reply='Resultado: '+Number(valRes.toFixed(4)).toLocaleString('pt-BR');
+        }
+      }catch(_){}
+    }
+  }
   if(!reply){
     if(/(adicione|ganhei|recebi|venda|vendi)/.test(n)&&parseMoney(text)){
       const m=parseMoney(text),cat=guessCat(text);
@@ -2083,8 +2103,17 @@ async function ask(raw){
       const m=parseMoney(text),cat=guessCat(text);
       addTx('out',m.v,cat,text);
       reply=`Saída registrada (modo offline): -${brl(m.v,true)} em ${cat}.`;
+    }else if(/^(?:tarefa|comprar|anotar tarefa)[:\s]+(.+)/i.test(text)){
+      const item=text.replace(/^(?:tarefa|comprar|anotar tarefa)[:\s]+/i,'').trim();
+      if(!S.todos)S.todos=[];
+      S.todos.unshift({id:uid(),text:item,done:false});save();
+      reply=`Tarefa "${item}" adicionada à lista (modo offline).`;
+    }else if(/^(?:memorize|memorizar|anote|anota)(?:\s+que)?[:\s]+(.+)/i.test(text)){
+      const body=text.replace(/^(?:memorize|memorizar|anote|anota)(?:\s+que)?[:\s]+/i,'').trim();
+      addMemory({title:body.slice(0,42),body:body,cat:'Ideias',tags:keywords(body).slice(0,3)});
+      reply=`Salvo no Cérebro (modo offline): "${body.slice(0,50)}".`;
     }else{
-      reply='Você está offline no momento. Use comandos diretos como "gastei 20 no lanche" ou digite "ajuda".';
+      reply='Você está offline no momento. Use comandos diretos como "gastei 20 no lanche", "tarefa comprar pão", "quanto é 45 * 3" ou digite "ajuda".';
     }
   }
 
@@ -2134,7 +2163,7 @@ const SQL_SETUP=`create table if not exists nexus_sync (
 alter table nexus_sync enable row level security;
 create policy "nexus_rw" on nexus_sync for all using (true) with check (true);`;
 
-let syncIv=null;
+let syncIv=null,pushT=null;
 const SYNC_INTERVAL_MS=60000; /* Mínimo de 60 segundos para checagem em segundo plano */
 
 function cloudOn(){return !!(S.keys.sbUrl&&S.keys.sbKey&&S.profile.ckey)}
@@ -2283,8 +2312,18 @@ A.genCode=function(){
   <div class="code" id="sync-code-box">${esc(code)}</div>
   <div class="row wrap" style="margin-top:12px"><button class="btn primary grow" onclick="copyText($('#sync-code-box').textContent)">${ic('copy',16)} Copiar código</button><button class="btn grow" onclick="dl('backup-'+todayStr()+'.nexus', $('#sync-code-box').textContent)">${ic('download',16)} Baixar .nexus</button></div>`);
 };
+A.loadNexusFile=function(inp){
+  const f=inp&&inp.files&&inp.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{const box=$('#res-in');if(box)box.value=String(r.result||'').trim();toast('Arquivo carregado — clique em Restaurar')};
+  r.readAsText(f);
+};
 A.openRestore=function(){
-  sheet(`<h3>Restaurar backup</h3><textarea id="res-in" class="in" placeholder="Cole aqui o Código de Sincronização"></textarea>
+  sheet(`<h3>Restaurar backup</h3>
+  <label class="lb">Selecionar arquivo .nexus</label>
+  <input type="file" accept=".nexus,.txt,.json" class="in" style="padding:10px" onchange="A.loadNexusFile(this)">
+  <label class="lb" style="margin-top:10px">Ou cole o Código de Sincronização</label>
+  <textarea id="res-in" class="in" placeholder="Cole aqui o Código de Sincronização"></textarea>
   <button class="btn primary full" style="margin-top:12px" onclick="A.doRestore()">Restaurar</button>`);
 };
 A.doRestore=function(){
@@ -2556,10 +2595,7 @@ function renderWallet(){
     <div class="pbar"><i style="width:${p}%"></i></div>
     <div class="between"><span class="mono">${brl(g.saved)} / ${brl(g.target)}</span><b class="mono" style="color:var(--pos-bright)">${p}%</b></div>
     <div class="row" style="margin-top:10px"><input id="gd-${g.id}" class="in" inputmode="decimal" placeholder="Valor"><button class="btn sm" onclick="A.depositGoal('${g.id}')">Depositar</button></div></div>`}).join('')||'<p class="muted">Crie um cofrinho para acompanhar uma meta.</p>';
-  const txHtml=filteredTx.slice(0,40).map(t=>`<div class="li"><div class="li-ic ${t.type}">${ic(t.type==='in'?'plus':'minus')}</div>
-    <div class="grow"><b>${esc(t.desc||t.cat)}</b><small>${esc(t.cat)} · ${new Date(t.date).toLocaleDateString('pt-BR',{day:'2-digit',month:'short'})}</small></div>
-    <b class="mono amt ${t.type}">${t.type==='in'?'+':'-'}${brl(t.amt)}</b>
-    <button class="icon-btn sm" onclick="A.delTx('${t.id}')" aria-label="Remover">${ic('trash',16)}</button></div>`).join('')||'<p class="muted">Nenhum lançamento para o filtro selecionado.</p>';
+
   $('#tab-wallet').innerHTML=`
   <section class="glass pad">
     <div class="between"><span class="muted">Saldo total</span><button class="icon-btn sm" onclick="A.toggleHide()" aria-label="Ocultar valores">${ic(S.hide?'eyeoff':'eye')}</button></div>
@@ -2619,7 +2655,7 @@ A.addTxForm=function(){
   const v=num(val('tx-amt'));if(!(v>0)){toast('Informe um valor válido');return}
   addTx(txType,v,val('tx-cat'),val('tx-desc').trim());render();
 };
-A.delTx=function(id){const t=S.tx.find(x=>x.id===id);if(t&&t.goalId){const g=S.goals.find(x=>x.id===t.goalId);if(g)g.saved=Math.max(0,g.saved-t.amt)}S.tx=S.tx.filter(x=>x.id!==id);save();render()};
+A.delTx=function(id){const t=S.tx.find(x=>x.id===id);if(t&&t.goalId){const g=S.goals.find(x=>x.id===t.goalId);if(g)g.saved=Math.max(0,g.saved-t.amt)}S.tx=S.tx.filter(x=>x.id!==id);save();render();toast('Lançamento removido')};
 A.addGoal=function(){const n=val('g-name').trim(),t=num(val('g-target'));if(!n||!(t>0)){toast('Informe nome e valor alvo');return}S.goals.push({id:uid(),name:n,target:t,saved:0});save();render()};
 A.delGoal=function(id){S.goals=S.goals.filter(g=>g.id!==id);save();render()};
 A.depositGoal=function(id){
@@ -2926,6 +2962,16 @@ function startGraph(){
   cv.onpointerdown=e=>{const p=pos(e),n=hit(p);if(n){GR.drag={node:n,sx:p.x,sy:p.y,moved:false};try{cv.setPointerCapture(e.pointerId)}catch(_){}}};
   cv.onpointermove=e=>{const d=GR.drag;if(!d)return;const p=pos(e);if(Math.hypot(p.x-d.sx,p.y-d.sy)>6)d.moved=true;if(d.moved&&d.node.type!=='c'){d.node.x=p.x;d.node.y=p.y}};
   cv.onpointerup=cv.onpointercancel=()=>{const d=GR.drag;GR.drag=null;if(d&&!d.moved)A.nodeTap(d.node)};
+  if(!GR._rz){
+    GR._rz=true;
+    window.addEventListener('resize',()=>{
+      const c2=$('#bgraph');
+      if(!c2||curTab!=='brain'||brainMode!=='graph')return;
+      const w2=c2.parentElement;
+      GR.dpr=window.devicePixelRatio||1;GR.w=w2.clientWidth||340;GR.h=w2.clientHeight||420;
+      c2.width=GR.w*GR.dpr;c2.height=GR.h*GR.dpr;GR.ctx=c2.getContext('2d');GR.ctx.setTransform(GR.dpr,0,0,GR.dpr,0,0);
+    });
+  }
   GR.raf=requestAnimationFrame(graphLoop);
 }
 function stopGraph(){if(GR.raf){cancelAnimationFrame(GR.raf);GR.raf=0}GR.drag=null}
@@ -2991,10 +3037,15 @@ function fmtT(s){
   const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=s%60;
   return h>0?(pad(h)+':'+pad(m)+':'+pad(sec)):(pad(m)+':'+pad(sec));
 }
+let _audioCtx=null;
 function beep(){
   if(S.muted)return;
   try{
-    const ac=new (window.AudioContext||window.webkitAudioContext)();
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return;
+    if(!_audioCtx||_audioCtx.state==='closed')_audioCtx=new AC();
+    if(_audioCtx.state==='suspended')_audioCtx.resume();
+    const ac=_audioCtx;
     const tone=S.alarmTone||'chime';
     const seq=tone==='bell'?[[660,0,.35],[880,.28,.45]]
       :tone==='arcade'?[[523,0,.12],[659,.13,.12],[784,.26,.12],[1046,.4,.26]]
@@ -3403,13 +3454,43 @@ function renderBnav(){
 }
 
 let deferredPrompt=null;
+function setupPWA(){
+  try{
+    const cv=document.createElement('canvas');cv.width=192;cv.height=192;
+    const ctx=cv.getContext('2d');
+    if(ctx){
+      ctx.fillStyle='#040507';ctx.fillRect(0,0,192,192);
+      const grd=ctx.createRadialGradient(96,96,10,96,96,88);
+      grd.addColorStop(0,'rgba(0,255,102,0.38)');grd.addColorStop(1,'rgba(0,255,102,0)');
+      ctx.fillStyle=grd;ctx.fillRect(0,0,192,192);
+      ctx.strokeStyle='#00FF66';ctx.lineWidth=6;ctx.beginPath();ctx.arc(96,96,66,0,Math.PI*2);ctx.stroke();
+      ctx.fillStyle='#00FF66';ctx.font='700 44px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText('NX',96,98);
+      const png=cv.toDataURL('image/png');
+      const apple=document.createElement('link');apple.rel='apple-touch-icon';apple.href=png;document.head.appendChild(apple);
+      const manifest={name:activeName()+' OS',short_name:activeName(),start_url:'.',display:'standalone',background_color:'#040507',theme_color:'#040507',icons:[{src:png,sizes:'192x192',type:'image/png'}]};
+      const ml=document.createElement('link');ml.rel='manifest';
+      ml.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(manifest));
+      document.head.appendChild(ml);
+    }
+  }catch(_){}
+}
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;updateInstallButtons()});
 function updateInstallButtons(){
-  $$('.js-install').forEach(b=>{b.style.display=deferredPrompt?'inline-flex':'none'});
+  const standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+  $$('.js-install').forEach(b=>{b.style.display=standalone?'none':'inline-flex'});
 }
+A.downloadSelfHTML=function(){
+  dl('nexus-os.html','<!DOCTYPE html>
+'+document.documentElement.outerHTML,'text/html;charset=utf-8');
+  toast('Arquivo HTML baixado!');
+};
 function installApp(){
-  if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.finally(()=>{deferredPrompt=null;updateInstallButtons()})}
-  else toast('Use o menu do navegador para instalar como app');
+  if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.finally(()=>{deferredPrompt=null;updateInstallButtons()});return}
+  sheet(`<h3>Instalar ${esc(activeName())} OS</h3>
+  <div class="step"><div class="n">1</div><div><b>No iPhone (Safari):</b> toque no botão <b>Compartilhar</b> (quadrado com seta para cima) e escolha <b>Adicionar à Tela de Início</b>.</div></div>
+  <div class="step"><div class="n">2</div><div><b>No Android (Chrome):</b> toque nos <b>3 pontinhos (⋮)</b> no canto superior e escolha <b>Instalar aplicativo</b> ou <b>Adicionar à tela inicial</b>.</div></div>
+  <button class="btn primary full" style="margin-top:8px" onclick="A.downloadSelfHTML()">${ic('download',18)} Baixar arquivo HTML completo</button>`);
 }
 
 document.addEventListener('visibilitychange',()=>{
@@ -3452,9 +3533,13 @@ function initFloatingWidget(){
   const applyPos=()=>{
     const sz=S.widget.small?56:96;
     const x=S.widget.x!=null?Math.max(8,Math.min(window.innerWidth-sz-8,S.widget.x)):(window.innerWidth-sz-14);
-    const y=S.widget.y!=null?Math.max(8,Math.min(window.innerHeight-sz-8,S.widget.y)):(window.innerHeight-sz-84);
+    const y=S.widget.y!=null?Math.max(64,Math.min(window.innerHeight-sz-76,S.widget.y)):Math.max(72,window.innerHeight-sz-152);
     fw.style.left=x+'px';fw.style.top=y+'px';
   };
+  document.addEventListener('pointerdown',e=>{
+    const p=$('#fwp');
+    if(p&&!p.classList.contains('hidden')&&!p.contains(e.target)&&!fw.contains(e.target))p.classList.add('hidden');
+  });
   fw.classList.toggle('small',!!S.widget.small);
   if(btn)btn.innerHTML=ic(S.widget.small?'expand':'minimize',16);
   applyPos();
@@ -3519,6 +3604,9 @@ A.pinClear=function(){pinBuf='';updateLockDots()};
 A.pinBack=function(){pinBuf=pinBuf.slice(0,-1);updateLockDots()};
 A.pinKey=async function(d){
   if(pinBuf.length>=4)return;
+  const msg=$('#lock-msg'),dots=$('#lock-dots');
+  if(msg&&pinBuf.length===0)msg.textContent='Digite seu PIN de 4 dígitos';
+  if(dots)dots.classList.remove('shake');
   pinBuf+=d;updateLockDots();
   if(pinBuf.length===4){
     const h=await sha256(pinBuf+'|nexus-app-lock');
@@ -3526,14 +3614,19 @@ A.pinKey=async function(d){
       const ls=$('#lock-screen');if(ls)ls.classList.add('hidden');
       pinBuf='';updateLockDots();setMood('hi',1400);
     }else{
-      const msg=$('#lock-msg');if(msg)msg.textContent='PIN incorreto, tente novamente';
+      if(msg)msg.textContent='PIN incorreto, tente novamente';
+      if(dots){void dots.offsetWidth;dots.classList.add('shake')}
       pinBuf='';updateLockDots();setMood('angry',1200);
     }
   }
 };
+window.addEventListener('keydown',e=>{
+  if(isIdleMode&&(e.key==='Escape'||e.key===' '||e.key==='Enter')){e.preventDefault();exitIdleMode()}
+});
 
 (function init(){
   applyTheme();
+  setupPWA();
   initCal();
   renderDrawer();
   renderBnav();
