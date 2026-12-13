@@ -1800,20 +1800,35 @@ Tarefas pendentes: ${(S.todos||[]).filter(x=>!x.done).map(x=>x.text).join('; ')|
 Orçamentos: ${JSON.stringify(S.budgets||{})}.
 Memórias do Cérebro: ${memTxt}.`;
 }
-/* ===================== TOOLS & IA AVANÇADA ===================== */
+/* ===================== TOOLS & IA AVANÇADA (ULTRA-RÁPIDA & CONTROLE TOTAL) ===================== */
 const AI_TOOLS=[
   {
     type:'function',
     function:{
+      name:'navegar_aba',
+      description:'Abre qualquer tela/aba do aplicativo NEXUS OS.',
+      parameters:{
+        type:'object',
+        properties:{
+          aba:{type:'string',enum:['chat','wallet','calendar','brain','focus','shortcuts','guide','settings'],description:'chat=Assistente, wallet=Carteira, calendar=Calendário, brain=Cérebro, focus=Foco, shortcuts=Atalhos, guide=Guia, settings=Configurações'}
+        },
+        required:['aba']
+      }
+    }
+  },
+  {
+    type:'function',
+    function:{
       name:'registrar_transacao',
-      description:'Registra uma entrada (receita/venda/pix) ou saída (gasto/despesa) na Carteira.',
+      description:'Registra uma ou mais entradas (receita/venda/pix/salário) ou saídas (gasto/despesa) na Carteira.',
       parameters:{
         type:'object',
         properties:{
           tipo:{type:'string',enum:['in','out'],description:'in para entrada, out para saída'},
           valor:{type:'number',description:'Valor numérico em reais (ex: 45.5)'},
           categoria:{type:'string',enum:CATS},
-          descricao:{type:'string',description:'Descrição curta do lançamento'}
+          descricao:{type:'string',description:'Descrição curta do lançamento'},
+          data:{type:'string',description:'Data opcional YYYY-MM-DD (padrão: hoje)'}
         },
         required:['tipo','valor','categoria','descricao']
       }
@@ -1822,152 +1837,371 @@ const AI_TOOLS=[
   {
     type:'function',
     function:{
-      name:'depositar_meta',
-      description:'Deposita um valor em um cofrinho/meta existente na Carteira.',
+      name:'gerenciar_financas_avancado',
+      description:'Gerencia metas/cofrinhos (criar, depositar, excluir), contas fixas/assinaturas (criar, pagar, excluir), orçamentos mensais por categoria ou excluir último lançamento.',
       parameters:{
         type:'object',
         properties:{
-          nome_meta:{type:'string',description:'Nome aproximado da meta (ex: Meu PC)'},
-          valor:{type:'number',description:'Valor a depositar em reais'}
+          acao:{type:'string',enum:['criar_meta','depositar_meta','excluir_meta','criar_conta_fixa','pagar_conta_fixa','excluir_conta_fixa','definir_orcamento','remover_orcamento','desfazer_ultimo_lancamento']},
+          nome:{type:'string',description:'Nome da meta, conta fixa ou categoria de orçamento'},
+          valor:{type:'number',description:'Valor em reais'},
+          dia:{type:'number',description:'Dia do vencimento (1 a 31) para conta fixa'}
         },
-        required:['nome_meta','valor']
+        required:['acao']
       }
     }
   },
   {
     type:'function',
     function:{
-      name:'criar_evento',
-      description:'Agenda um compromisso no Calendário 2027.',
+      name:'gerenciar_calendario',
+      description:'Cria, edita ou remove eventos no Calendário 2027, ou navega até uma data/mês.',
       parameters:{
         type:'object',
         properties:{
+          acao:{type:'string',enum:['criar','excluir','abrir_data']},
           titulo:{type:'string'},
-          data:{type:'string',description:'Data no formato YYYY-MM-DD (padrão ano 2027)'},
-          hora:{type:'string',description:'Hora no formato HH:MM (ex: 14:30)'},
+          data:{type:'string',description:'Data YYYY-MM-DD (ano padrão 2027)'},
+          hora:{type:'string',description:'Hora HH:MM (ex: 14:30)'},
           categoria:{type:'string',enum:['Pessoal','Trabalho','Reunião','Saúde','Financeiro','Outro']},
-          prioridade:{type:'string',enum:['normal','importante','urgente']}
+          prioridade:{type:'string',enum:['normal','importante','urgente']},
+          repeticao:{type:'string',enum:['none','daily','weekly','monthly']}
         },
-        required:['titulo','data']
+        required:['acao']
       }
     }
   },
   {
     type:'function',
     function:{
-      name:'criar_lembrete',
-      description:'Cria um lembrete com alerta sonoro e notificação.',
+      name:'gerenciar_foco_habitos_tarefas',
+      description:'Controla lembretes (criar, concluir, excluir), hábitos diários (criar, marcar hoje, excluir), lista de tarefas (adicionar, concluir, excluir, limpar) e timer Pomodoro/Cronômetro.',
       parameters:{
         type:'object',
         properties:{
-          texto:{type:'string'},
-          quando:{type:'string',description:'Data e hora ISO local YYYY-MM-DDTHH:MM'}
+          acao:{type:'string',enum:['criar_lembrete','concluir_lembrete','excluir_lembrete','criar_habito','marcar_habito_hoje','excluir_habito','adicionar_tarefa','concluir_tarefa','excluir_tarefa','limpar_tarefas_concluidas','iniciar_pomodoro','pausar_pomodoro','reiniciar_pomodoro','modo_descanso','modo_cronometro']},
+          texto:{type:'string',description:'Texto do lembrete, nome do hábito ou descrição da tarefa'},
+          quando:{type:'string',description:'Data e hora ISO local YYYY-MM-DDTHH:MM para lembrete'},
+          repeticao:{type:'string',enum:['none','daily','weekly','monthly']}
         },
-        required:['texto','quando']
+        required:['acao']
       }
     }
   },
   {
     type:'function',
     function:{
-      name:'salvar_memoria',
-      description:'Salva uma informação importante, ideia ou regra no Cérebro.',
+      name:'gerenciar_cerebro',
+      description:'Salva, busca, conecta ou apaga memórias no Cérebro.',
       parameters:{
         type:'object',
         properties:{
+          acao:{type:'string',enum:['salvar','buscar','apagar']},
           titulo:{type:'string'},
           conteudo:{type:'string'},
           categoria:{type:'string',enum:MEM_CATS},
           tags:{type:'array',items:{type:'string'}}
         },
-        required:['titulo','conteudo','categoria']
+        required:['acao']
       }
     }
   },
   {
     type:'function',
     function:{
-      name:'adicionar_tarefa',
-      description:'Adiciona um item à lista rápida de tarefas/compras.',
+      name:'gerenciar_atalhos',
+      description:'Cria, abre ou remove atalhos de sites/aplicativos.',
       parameters:{
         type:'object',
         properties:{
-          texto:{type:'string'}
+          acao:{type:'string',enum:['abrir','criar','excluir']},
+          nome:{type:'string'},
+          url:{type:'string'},
+          cor:{type:'string',description:'Cor hex opcional, ex: #00FF66'}
         },
-        required:['texto']
+        required:['acao','nome']
+      }
+    }
+  },
+  {
+    type:'function',
+    function:{
+      name:'controlar_sistema_e_aparencia',
+      description:'Altera configurações do NEXUS OS: trocar mascote (nexus/bibi), renomear mascote, mudar tema neon, ativar/silenciar voz, ocultar/mostrar valores financeiros, ativar modo celular inativo, bloquear app por PIN, sincronizar nuvem, exportar extrato CSV/cérebro ou limpar chat.',
+      parameters:{
+        type:'object',
+        properties:{
+          acao:{type:'string',enum:['trocar_mascote','definir_mascote_nexus','definir_mascote_bibi','renomear_mascote','mudar_tema','voz_ligar','voz_silenciar','ocultar_valores','mostrar_valores','modo_inativo','bloquear_app','sincronizar_nuvem','exportar_csv','exportar_cerebro_md','exportar_cerebro_jsonl','limpar_chat']},
+          valor:{type:'string',description:'Para mudar_tema: green, rose, blue, purple, amber. Para renomear_mascote: novo nome.'}
+        },
+        required:['acao']
       }
     }
   }
 ];
 
-function executeAITool(name,args){
-  args=args||{};
-  if(name==='registrar_transacao'&&args.valor>0){
-    addTx(args.tipo==='in'?'in':'out',Number(args.valor),args.categoria||'Outros',args.descricao||'');
-    return `Transação registrada: ${args.tipo==='in'?'+':'-'}${brl(args.valor,true)} (${args.categoria}).`;
-  }
-  if(name==='depositar_meta'&&args.valor>0){
-    const q=norm(args.nome_meta||'');
-    const g=S.goals.find(x=>norm(x.name).includes(q)||q.includes(norm(x.name)));
-    if(!g)return `Meta "${args.nome_meta}" não encontrada.`;
-    g.saved+=Number(args.valor);
-    addTx('out',Number(args.valor),'Investimento','Meta: '+g.name,{goalId:g.id});
-    if(g.saved>=g.target)setMood('clap',2600);
-    return `Depositado ${brl(args.valor,true)} na meta "${g.name}" (${brl(g.saved,true)}/${brl(g.target,true)}).`;
-  }
-  if(name==='criar_evento'&&args.titulo&&args.data){
-    S.events.push({
-      id:uid(),
-      date:args.data.slice(0,10),
-      time:args.hora||'09:00',
-      title:args.titulo,
-      cat:args.categoria||'Pessoal',
-      prio:args.prioridade||'normal',
-      recur:'none'
-    });
-    save();
-    return `Evento "${args.titulo}" agendado para ${fmtDate(args.data)} às ${args.hora||'09:00'}.`;
-  }
-  if(name==='criar_lembrete'&&args.texto&&args.quando){
-    S.reminders.push({id:uid(),text:args.texto,when:args.quando.slice(0,16),recur:'none',done:false});
-    save();
-    return `Lembrete "${args.texto}" criado para ${fmtDate(args.quando)} às ${args.quando.slice(11,16)}.`;
-  }
-  if(name==='salvar_memoria'&&args.titulo){
-    addMemory({
-      title:args.titulo,
-      body:args.conteudo||'',
-      cat:args.categoria||'Ideias',
-      tags:Array.isArray(args.tags)?args.tags:keywords(args.titulo+' '+(args.conteudo||'')).slice(0,3)
-    });
-    setMood('celebrate',1500);
-    return `Memória "${args.titulo}" salva no Cérebro (${args.categoria||'Ideias'}).`;
-  }
-  if(name==='adicionar_tarefa'&&args.texto){
-    if(!S.todos)S.todos=[];
-    S.todos.unshift({id:uid(),text:args.texto,done:false});
-    save();
-    return `Tarefa "${args.texto}" adicionada à lista.`;
-  }
-  return 'Ação não executada por falta de parâmetros.';
+function findBestMatch(list,keyFn,query){
+  const q=norm(query||'').trim();
+  if(!q)return null;
+  return list.find(x=>norm(keyFn(x))===q)
+    ||list.find(x=>norm(keyFn(x)).includes(q))
+    ||list.find(x=>q.includes(norm(keyFn(x))));
 }
 
+function executeAITool(name,args){
+  args=args||{};
+  if(name==='navegar_aba'&&args.aba){
+    const labels={chat:'Assistente',wallet:'Carteira',calendar:'Calendário 2027',brain:'Cérebro',focus:'Foco',shortcuts:'Atalhos',guide:'Guia',settings:'Configurações'};
+    if(labels[args.aba]){go(args.aba);return `Aba ${labels[args.aba]} aberta.`}
+  }
+  if(name==='registrar_transacao'&&args.valor>0){
+    const extra=args.data?{date:args.data.slice(0,10)+'T12:00:00.000Z'}:{};
+    addTx(args.tipo==='in'?'in':'out',Number(args.valor),args.categoria||'Outros',args.descricao||'',extra);
+    return `${args.tipo==='in'?'Entrada':'Saída'} registrada: ${args.tipo==='in'?'+':'-'}${brl(args.valor,true)} em ${args.categoria||'Outros'}${args.descricao?' ('+args.descricao+')':''}.`;
+  }
+  if(name==='gerenciar_financas_avancado'){
+    const ac=args.acao,nm=(args.nome||'').trim(),vl=Number(args.valor)||0;
+    if(ac==='criar_meta'&&nm&&vl>0){
+      S.goals.push({id:uid(),name:nm,target:vl,saved:0});save();
+      return `Meta "${nm}" criada com alvo de ${brl(vl,true)}.`;
+    }
+    if(ac==='depositar_meta'&&nm&&vl>0){
+      const g=findBestMatch(S.goals,x=>x.name,nm);
+      if(!g)return `Meta "${nm}" não encontrada.`;
+      g.saved+=vl;addTx('out',vl,'Investimento','Meta: '+g.name,{goalId:g.id});
+      if(g.saved>=g.target)setMood('clap',2600);
+      return `Depositado ${brl(vl,true)} na meta "${g.name}" (${brl(g.saved,true)} / ${brl(g.target,true)}).`;
+    }
+    if(ac==='excluir_meta'&&nm){
+      const g=findBestMatch(S.goals,x=>x.name,nm);
+      if(!g)return `Meta "${nm}" não encontrada.`;
+      S.goals=S.goals.filter(x=>x.id!==g.id);save();
+      return `Meta "${g.name}" removida.`;
+    }
+    if(ac==='criar_conta_fixa'&&nm&&vl>0){
+      const d=Math.max(1,Math.min(31,Math.round(Number(args.dia)||10)));
+      S.fixed.push({id:uid(),name:nm,amt:vl,day:d});save();
+      return `Conta fixa "${nm}" (${brl(vl,true)}, dia ${d}) adicionada.`;
+    }
+    if(ac==='pagar_conta_fixa'&&nm){
+      const f=findBestMatch(S.fixed,x=>x.name,nm);
+      if(!f)return `Conta fixa "${nm}" não encontrada.`;
+      addTx('out',f.amt,'Contas Fixas',f.name,{fixedId:f.id});
+      return `Conta fixa "${f.name}" (${brl(f.amt,true)}) marcada como paga.`;
+    }
+    if(ac==='excluir_conta_fixa'&&nm){
+      const f=findBestMatch(S.fixed,x=>x.name,nm);
+      if(!f)return `Conta fixa "${nm}" não encontrada.`;
+      S.fixed=S.fixed.filter(x=>x.id!==f.id);save();
+      return `Conta fixa "${f.name}" removida.`;
+    }
+    if(ac==='definir_orcamento'&&nm&&vl>0){
+      const cat=CATS.find(c=>norm(c)===norm(nm))||nm;
+      if(!S.budgets)S.budgets={};
+      S.budgets[cat]=vl;save();
+      return `Orçamento mensal de ${cat} definido para ${brl(vl,true)}.`;
+    }
+    if(ac==='remover_orcamento'&&nm){
+      const cat=Object.keys(S.budgets||{}).find(c=>norm(c).includes(norm(nm)));
+      if(!cat)return `Orçamento "${nm}" não encontrado.`;
+      delete S.budgets[cat];save();
+      return `Orçamento de ${cat} removido.`;
+    }
+    if(ac==='desfazer_ultimo_lancamento'){
+      const last=S.tx[0];
+      if(!last)return 'Não há lançamentos para desfazer.';
+      A.delTx(last.id);
+      return `Último lançamento removido: ${last.desc||last.cat} (${brl(last.amt,true)}).`;
+    }
+  }
+  if(name==='gerenciar_calendario'){
+    const ac=args.acao;
+    if(ac==='criar'&&args.titulo&&args.data){
+      const dt=args.data.slice(0,10);
+      S.events.push({id:uid(),date:dt,time:args.hora||'09:00',title:args.titulo,cat:args.categoria||'Pessoal',prio:args.prioridade||'normal',recur:args.repeticao||'none'});
+      save();calSel=dt;calM=Math.max(0,Math.min(11,parseInt(dt.slice(5,7),10)-1));
+      return `Evento "${args.titulo}" agendado para ${fmtDate(dt)} às ${args.hora||'09:00'}.`;
+    }
+    if(ac==='excluir'&&args.titulo){
+      const ev=findBestMatch(S.events,x=>x.title,args.titulo);
+      if(!ev)return `Evento "${args.titulo}" não encontrado.`;
+      S.events=S.events.filter(x=>x.id!==ev.id);save();
+      return `Evento "${ev.title}" (${fmtDate(ev.date)}) removido.`;
+    }
+    if(ac==='abrir_data'&&args.data){
+      const dt=args.data.slice(0,10);
+      calSel=dt;calM=Math.max(0,Math.min(11,parseInt(dt.slice(5,7),10)-1));
+      go('calendar');
+      return `Calendário aberto em ${fmtDate(dt)}.`;
+    }
+  }
+  if(name==='gerenciar_foco_habitos_tarefas'){
+    const ac=args.acao,tx=(args.texto||'').trim();
+    if(ac==='criar_lembrete'&&tx&&args.quando){
+      S.reminders.push({id:uid(),text:tx,when:args.quando.slice(0,16),recur:args.repeticao||'none',done:false});save();
+      if('Notification' in window&&Notification.permission==='default')try{Notification.requestPermission()}catch(_){}
+      return `Lembrete "${tx}" criado para ${fmtDate(args.quando)} às ${args.quando.slice(11,16)}.`;
+    }
+    if(ac==='concluir_lembrete'&&tx){
+      const r=findBestMatch(S.reminders.filter(x=>!x.done),x=>x.text,tx);
+      if(!r)return `Lembrete "${tx}" não encontrado.`;
+      A.toggleRem(r.id);
+      return `Lembrete "${r.text}" concluído.`;
+    }
+    if(ac==='excluir_lembrete'&&tx){
+      const r=findBestMatch(S.reminders,x=>x.text,tx);
+      if(!r)return `Lembrete "${tx}" não encontrado.`;
+      S.reminders=S.reminders.filter(x=>x.id!==r.id);save();
+      return `Lembrete "${r.text}" excluído.`;
+    }
+    if(ac==='criar_habito'&&tx){
+      S.habits.push({id:uid(),name:tx,days:[]});save();
+      return `Hábito "${tx}" criado.`;
+    }
+    if(ac==='marcar_habito_hoje'&&tx){
+      const h=findBestMatch(S.habits,x=>x.name,tx);
+      if(!h)return `Hábito "${tx}" não encontrado.`;
+      const td=todayStr();
+      if(h.days.indexOf(td)<0){h.days.push(td);save();setMood('celebrate',1600)}
+      return `Hábito "${h.name}" marcado hoje! Ofensiva atual: ${streak(h)} dias.`;
+    }
+    if(ac==='excluir_habito'&&tx){
+      const h=findBestMatch(S.habits,x=>x.name,tx);
+      if(!h)return `Hábito "${tx}" não encontrado.`;
+      S.habits=S.habits.filter(x=>x.id!==h.id);save();
+      return `Hábito "${h.name}" excluído.`;
+    }
+    if(ac==='adicionar_tarefa'&&tx){
+      if(!S.todos)S.todos=[];
+      S.todos.unshift({id:uid(),text:tx,done:false});save();
+      return `Tarefa "${tx}" adicionada.`;
+    }
+    if(ac==='concluir_tarefa'&&tx){
+      const td=findBestMatch((S.todos||[]).filter(x=>!x.done),x=>x.text,tx);
+      if(!td)return `Tarefa "${tx}" não encontrada.`;
+      td.done=true;save();setMood('celebrate',1400);
+      return `Tarefa "${td.text}" marcada como concluída.`;
+    }
+    if(ac==='excluir_tarefa'&&tx){
+      const td=findBestMatch(S.todos||[],x=>x.text,tx);
+      if(!td)return `Tarefa "${tx}" não encontrada.`;
+      S.todos=S.todos.filter(x=>x.id!==td.id);save();
+      return `Tarefa "${td.text}" removida.`;
+    }
+    if(ac==='limpar_tarefas_concluidas'){
+      S.todos=(S.todos||[]).filter(x=>!x.done);save();
+      return 'Tarefas concluídas removidas.';
+    }
+    if(ac==='iniciar_pomodoro'){if(P.mode!=='focus')A.pomoMode('focus');if(!P.run)pomoToggle();return 'Pomodoro de 25 minutos iniciado.'}
+    if(ac==='pausar_pomodoro'){if(P.run)pomoToggle();return 'Timer pausado.'}
+    if(ac==='reiniciar_pomodoro'){A.pomoReset();return 'Timer reiniciado.'}
+    if(ac==='modo_descanso'){A.pomoMode('break');pomoToggle();return 'Descanso de 5 minutos iniciado.'}
+    if(ac==='modo_cronometro'){A.pomoMode('stopwatch');pomoToggle();return 'Cronômetro iniciado.'}
+  }
+  if(name==='gerenciar_cerebro'){
+    const ac=args.acao;
+    if(ac==='salvar'&&args.titulo){
+      addMemory({
+        title:args.titulo,
+        body:args.conteudo||'',
+        cat:args.categoria||'Ideias',
+        tags:Array.isArray(args.tags)&&args.tags.length?args.tags:keywords(args.titulo+' '+(args.conteudo||'')).slice(0,3)
+      });
+      setMood('celebrate',1500);
+      return `Memória "${args.titulo}" salva no Cérebro (${args.categoria||'Ideias'}).`;
+    }
+    if(ac==='buscar'){
+      const q=norm((args.titulo||'')+' '+(args.conteudo||'')).trim();
+      const hits=S.brain.filter(m=>!m.secret&&norm(m.title+' '+m.body+' '+(m.tags||[]).join(' ')).includes(q)).slice(0,5);
+      if(!hits.length)return 'Nenhuma memória encontrada com esse termo.';
+      return 'Memórias encontradas:\n'+hits.map(m=>`• ${m.title} [${m.cat}]: ${m.body.slice(0,120)}`).join('\n');
+    }
+    if(ac==='apagar'&&args.titulo){
+      const m=findBestMatch(S.brain.filter(x=>!x.secret),x=>x.title,args.titulo);
+      if(!m)return `Memória "${args.titulo}" não encontrada.`;
+      A.delMem(m.id);
+      return `Memória "${m.title}" apagada do Cérebro.`;
+    }
+  }
+  if(name==='gerenciar_atalhos'){
+    const ac=args.acao,nm=(args.nome||'').trim();
+    if(ac==='abrir'&&nm){
+      const allSc=DEFAULT_SC.concat(S.shortcuts);
+      const hit=findBestMatch(allSc,x=>x.name,nm);
+      if(!hit)return `Atalho "${nm}" não encontrado.`;
+      window.open(hit.url,'_blank','noopener');
+      return `Abrindo ${hit.name}.`;
+    }
+    if(ac==='criar'&&nm&&args.url){
+      let u=args.url.trim();if(!/^https?:\/\//i.test(u))u='https://'+u;
+      S.shortcuts.push({id:uid(),name:nm,url:u,color:args.cor||'#00FF66',g:'globe'});save();
+      return `Atalho "${nm}" adicionado.`;
+    }
+    if(ac==='excluir'&&nm){
+      const hit=findBestMatch(S.shortcuts,x=>x.name,nm);
+      if(!hit)return `Atalho personalizado "${nm}" não encontrado.`;
+      S.shortcuts=S.shortcuts.filter(x=>x.id!==hit.id);save();
+      return `Atalho "${hit.name}" removido.`;
+    }
+  }
+  if(name==='controlar_sistema_e_aparencia'){
+    const ac=args.acao,v=(args.valor||'').trim();
+    if(ac==='trocar_mascote'){A.switchMascot();return `Mascote trocado para ${activeName()}.`}
+    if(ac==='definir_mascote_nexus'){setMascot('nexus',true);return `Mascote definido para ${nameOf('nexus')}.`}
+    if(ac==='definir_mascote_bibi'){setMascot('bibi',true);return `Mascote definido para ${nameOf('bibi')}.`}
+    if(ac==='renomear_mascote'&&v){A.setName(S.profile.mascot,v);return `Mascote renomeado para ${v}.`}
+    if(ac==='mudar_tema'){
+      const map={verde:'green',green:'green',rosa:'rose',rose:'rose',azul:'blue',blue:'blue',roxo:'purple',purple:'purple',ambar:'amber',amber:'amber',amarelo:'amber'};
+      const th=map[norm(v)]||'green';
+      A.setTheme(th);return `Tema alterado para ${th}.`;
+    }
+    if(ac==='voz_ligar'){S.muted=false;save();render();return 'Voz ativada.'}
+    if(ac==='voz_silenciar'){S.muted=true;stopSpeak();save();render();return 'Voz silenciada.'}
+    if(ac==='ocultar_valores'){S.hide=true;save();render();return 'Valores financeiros ocultados.'}
+    if(ac==='mostrar_valores'){S.hide=false;save();render();return 'Valores financeiros visíveis.'}
+    if(ac==='modo_inativo'){setTimeout(enterIdleMode,350);return 'Ativando Modo Celular Inativo.'}
+    if(ac==='bloquear_app'){if(!S.appPin)return 'Nenhum PIN configurado nas Configurações.';setTimeout(lockApp,350);return 'Bloqueando o aplicativo.'}
+    if(ac==='sincronizar_nuvem'){A.syncNow();return 'Sincronização iniciada.'}
+    if(ac==='exportar_csv'){A.exportCSV();return 'Extrato CSV exportado.'}
+    if(ac==='exportar_cerebro_md'){A.exportBrain('md');return 'Cérebro exportado em Markdown.'}
+    if(ac==='exportar_cerebro_jsonl'){A.exportBrain('jsonl');return 'Cérebro exportado em JSONL.'}
+    if(ac==='limpar_chat'){S.chat=[];save();if(curTab==='chat')renderChat();return 'Histórico do chat limpo.'}
+  }
+  return 'Comando processado.';
+}
+
+/* Cache de contexto leve + Histórico otimizado (6 mensagens) para latência mínima */
+let _ctxCache={t:0,txt:''};
+function getFastAIContext(){
+  const now=Date.now();
+  if(now-_ctxCache.t<2500&&_ctxCache.txt)return _ctxCache.txt;
+  _ctxCache={t:now,txt:buildAIContext()};
+  return _ctxCache.txt;
+}
 function getRecentMessages(sys){
-  const hist=S.chat.slice(-7,-1).map(m=>({
+  const hist=S.chat.slice(-6,-1).map(m=>({
     role:m.role==='user'?'user':'assistant',
     content:m.text
   }));
   return [{role:'system',content:sys}].concat(hist);
 }
 
+function fetchWithTimeout(url,opts,ms){
+  const ctrl=new AbortController();
+  const id=setTimeout(()=>ctrl.abort(),ms||9000);
+  return fetch(url,Object.assign({},opts,{signal:ctrl.signal})).finally(()=>clearTimeout(id));
+}
+
 async function askAI(prompt){
-  const sys=`Você é ${activeName()}, assistente pessoal em português do Brasil do app ${activeName()} OS. Hoje é ${fmtDate(todayStr())} (${nowLocalISO()}). Responda de forma direta, amigável e precisa. Sempre que o usuário pedir para registrar gasto, ganho, meta, evento, lembrete, memória ou tarefa, chame as ferramentas disponíveis (pode chamar várias na mesma resposta).\n\nDADOS ATUAIS:\n${buildAIContext()}`;
+  const sys=`Você é ${activeName()}, a inteligência central do ${activeName()} OS (pt-BR). Hoje: ${fmtDate(todayStr())} (${nowLocalISO()}).
+Seja extremamente ágil, inteligente, proativo e conciso. Você controla 100% do aplicativo via ferramentas: navegar entre abas, finanças (lançamentos, metas, contas fixas, orçamentos, desfazimentos), calendário 2027, foco (pomodoro, cronômetro, hábitos, lembretes, tarefas), cérebro (salvar, buscar, apagar memórias), atalhos e sistema (trocar/renomear mascote, tema neon, voz, ocultar valores, modo inativo, PIN, sync, exportações).
+Execute todas as ferramentas necessárias imediatamente sem pedir confirmação desnecessária. Após executar ferramentas, dê uma resposta curta e objetiva confirmando o que foi feito.\n\nESTADO ATUAL DO APP:\n${getFastAIContext()}`;
   const msgs=getRecentMessages(sys).concat([{role:'user',content:prompt}]);
 
-  /* 1. Groq com Function Calling + Histórico */
+  /* 1. Groq (LPU ultra-rápida ~300ms) com Function Calling */
   if(S.keys.groq){
     try{
-      const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{
+      const r=await fetchWithTimeout('https://api.groq.com/openai/v1/chat/completions',{
         method:'POST',
         headers:{'Content-Type':'application/json','Authorization':'Bearer '+S.keys.groq},
         body:JSON.stringify({
@@ -1975,9 +2209,10 @@ async function askAI(prompt){
           messages:msgs,
           tools:AI_TOOLS,
           tool_choice:'auto',
-          max_tokens:450
+          temperature:0.25,
+          max_tokens:420
         })
-      });
+      },8500);
       if(r.ok){
         const d=await r.json();
         const choice=d.choices?.[0]?.message;
@@ -1988,16 +2223,17 @@ async function askAI(prompt){
             try{parsed=JSON.parse(tc.function.arguments||'{}')}catch(_){}
             results.push(executeAITool(tc.function.name,parsed));
           }
+          _ctxCache.t=0;
           if(curTab!=='chat')render();
           if(choice.content)return choice.content.trim();
-          return 'Pronto!\n• '+results.join('\n• ');
+          return results.length===1?results[0]:('Feito!\n• '+results.join('\n• '));
         }
         if(choice?.content)return choice.content.trim();
       }
     }catch(e){}
   }
 
-  /* 2. Google Gemini com Function Calling + Histórico */
+  /* 2. Google Gemini 2.0 Flash (baixa latência) com Function Calling */
   if(S.keys.gemini){
     try{
       const geminiTools=[{
@@ -2007,29 +2243,32 @@ async function askAI(prompt){
           parameters:t.function.parameters
         }))
       }];
-      const contents=S.chat.slice(-7,-1).map(m=>({
+      const contents=S.chat.slice(-6,-1).map(m=>({
         role:m.role==='user'?'user':'model',
         parts:[{text:m.text}]
       })).concat([{role:'user',parts:[{text:prompt}]}]);
 
-      const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+encodeURIComponent(S.keys.gemini),{
+      const r=await fetchWithTimeout('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+encodeURIComponent(S.keys.gemini),{
         method:'POST',
         headers:{'Content-Type':'application/json'},
         body:JSON.stringify({
           systemInstruction:{parts:[{text:sys}]},
           contents:contents,
-          tools:geminiTools
+          tools:geminiTools,
+          generationConfig:{temperature:0.25,maxOutputTokens:420}
         })
-      });
+      },8500);
       if(r.ok){
         const d=await r.json();
         const parts=d.candidates?.[0]?.content?.parts||[];
         const calls=parts.filter(p=>p.functionCall);
         if(calls.length){
           const results=calls.map(c=>executeAITool(c.functionCall.name,c.functionCall.args));
+          _ctxCache.t=0;
           if(curTab!=='chat')render();
           const txtPart=parts.find(p=>p.text)?.text;
-          return txtPart?txtPart.trim():('Pronto!\n• '+results.join('\n• '));
+          if(txtPart)return txtPart.trim();
+          return results.length===1?results[0]:('Feito!\n• '+results.join('\n• '));
         }
         const tx=parts.find(p=>p.text)?.text;
         if(tx)return tx.trim();
@@ -2037,22 +2276,141 @@ async function askAI(prompt){
     }catch(e){}
   }
 
-  /* 3. Fallback Gratuito Sem Chave (Pollinations.ai) */
+  /* 3. Fallback Gratuito Sem Chave com instrução de ação estruturada */
   try{
-    const r=await fetch('https://text.pollinations.ai/openai',{
+    const freeSys=sys+`\n\nSe não houver suporte nativo a tools neste endpoint e o usuário pedir uma ação no app, inclua no início da resposta uma linha no formato:
+@@CMD:{"tool":"nome_da_tool","args":{...}}@@
+seguida da resposta curta.`;
+    const freeMsgs=[{role:'system',content:freeSys}].concat(msgs.slice(1));
+    const r=await fetchWithTimeout('https://text.pollinations.ai/openai',{
       method:'POST',
       headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({
-        model:'openai',
-        messages:msgs
-      })
-    });
+      body:JSON.stringify({model:'openai',messages:freeMsgs})
+    },9000);
     if(r.ok){
       const d=await r.json();
-      const tx=d.choices?.[0]?.message?.content;
+      let tx=d.choices?.[0]?.message?.content||'';
+      const cmdMatches=[...tx.matchAll(/@@CMD:(\{[\s\S]*?\})@@/g)];
+      if(cmdMatches.length){
+        const resList=[];
+        for(const m of cmdMatches){
+          try{
+            const obj=JSON.parse(m[1]);
+            if(obj.tool)resList.push(executeAITool(obj.tool,obj.args||{}));
+          }catch(_){}
+        }
+        _ctxCache.t=0;
+        if(curTab!=='chat')render();
+        tx=tx.replace(/@@CMD:(\{[\s\S]*?\})@@/g,'').trim();
+        return tx||(resList.length===1?resList[0]:('Feito!\n• '+resList.join('\n• ')));
+      }
       if(tx)return tx.trim();
     }
   }catch(e){}
+
+  return null;
+}
+
+/* Motor Local Instantâneo (<1ms) — Executa comandos comuns na hora sem esperar rede */
+function tryInstantLocalCommand(text,n){
+  if(/^(ajuda|comandos|o que voce faz|funcoes)/.test(n)){
+    return 'Controlo todo o app na hora! Exemplos:\n• Navegar: "abre carteira", "ir para calendário", "abre cérebro"\n• Finanças: "gastei 42 no mercado", "recebi 250 de pix", "criar meta Viagem 3000", "deposita 100 na meta Viagem", "desfazer último lançamento"\n• Agenda & Foco: "iniciar pomodoro", "pausar timer", "modo descanso", "tarefa comprar café", "criar hábito ler 15 min"\n• Sistema: "trocar mascote", "tema azul/rosa/roxo/verde/âmbar", "ocultar valores", "modo inativo", "sincronizar", "exportar csv"';
+  }
+  /* Navegação instantânea */
+  const navMap=[
+    [/^(?:ir para|abre|abrir|mostrar|ver)\s+(?:a\s+|o\s+)?(?:aba\s+)?(carteira|financas|financeiro)$/, 'wallet'],
+    [/^(?:ir para|abre|abrir|mostrar|ver)\s+(?:a\s+|o\s+)?(?:aba\s+)?(calendario|agenda)$/, 'calendar'],
+    [/^(?:ir para|abre|abrir|mostrar|ver)\s+(?:a\s+|o\s+)?(?:aba\s+)?(cerebro|memorias|cofre)$/, 'brain'],
+    [/^(?:ir para|abre|abrir|mostrar|ver)\s+(?:a\s+|o\s+)?(?:aba\s+)?(foco|pomodoro|habitos|lembretes|tarefas)$/, 'focus'],
+    [/^(?:ir para|abre|abrir|mostrar|ver)\s+(?:a\s+|o\s+)?(?:aba\s+)?(atalhos|sites)$/, 'shortcuts'],
+    [/^(?:ir para|abre|abrir|mostrar|ver)\s+(?:a\s+|o\s+)?(?:aba\s+)?(guia|ajuda)$/, 'guide'],
+    [/^(?:ir para|abre|abrir|mostrar|ver)\s+(?:a\s+|o\s+)?(?:aba\s+)?(configuracoes|ajustes|config)$/, 'settings'],
+    [/^(?:ir para|abre|abrir|mostrar|ver)\s+(?:a\s+|o\s+)?(?:aba\s+)?(chat|assistente|inicio|home)$/, 'chat']
+  ];
+  for(const [rx,tab] of navMap){
+    if(rx.test(n))return executeAITool('navegar_aba',{aba:tab});
+  }
+
+  /* Consultas rápidas */
+  if(/^(?:qual (?:e )?(?:o )?meu )?saldo\??$/.test(n)){
+    const inn=S.tx.filter(t=>t.type==='in').reduce((a,t)=>a+t.amt,0);
+    const out=S.tx.filter(t=>t.type==='out').reduce((a,t)=>a+t.amt,0);
+    return `Saldo atual: ${brl(inn-out,true)} (Entradas: ${brl(inn,true)} · Saídas: ${brl(out,true)}).`;
+  }
+  if(/^(?:resumo|briefing)(?: do dia)?\??$/.test(n))return buildBriefing();
+
+  /* Finanças instantâneas */
+  if(/^(?:desfazer|apagar|remover)\s+(?:o\s+)?ultimo\s+lancamento$/.test(n)){
+    return executeAITool('gerenciar_financas_avancado',{acao:'desfazer_ultimo_lancamento'});
+  }
+  const singleIn=n.match(/^(?:adicione|adicionar|ganhei|recebi|entrou|venda|vendi)\s+(?:r\$\s*)?(\d+(?:[.,]\d{1,2})?)(?:\s+reais)?(?:\s+(?:de|em|no|na|do|da)\s+(.+))?$/);
+  if(singleIn){
+    const v=parseFloat(singleIn[1].replace(',','.'));
+    const desc=(singleIn[2]||text).trim();
+    if(v>0)return executeAITool('registrar_transacao',{tipo:'in',valor:v,categoria:guessCat(desc),descricao:desc});
+  }
+  const singleOut=n.match(/^(?:gastei|paguei|comprei|saida|despesa)\s+(?:r\$\s*)?(\d+(?:[.,]\d{1,2})?)(?:\s+reais)?(?:\s+(?:de|em|no|na|do|da|com)\s+(.+))?$/);
+  if(singleOut){
+    const v=parseFloat(singleOut[1].replace(',','.'));
+    const desc=(singleOut[2]||text).trim();
+    if(v>0)return executeAITool('registrar_transacao',{tipo:'out',valor:v,categoria:guessCat(desc),descricao:desc});
+  }
+
+  /* Foco & Timer instantâneos */
+  if(/^(?:iniciar|comecar|rodar)\s+(?:o\s+)?(?:pomodoro|foco)$/.test(n))return executeAITool('gerenciar_foco_habitos_tarefas',{acao:'iniciar_pomodoro'});
+  if(/^(?:pausar|parar)\s+(?:o\s+)?(?:pomodoro|foco|timer|cronometro)$/.test(n))return executeAITool('gerenciar_foco_habitos_tarefas',{acao:'pausar_pomodoro'});
+  if(/^(?:reiniciar|zerar)\s+(?:o\s+)?(?:pomodoro|foco|timer|cronometro)$/.test(n))return executeAITool('gerenciar_foco_habitos_tarefas',{acao:'reiniciar_pomodoro'});
+  if(/^(?:iniciar\s+)?(?:modo\s+)?descanso$/.test(n))return executeAITool('gerenciar_foco_habitos_tarefas',{acao:'modo_descanso'});
+  if(/^(?:iniciar\s+)?cronometro$/.test(n))return executeAITool('gerenciar_foco_habitos_tarefas',{acao:'modo_cronometro'});
+
+  /* Tarefas / Hábitos / Memórias diretas */
+  const tdM=text.match(/^(?:nova\s+tarefa|tarefa|comprar|anotar\s+tarefa)[:\s]+(.+)/i);
+  if(tdM)return executeAITool('gerenciar_foco_habitos_tarefas',{acao:'adicionar_tarefa',texto:tdM[1].trim()});
+
+  const hbM=text.match(/^(?:novo\s+habito|criar\s+habito)[:\s]+(.+)/i);
+  if(hbM)return executeAITool('gerenciar_foco_habitos_tarefas',{acao:'criar_habito',texto:hbM[1].trim()});
+
+  const memM=text.match(/^(?:memorize|memorizar|anote|anota|salvar\s+memoria)(?:\s+que)?[:\s]+(.+)/i);
+  if(memM){
+    const body=memM[1].trim();
+    return executeAITool('gerenciar_cerebro',{acao:'salvar',titulo:body.slice(0,44),conteudo:body,categoria:'Ideias'});
+  }
+
+  /* Sistema & Aparência instantâneos */
+  if(/^(?:trocar|mudar|alternar)\s+(?:o\s+)?mascote$/.test(n))return executeAITool('controlar_sistema_e_aparencia',{acao:'trocar_mascote'});
+  if(/^(?:ativar|colocar|chamar)\s+(?:a\s+)?bibi$/.test(n))return executeAITool('controlar_sistema_e_aparencia',{acao:'definir_mascote_bibi'});
+  if(/^(?:ativar|colocar|chamar)\s+(?:o\s+)?nexus$/.test(n))return executeAITool('controlar_sistema_e_aparencia',{acao:'definir_mascote_nexus'});
+  const thM=n.match(/^(?:mudar\s+|colocar\s+|ativar\s+)?tema\s+(verde|rosa|azul|roxo|ambar|amarelo)$/);
+  if(thM)return executeAITool('controlar_sistema_e_aparencia',{acao:'mudar_tema',valor:thM[1]});
+  if(/^(?:silenciar|mutar|desligar\s+voz)$/.test(n))return executeAITool('controlar_sistema_e_aparencia',{acao:'voz_silenciar'});
+  if(/^(?:ativar\s+voz|ligar\s+voz|falar)$/.test(n))return executeAITool('controlar_sistema_e_aparencia',{acao:'voz_ligar'});
+  if(/^(?:ocultar|esconder)\s+(?:os\s+)?valores$/.test(n))return executeAITool('controlar_sistema_e_aparencia',{acao:'ocultar_valores'});
+  if(/^(?:mostrar|exibir)\s+(?:os\s+)?valores$/.test(n))return executeAITool('controlar_sistema_e_aparencia',{acao:'mostrar_valores'});
+  if(/^(?:modo\s+)?(?:celular\s+)?inativo$/.test(n))return executeAITool('controlar_sistema_e_aparencia',{acao:'modo_inativo'});
+  if(/^bloquear(?:\s+app)?$/.test(n))return executeAITool('controlar_sistema_e_aparencia',{acao:'bloquear_app'});
+  if(/^sincronizar(?:\s+nuvem|\s+agora)?$/.test(n))return executeAITool('controlar_sistema_e_aparencia',{acao:'sincronizar_nuvem'});
+  if(/^exportar\s+csv$/.test(n))return executeAITool('controlar_sistema_e_aparencia',{acao:'exportar_csv'});
+  if(/^limpar\s+chat$/.test(n))return executeAITool('controlar_sistema_e_aparencia',{acao:'limpar_chat'});
+
+  /* Abrir atalho direto */
+  if(/^(?:abrir|abre)\s+/.test(n)){
+    const target=n.replace(/^(?:abrir|abre)\s+/,'').trim();
+    const allSc=DEFAULT_SC.concat(S.shortcuts);
+    const hit=findBestMatch(allSc,x=>x.name,target);
+    if(hit)return executeAITool('gerenciar_atalhos',{acao:'abrir',nome:hit.name});
+  }
+
+  /* Calculadora matemática instantânea */
+  const mathM=n.replace(/,/g,'.').match(/^(?:quanto\s+(?:e|da|fica)\s+|calcule\s+)?([0-9.\s+\-*/()%]+)\??$/);
+  if(mathM&&/[+\-*/]/.test(mathM[1])&&/\d/.test(mathM[1])){
+    try{
+      const expr=mathM[1].replace(/(\d+(?:\.\d+)?)%/g,'($1/100)');
+      if(/^[0-9.\s+\-*/()]+$/.test(expr)){
+        const valRes=Function('"use strict";return ('+expr+')')();
+        if(typeof valRes==='number'&&isFinite(valRes))return 'Resultado: '+Number(valRes.toFixed(4)).toLocaleString('pt-BR');
+      }
+    }catch(_){}
+  }
 
   return null;
 }
@@ -2063,65 +2421,28 @@ async function ask(raw){
   pushChat('user',text);
   setState('thinking');
   const n=norm(text);
-  let reply=null;
 
-  /* Atalhos instantâneos 0ms (sem gastar cota de API) */
-  if(/^(ajuda|comandos|o que voce faz)/.test(n)){
-    reply='Você pode falar naturalmente comigo! Exemplos:\n• "Gastei 35 no mercado e recebi 120 de venda"\n• "Separa 50 reais para a meta Meu PC"\n• "Agenda reunião dia 15/03/2027 às 14:00"\n• "Me lembra amanhã às 09:00 de pagar a internet"\n• "Memorize que a senha do Wi-Fi é 1234"\n• "Qual meu saldo?" · "Resumo do dia" · "Iniciar pomodoro"';
-  }else if(/^(qual (e )?(o )?meu )?saldo\??$/.test(n)){
-    const inn=S.tx.filter(t=>t.type==='in').reduce((a,t)=>a+t.amt,0);
-    const out=S.tx.filter(t=>t.type==='out').reduce((a,t)=>a+t.amt,0);
-    reply=`Seu saldo atual é ${brl(inn-out,true)} (Entradas: ${brl(inn,true)} · Saídas: ${brl(out,true)}).`;
-  }else if(/^(resumo|briefing)( do dia)?\??$/.test(n)){
-    reply=buildBriefing();
-  }else if(/^(iniciar|comecar|rodar)\s+(pomodoro|foco)$/.test(n)){
-    if(!P.run)pomoToggle();
-    reply='Pomodoro iniciado! 25 minutos de foco.';
-  }else if(/^(abrir|abre)\s+/.test(n)){
-    const target=n.replace(/^(abrir|abre)\s+/,'').trim();
-    const allSc=DEFAULT_SC.concat(S.shortcuts);
-    const hit=allSc.find(s=>norm(s.name).includes(target)||target.includes(norm(s.name)));
-    if(hit){window.open(hit.url,'_blank','noopener');reply='Abrindo '+hit.name+'.';}
-  }
+  /* 1. Execução instantânea local (<1ms, zero latência de rede) */
+  let reply=tryInstantLocalCommand(text,n);
+  if(reply&&curTab!=='chat')render();
 
-  /* Chama a IA (Groq/Gemini com Tools + Histórico, ou Fallback gratuito) */
+  /* 2. Linguagem natural complexa ou múltiplos comandos -> IA com Tools */
   if(!reply){
     reply=await askAI(text);
   }
 
-  /* Fallback offline inteligente caso esteja 100% sem internet */
-  if(!reply){
-    const mathM=n.replace(/,/g,'.').match(/^(?:quanto\s+(?:e|da|fica)\s+|calcule\s+)?([0-9.\s+\-*/()%]+)\??$/);
-    if(mathM&&/[+\-*/]/.test(mathM[1])&&/\d/.test(mathM[1])){
-      try{
-        const expr=mathM[1].replace(/(\d+(?:\.\d+)?)%/g,'($1/100)');
-        if(/^[0-9.\s+\-*/()]+$/.test(expr)){
-          const valRes=Function('"use strict";return ('+expr+')')();
-          if(typeof valRes==='number'&&isFinite(valRes))reply='Resultado: '+Number(valRes.toFixed(4)).toLocaleString('pt-BR');
-        }
-      }catch(_){}
-    }
-  }
+  /* 3. Fallback offline se estiver sem internet */
   if(!reply){
     if(/(adicione|ganhei|recebi|venda|vendi)/.test(n)&&parseMoney(text)){
       const m=parseMoney(text),cat=guessCat(text);
       addTx('in',m.v,cat,text);
-      reply=`Entrada registrada (modo offline): +${brl(m.v,true)} em ${cat}.`;
+      reply=`Entrada registrada (offline): +${brl(m.v,true)} em ${cat}.`;
     }else if(/(gastei|paguei|comprei|despesa)/.test(n)&&parseMoney(text)){
       const m=parseMoney(text),cat=guessCat(text);
       addTx('out',m.v,cat,text);
-      reply=`Saída registrada (modo offline): -${brl(m.v,true)} em ${cat}.`;
-    }else if(/^(?:tarefa|comprar|anotar tarefa)[:\s]+(.+)/i.test(text)){
-      const item=text.replace(/^(?:tarefa|comprar|anotar tarefa)[:\s]+/i,'').trim();
-      if(!S.todos)S.todos=[];
-      S.todos.unshift({id:uid(),text:item,done:false});save();
-      reply=`Tarefa "${item}" adicionada à lista (modo offline).`;
-    }else if(/^(?:memorize|memorizar|anote|anota)(?:\s+que)?[:\s]+(.+)/i.test(text)){
-      const body=text.replace(/^(?:memorize|memorizar|anote|anota)(?:\s+que)?[:\s]+/i,'').trim();
-      addMemory({title:body.slice(0,42),body:body,cat:'Ideias',tags:keywords(body).slice(0,3)});
-      reply=`Salvo no Cérebro (modo offline): "${body.slice(0,50)}".`;
+      reply=`Saída registrada (offline): -${brl(m.v,true)} em ${cat}.`;
     }else{
-      reply='Você está offline no momento. Use comandos diretos como "gastei 20 no lanche", "tarefa comprar pão", "quanto é 45 * 3" ou digite "ajuda".';
+      reply='Sem conexão com a IA no momento. Use comandos diretos como "gastei 20 no lanche", "abre carteira", "iniciar pomodoro", "tarefa comprar pão" ou "ajuda".';
     }
   }
 
@@ -2427,7 +2748,7 @@ function renderChat(){
     </form>
   </section></div>`;
   const box=$('#msgs');
-  if(!S.chat.length){S.chat.push({role:'bot',text:'Olá! Eu sou '+activeName()+'. Diga "ajuda" para ver o que posso fazer.',t:Date.now()});persist()}
+  if(!S.chat.length){S.chat.push({role:'bot',text:'Olá! Eu sou '+activeName()+'. Controlo finanças, agenda, foco, cérebro e todo o app pelo seu comando. Diga "ajuda" para exemplos.',t:Date.now()});persist()}
   S.chat.slice(-40).forEach(c=>{const d=document.createElement('div');d.className='msg '+c.role;d.textContent=c.text;box.appendChild(d)});
   box.scrollTop=box.scrollHeight;
 }
