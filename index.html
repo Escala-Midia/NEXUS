@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="NEXUS OS">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{
   --bg:#040507;
@@ -144,7 +144,7 @@ h4{font-size:.98rem;font-weight:600;line-height:1.35}
 body.drawer-open #drawer{transform:none}
 #scrim{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:70;opacity:0;pointer-events:none;transition:opacity .3s}
 body.drawer-open #scrim{opacity:1;pointer-events:auto}
-.main{min-height:100dvh;overflow-x:clip;padding-bottom:calc(108px + var(--sb))}
+.main{min-height:100dvh;overflow-x:hidden;overflow-x:clip;padding-bottom:calc(108px + var(--sb))}
 #top{
   position:sticky;top:0;z-index:50;
   display:flex;align-items:center;gap:10px;
@@ -963,7 +963,7 @@ function DEF(){
     names:{nexus:'NEXUS',bibi:'BIBI'},
     theme:'green',muted:false,hide:false,alarmTone:'chime',voiceSlot:0,
     tx:[],goals:[],fixed:[],budgets:{},events:[],reminders:[],habits:[],todos:[],brain:[],shortcuts:[],pin:'',appPin:'',appLock:false,
-    keys:{groq:'',gemini:'',sbUrl:'https://uoqcppmgxorzmsymjmca.supabase.co',sbKey:'sb_publishable__fkUM6eTJHiZRjTOJe2EYQ_PeOxo7-V'},
+    keys:{groq:'',gemini:'',sbUrl:'',sbKey:''},
     widget:{x:null,y:null,small:false},
     lastBrief:'',chat:[],updated:0
   };
@@ -1298,10 +1298,10 @@ function voiceSet(u,A,smile){
   <g class="speakwave" fill="${A}" filter="url(#${u}gl)">${sw}</g>`;
 }
 
-function sparksSet(A,G){
+function sparksSet(u,A,G){
   const pts=[[20,40],[182,36],[10,92],[190,88],[100,4],[56,8],[146,6]];
   return `<g class="sparks">${pts.map((p,i)=>{const x=p[0],y=p[1];return `<path class="sp" fill="${i%2?G:A}" style="animation-delay:${(-i*0.2).toFixed(2)}s" d="M${x} ${y-7} L${x+2} ${y-2} L${x+7} ${y} L${x+2} ${y+2} L${x} ${y+7} L${x-2} ${y+2} L${x-7} ${y} L${x-2} ${y-2}Z"/>`}).join('')}</g>
-  <g class="sleepz" fill="${A}" font-family="Space Grotesk,sans-serif" font-weight="700" filter="url(#${'@@'}gl)">
+  <g class="sleepz" fill="${A}" font-family="Space Grotesk,sans-serif" font-weight="700" filter="url(#${u}gl)">
     <text class="zz" x="150" y="34" font-size="18">Z</text>
     <text class="zz" x="163" y="22" font-size="14" style="animation-delay:-.85s">z</text>
     <text class="zz" x="174" y="12" font-size="11" style="animation-delay:-1.7s">z</text>
@@ -1395,7 +1395,7 @@ function nexusT(){
      <path d="M70 40 C88 28 114 25 138 31" stroke="#fff" stroke-width="1.3" fill="none" opacity=".16" stroke-linecap="round"/>
      <path d="M54 24 C60 16 70 12 80 12" stroke="#9cffc2" stroke-width="1.2" fill="none" opacity=".38" stroke-linecap="round"/>
     </g>`;
-  return `<svg class="mx" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" data-state="##STATE##">
+  return `<svg class="mx" viewBox="-6 -12 212 218" xmlns="http://www.w3.org/2000/svg" data-state="##STATE##">
   ${defsHTML(u,A,c,extra)}
   ${hudBackdrop(A)}
   <circle class="ring" cx="100" cy="100" r="95" fill="none" stroke="${A}" stroke-width="3" filter="url(#${u}gl)"/>
@@ -1406,7 +1406,7 @@ function nexusT(){
     ${glasses}
     ${hair}
     <text class="think" x="156" y="30" font-size="28" font-weight="700" fill="${A}" font-family="Space Grotesk,sans-serif" filter="url(#${u}gl)">?</text>
-    ${sparksSet(A,'#b8ffd6')}
+    ${sparksSet(u,A,'#b8ffd6')}
    </g>
   </g></svg>`;
 }
@@ -1495,7 +1495,7 @@ function bibiT(){
     <g clip-path="url(#${u}lc)"><polygon class="shimmer" points="30,50 44,50 32,92 18,92" fill="url(#${u}sm)"/></g>
   </g>`;
 
-  return `<svg class="mx" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" data-state="##STATE##">
+  return `<svg class="mx" viewBox="-6 -12 212 218" xmlns="http://www.w3.org/2000/svg" data-state="##STATE##">
   ${defsHTML(u,A,c,extra)}
   ${hudBackdrop(A)}
   <circle class="ring" cx="100" cy="100" r="95" fill="none" stroke="${A}" stroke-width="3" filter="url(#${u}gl)"/>
@@ -1512,7 +1512,7 @@ function bibiT(){
     <g clip-path="url(#${u}cc)">${curls.top}</g>
     <g class="curl">${curls.front}</g>
     <text class="think" x="160" y="24" font-size="28" font-weight="700" fill="${A}" font-family="Space Grotesk,sans-serif" filter="url(#${u}gl)">?</text>
-    ${sparksSet(A,G)}
+    ${sparksSet(u,A,G)}
    </g>
   </g></svg>`;
 }
@@ -1527,16 +1527,23 @@ function mascotSVG(kind,u){
   const fs=Math.min(9,Math.max(4,56/(.66*Math.max(1,nm.length))));
   return svgCache[k].split('@@').join(u).split('##STATE##').join(curState).split('##NAME##').join(esc(nm)).split('##FS##').join(fs.toFixed(1));
 }
+let curiousUntil=0;
 function renderMascots(force){
+  const isCur=Date.now()<curiousUntil;
   document.querySelectorAll('[data-mx]').forEach(function(el){
     const k=el.dataset.mx==='active'?mascotKind(S.profile.mascot):mascotKind(el.dataset.mx);
     const nm=String(nameOf(k)).toUpperCase();
     if(!force&&el.dataset.rk===k&&el.dataset.rn===nm&&el.firstElementChild){
       el.firstElementChild.setAttribute('data-state',curState);
+      el.firstElementChild.classList.toggle('curious',isCur);
       return;
     }
     el.dataset.rk=k;el.dataset.rn=nm;
     el.innerHTML=mascotSVG(k,'m'+(++uidN)+'_');
+    if(el.firstElementChild){
+      el.firstElementChild.setAttribute('data-state',curState);
+      if(isCur)el.firstElementChild.classList.add('curious');
+    }
   });
 }
 function setState(st){
@@ -1549,9 +1556,10 @@ function setMood(st,ms){
   if(ms)moodT=setTimeout(function(){if(!speaking)setState('idle')},ms);
 }
 function curiousLook(){
+  curiousUntil=Date.now()+1900;
   document.querySelectorAll('.mx').forEach(function(e){
     e.classList.add('curious');
-    setTimeout(function(){e.classList.remove('curious')},1900);
+    setTimeout(function(){if(Date.now()>=curiousUntil)e.classList.remove('curious')},1920);
   });
 }
 
@@ -2367,7 +2375,8 @@ const DEFAULT_SC=[
 
 function setMascot(kind,silent){
   const k=mascotKind(kind);
-  S.profile.mascot=k;S.theme=k==='bibi'?'rose':'green';
+  S.profile.mascot=k;
+  if(!S.theme||S.theme==='green'||S.theme==='rose')S.theme=k==='bibi'?'rose':'green';
   applyTheme();applyNames();save();renderDrawer();renderMascots();
   const idleMx=$('#idle-mx'),idleNm=$('#idle-name');
   if(idleMx&&isIdleMode)idleMx.innerHTML=mascotSVG(k,'idle_'+(++uidN)+'_');
@@ -2522,11 +2531,18 @@ A.editTx=function(id){
   <label class="lb" style="margin-top:8px">Data</label><input id="etx-dt" type="date" class="in mono" value="${t.date.slice(0,10)}">
   <button class="btn primary full" style="margin-top:14px" onclick="A.saveTx('${id}')">Salvar alterações</button>`);
 };
+function recalcGoal(goalId){
+  if(!goalId)return;
+  const g=S.goals.find(x=>x.id===goalId);if(!g)return;
+  const total=S.tx.filter(x=>x.goalId===goalId).reduce((acc,x)=>acc+(x.type==='out'?Number(x.amt):-Number(x.amt)),0);
+  g.saved=Math.max(0,total);
+}
 A.saveTx=function(id){
   const t=S.tx.find(x=>x.id===id);if(!t)return;
   const v=num(val('etx-a'));if(!(v>0)){toast('Valor inválido');return}
   t.type=val('etx-t');t.amt=v;t.cat=val('etx-c');t.desc=val('etx-d').trim();
   const dt=val('etx-dt');if(dt)t.date=dt+'T12:00:00.000Z';
+  if(t.goalId)recalcGoal(t.goalId);
   save();closeSheet();renderWallet();toast('Lançamento atualizado');
 };
 A.exportCSV=function(){
@@ -3080,21 +3096,32 @@ function updatePomoUI(){
   const bd=$('#fw-badge');if(bd){bd.textContent=fmtT(valSec);bd.classList.toggle('on',P.run)}
 }
 function pomoTick(){
+  if(!P.run)return;
+  const now=Date.now();
   if(P.mode==='stopwatch'){
-    P.sw++;
+    P.sw=Math.max(0,Math.floor((now-P.t0)/1000));
     updatePomoUI();
     return;
   }
-  P.left--;
+  P.left=Math.max(0,Math.ceil((P.endAt-now)/1000));
   if(P.left<=0){
-    clearInterval(P.iv);P.run=false;beep();
+    clearInterval(P.iv);P.run=false;P.endAt=0;beep();
     P.mode=P.mode==='focus'?'break':'focus';P.left=P.mode==='focus'?1500:300;
     say(P.mode==='break'?'Foco concluído! Hora de descansar 5 minutos.':'Descanso encerrado. Vamos voltar ao foco!',true);
   }
   updatePomoUI();
 }
 function pomoToggle(){
-  if(P.run){clearInterval(P.iv);P.run=false}else{P.run=true;P.iv=setInterval(pomoTick,1000);setMood('idle')}
+  if(P.run){
+    pomoTick();
+    clearInterval(P.iv);P.run=false;
+  }else{
+    P.run=true;
+    if(P.mode==='stopwatch')P.t0=Date.now()-(P.sw||0)*1000;
+    else P.endAt=Date.now()+(P.left||1500)*1000;
+    P.iv=setInterval(pomoTick,500);
+    setMood('idle');
+  }
   updatePomoUI();
 }
 A.pomoToggle=pomoToggle;
@@ -3202,18 +3229,25 @@ A.toggleHabit=function(id){
 };
 A.delHabit=function(id){S.habits=S.habits.filter(h=>h.id!==id);save();renderFocus();renderMascots()};
 function startReminderLoop(){
-  setInterval(()=>{
-    if(isIdleMode)return;
+  const checkReminders=()=>{
     const now=nowLocalISO();let ch=false;
     S.reminders.forEach(r=>{
       if(!r.done&&!r.notified&&r.when<=now){
         r.notified=true;ch=true;
-        beep();say('Lembrete: '+r.text,false);
+        beep();
+        if(isIdleMode){
+          const nxtPill=$('#idle-next-pill');
+          if(nxtPill){nxtPill.textContent='Lembrete: '+r.text.slice(0,28);nxtPill.classList.remove('hidden')}
+        }else{
+          say('Lembrete: '+r.text,false);
+        }
         try{if('Notification' in window&&Notification.permission==='granted')new Notification(activeName()+' · Lembrete',{body:r.text})}catch(e){}
       }
     });
-    if(ch){save();if(curTab==='focus')renderFocus()}
-  },30000);
+    if(ch){save();if(!isIdleMode&&curTab==='focus')renderFocus()}
+  };
+  checkReminders();
+  setInterval(checkReminders,15000);
 }
 
 /* Atalhos */
@@ -3332,6 +3366,7 @@ function openGlobalSearch(){
   <div id="gs-res" class="gs-res"><p class="muted" style="margin:6px 0">Digite pelo menos 2 caracteres para pesquisar em tudo.</p></div>`,
   ()=>{const i=$('#gs-in');if(i)setTimeout(()=>i.focus(),60)});
 }
+A.openGSUrl=function(el){const u=el&&el.dataset?el.dataset.url:'';if(u)window.open(u,'_blank','noopener');closeSheet()};
 A.runGS=function(raw){
   const box=$('#gs-res');if(!box)return;
   const q=norm(raw.trim());
@@ -3350,9 +3385,9 @@ A.runGS=function(raw){
     items.push({icon:'bell',title:r.text,sub:'Lembrete · '+fmtDate(r.when),act:`closeSheet();go('focus')`});
   });
   DEFAULT_SC.concat(S.shortcuts).filter(s=>norm(s.name).includes(q)).slice(0,4).forEach(s=>{
-    items.push({icon:'grid',title:s.name,sub:'Atalho · '+s.url,act:`window.open('${esc(s.url)}','_blank','noopener');closeSheet()`});
+    items.push({icon:'grid',title:s.name,sub:'Atalho · '+s.url,url:s.url,act:`A.openGSUrl(this)`});
   });
-  box.innerHTML=items.map(it=>`<button class="gs-item" onclick="${it.act}">${ic(it.icon,18)}<span class="grow"><b>${esc(it.title)}</b><small class="muted" style="display:block">${esc(it.sub)}</small></span></button>`).join('')||'<p class="muted" style="margin:6px 0">Nenhum resultado encontrado.</p>';
+  box.innerHTML=items.map(it=>`<button class="gs-item" ${it.url?`data-url="${esc(it.url)}"`:''} onclick="${it.act}">${ic(it.icon,18)}<span class="grow"><b>${esc(it.title)}</b><small class="muted" style="display:block">${esc(it.sub)}</small></span></button>`).join('')||'<p class="muted" style="margin:6px 0">Nenhum resultado encontrado.</p>';
 };
 
 /* ===================== MODO CELULAR INATIVO ===================== */
@@ -3468,10 +3503,12 @@ function setupPWA(){
       ctx.fillText('NX',96,98);
       const png=cv.toDataURL('image/png');
       const apple=document.createElement('link');apple.rel='apple-touch-icon';apple.href=png;document.head.appendChild(apple);
-      const manifest={name:activeName()+' OS',short_name:activeName(),start_url:'.',display:'standalone',background_color:'#040507',theme_color:'#040507',icons:[{src:png,sizes:'192x192',type:'image/png'}]};
-      const ml=document.createElement('link');ml.rel='manifest';
-      ml.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(manifest));
-      document.head.appendChild(ml);
+      if(location.protocol==='http:'||location.protocol==='https:'){
+        const manifest={name:activeName()+' OS',short_name:activeName(),start_url:location.href.split('#')[0],display:'standalone',background_color:'#040507',theme_color:'#040507',icons:[{src:png,sizes:'192x192',type:'image/png'}]};
+        const blob=new Blob([JSON.stringify(manifest)],{type:'application/manifest+json'});
+        const ml=document.createElement('link');ml.rel='manifest';ml.href=URL.createObjectURL(blob);
+        document.head.appendChild(ml);
+      }
     }
   }catch(_){}
 }
@@ -3481,8 +3518,7 @@ function updateInstallButtons(){
   $$('.js-install').forEach(b=>{b.style.display=standalone?'none':'inline-flex'});
 }
 A.downloadSelfHTML=function(){
-  dl('nexus-os.html','<!DOCTYPE html>
-'+document.documentElement.outerHTML,'text/html;charset=utf-8');
+  dl('nexus-os.html','<!DOCTYPE html>\n'+document.documentElement.outerHTML,'text/html;charset=utf-8');
   toast('Arquivo HTML baixado!');
 };
 function installApp(){
@@ -3497,6 +3533,7 @@ document.addEventListener('visibilitychange',()=>{
   if(document.hidden){
     stopGraph();
   }else{
+    if(P.run)pomoTick();
     if(!isIdleMode&&curTab==='brain'&&brainMode==='graph')startGraph();
     if(cloudOn())pullCloud(true);
   }
