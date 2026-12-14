@@ -1287,7 +1287,7 @@ body.idle-frozen .mx .float{
 <script>
 'use strict';
 /* ===================== CORE ===================== */
-const APP_VERSION='7.2.1';
+const APP_VERSION='7.2.2';
 const KEY='nexus_os_v2';
 const CLOUD_CFG_KEY='nexus_os_cloud_cfg_v1';
 const NOTIF_META_KEY='nexus_os_notif_meta_v1';
@@ -2631,10 +2631,7 @@ function buildAIContext(userQuery){
     return {m,sc};
   }).sort((a,b)=>b.sc-a.sc).slice(0,14).map(x=>x.m);
 
-  const coreTxt=coreMems.map(m=>`### ${m.title}
-${m.body}`).join('
-
-');
+  const coreTxt=coreMems.map(m=>`### ${m.title}\n${m.body}`).join('\n\n');
   const userTxt=scored.map(m=>`[${m.cat}] ${m.title}: ${(m.body||'').slice(0,220)}`).join(' | ')||'nenhuma';
 
   return `Data de hoje: ${fmtDate(t)} (${WD[new Date().getDay()]}).
@@ -3007,9 +3004,7 @@ function executeAITool(name,args){
       const q=norm((args.titulo||'')+' '+(args.conteudo||'')).trim();
       const hits=S.brain.filter(m=>!m.secret&&norm(m.title+' '+m.body+' '+(m.tags||[]).join(' ')).includes(q)).slice(0,5);
       if(!hits.length)return 'Nenhuma memória encontrada com esse termo.';
-      return 'Memórias encontradas:
-'+hits.map(m=>`• ${m.title} [${m.cat}]: ${m.body.slice(0,120)}`).join('
-');
+      return 'Memórias encontradas:\n'+hits.map(m=>`• ${m.title} [${m.cat}]: ${m.body.slice(0,120)}`).join('\n');
     }
     if(ac==='apagar'&&args.titulo){
       const m=findBestMatch(S.brain.filter(x=>!x.secret),x=>x.title,args.titulo);
@@ -3189,9 +3184,7 @@ ${getFastAIContext(prompt)}`;
             if(c2)return c2.trim();
           }
           if(choice.content)return choice.content.trim();
-          return results.length===1?results[0]:('Feito!
-• '+results.join('
-• '));
+          return results.length===1?results[0]:('Feito!\n• '+results.join('\n• '));
         }
         if(choice?.content)return choice.content.trim();
       }
@@ -3256,9 +3249,7 @@ ${getFastAIContext(prompt)}`;
           }
           const txtPart=parts.find(p=>p.text)?.text;
           if(txtPart)return txtPart.trim();
-          return results.length===1?results[0]:('Feito!
-• '+results.join('
-• '));
+          return results.length===1?results[0]:('Feito!\n• '+results.join('\n• '));
         }
         const tx=parts.find(p=>p.text)?.text;
         if(tx)return tx.trim();
@@ -3294,9 +3285,7 @@ seguida da resposta curta.`;
         _ctxCache.t=0;
         if(curTab!=='chat')render();
         tx=tx.replace(/@@CMD:(\{[\s\S]*?\})@@/g,'').trim();
-        return tx||(resList.length===1?resList[0]:('Feito!
-• '+resList.join('
-• ')));
+        return tx||(resList.length===1?resList[0]:('Feito!\n• '+resList.join('\n• ')));
       }
       if(tx)return tx.trim();
     }
@@ -3308,11 +3297,11 @@ seguida da resposta curta.`;
 /* Motor Local Instantâneo (<1ms) — Executa comandos comuns na hora sem esperar rede */
 function tryInstantLocalCommand(text,n){
   if(/^(ajuda|comandos|o que voce faz|funcoes)/.test(n)){
-    return 'Controlo todo o app na hora! Exemplos:
+    return `Controlo todo o app na hora! Exemplos:
 • Navegar: "abre carteira", "ir para calendário", "abre cérebro"
 • Finanças: "gastei 42 no mercado", "recebi 250 de pix", "criar meta Viagem 3000", "deposita 100 na meta Viagem", "desfazer último lançamento"
 • Agenda & Foco: "iniciar pomodoro", "pausar timer", "modo descanso", "tarefa comprar café", "criar hábito ler 15 min"
-• Mascote & Sistema: "trocar mascote", "varrer", "dançar", "bater palmas", "tema azul/rosa/roxo/verde/âmbar", "ocultar valores", "modo inativo", "sincronizar", "exportar csv"';
+• Mascote & Sistema: "trocar mascote", "varrer", "dançar", "bater palmas", "tema azul/rosa/roxo/verde/âmbar", "ocultar valores", "modo inativo", "sincronizar", "exportar csv"`;
   }
   /* Navegação instantânea */
   const navMap=[
@@ -3447,13 +3436,13 @@ async function ask(raw){
   pushChat('bot',reply);
 
   let ctxMood=null;
-  if(/^(oi|ola|bom dia|boa tarde|boa noite|e ai)/.test(n))ctxMood='hi';
-  else if(/(tchau|ate mais|ate logo|falou|adeus)/.test(n))ctxMood='bye';
-  else if(/(parabens|obrigado|obrigada|valeu|massa|top)/.test(n))ctxMood='clap';
-  else if(/(triste|chorar|choro|ruim|perdi)/.test(n))ctxMood='cry';
-  else if(/(raiva|bravo|odio|irritado)/.test(n))ctxMood='angry';
-  else if(/(dormir|sono|soneca)/.test(n))ctxMood='sleeping';
-  else if(/\?|(duvida|como|por que|porque)/.test(n))ctxMood='doubt';
+  if(/^(oi|ola|bom dia|boa tarde|boa noite|e ai)\b/.test(n))ctxMood='hi';
+  else if(/\b(tchau|ate mais|ate logo|falou|adeus)\b/.test(n))ctxMood='bye';
+  else if(/\b(parabens|obrigado|obrigada|valeu|massa|top)\b/.test(n))ctxMood='clap';
+  else if(/\b(triste|chorar|choro|ruim|perdi)\b/.test(n))ctxMood='cry';
+  else if(/\b(raiva|bravo|odio|irritado)\b/.test(n))ctxMood='angry';
+  else if(/\b(dormir|sono|soneca)\b/.test(n))ctxMood='sleeping';
+  else if(/\?|\b(duvida|como|por que|porque)\b/.test(n))ctxMood='doubt';
 
   say(reply,true);
   if(ctxMood&&!speaking){
