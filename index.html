@@ -4,14 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <title>NEXUS OS</title>
-<meta name="description" content="NEXUS OS: assistente pessoal com perfis, finanças, agenda 2026/2027, cérebro em grafo e mascotes animados.">
+<meta name="description" content="NEXUS OS: assistente pessoal com finanças, agenda 2027, cérebro em grafo e mascotes animados.">
 <meta name="theme-color" content="#040507">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="NEXUS OS">
-<link rel="preconnect" href="https://api.groq.com" crossorigin>
-<link rel="preconnect" href="https://generativelanguage.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -646,6 +644,56 @@ label.lb{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:
 @keyframes cheer{from{transform:rotate(-140deg)}to{transform:rotate(-165deg)}}
 .mx[data-state="celebrate"] .armw{animation-duration:.45s}
 
+/* Motor Ambiental & Contextual (Caruaru / Feriados / Relógio Biológico / Ações) */
+.mx .hotsfx,.mx .coldsfx,.mx .partysfx,.mx .ecosfx{display:none}
+
+/* Calor (>= 29°C): se abanando e suando */
+.mx[data-state="hot"] .hotsfx{display:block}
+.mx[data-state="hot"] .fan{transform-box:fill-box;transform-origin:22px 105px;animation:fanWave .38s ease-in-out infinite alternate}
+@keyframes fanWave{from{transform:rotate(-22deg)}to{transform:rotate(24deg)}}
+.mx .sweat{animation:tearDrop 1.3s ease-in infinite}
+
+/* Frio (<= 20°C): tremendo de frio */
+.mx[data-state="cold"] .coldsfx{display:block}
+.mx[data-state="cold"] .float{animation:shiver .14s linear infinite}
+@keyframes shiver{0%{transform:translate(-1.5px,0)}50%{transform:translate(1.5px,0)}100%{transform:translate(-1.5px,0)}}
+
+/* Espreguiçando (06h00 - 08h30) */
+.mx[data-state="stretch"] .eyes{display:none}
+.mx[data-state="stretch"] .happyeyes,.mx[data-state="stretch"] .sleepmouth{display:block}
+.mx[data-state="stretch"] .float{animation:stretchBody 3.2s ease-in-out infinite}
+@keyframes stretchBody{0%,100%{transform:scaleY(1) translateY(0)}45%{transform:scaleY(1.07) scaleX(.95) translateY(-8px)}}
+
+/* Pós-almoço (12h00 - 13h30) */
+.mx[data-state="post_lunch"] .float{animation:floatY 5.2s ease-in-out infinite}
+.mx[data-state="post_lunch"] .eyes{animation:blink 3.1s infinite}
+
+/* Modo Economia de Energia + Sono (23h30 - 05h59) */
+.mx[data-state="eco_sleep"] .eyes{display:none}
+.mx[data-state="eco_sleep"] .sleepeyes,.mx[data-state="eco_sleep"] .sleepmouth,.mx[data-state="eco_sleep"] .sleepz,.mx[data-state="eco_sleep"] .ecosfx{display:block}
+.mx[data-state="eco_sleep"] .shimmer,.mx[data-state="eco_sleep"] .armw,.mx[data-state="eco_sleep"] .led{animation:none;opacity:.3}
+
+/* Modo Festa (Carnaval & São João de Caruaru) */
+.mx[data-state="party"] .eyes{display:none}
+.mx[data-state="party"] .happyeyes,.mx[data-state="party"] .bigsmile,.mx[data-state="party"] .partysfx,.mx[data-state="party"] .sparks{display:block}
+.mx[data-state="party"] .float{animation:danceHop .48s ease-in-out infinite}
+.mx[data-state="party"] .armw{animation:armbye .4s ease-in-out infinite}
+@keyframes danceHop{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-11px) rotate(3deg)}}
+.mx .conf{animation:spark 1.6s ease-out infinite}
+
+/* Feriados Nacionais & Aniversário de Caruaru */
+.mx[data-state="celebrate_holiday"] .eyes{display:none}
+.mx[data-state="celebrate_holiday"] .happyeyes,.mx[data-state="celebrate_holiday"] .bigsmile,.mx[data-state="celebrate_holiday"] .partysfx{display:block}
+.mx[data-state="celebrate_holiday"] .float{animation:hop .6s ease-in-out infinite}
+
+/* Postura Serena (Sexta-feira Santa / Finados) */
+.mx[data-state="serene"] .float{animation:floatY 5.5s ease-in-out infinite}
+.mx[data-state="serene"] .led{opacity:.5}
+
+/* Digitando / Lendo / Pesquisando */
+.mx[data-state="typing"] .gaze,.mx[data-state="reading"] .gaze{animation:lookaround .9s ease-in-out infinite}
+.mx[data-state="searching"] .shimmer{animation-duration:.7s}
+
 .anim-bar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:4px;padding-top:8px;border-top:1px solid rgba(255,255,255,.07)}
 .anim-bar .chip{min-height:30px;padding:0 10px;font-size:11.5px;border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.045)}
 
@@ -838,65 +886,6 @@ body.idle-frozen .mx .float{
   .idle-dock button{min-height:42px;padding:0 18px;font-size:13.5px;transition:transform .16s var(--ease),background-color .18s}
   .idle-dock button:hover{transform:translateY(-1px);background:rgba(255,255,255,.14)}
 }
-
-.msg.streaming::after{content:"▋";display:inline-block;margin-left:3px;color:var(--neon);animation:blinkCur .75s infinite}
-@keyframes blinkCur{0%,49%{opacity:1}50%,100%{opacity:0}}
-.ai-status-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;font:600 11px 'JetBrains Mono',monospace;color:var(--muted);padding:4px 8px;border-radius:10px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06)}
-.ai-status-dot{width:7px;height:7px;border-radius:50%;background:var(--neon);box-shadow:0 0 8px var(--neon);display:inline-block;margin-right:6px}
-.undo-btn{margin-left:10px;padding:4px 10px;border-radius:8px;border:1px solid var(--neon);background:rgba(var(--neon-rgb),.18);color:var(--neon);font:700 12px 'Inter',sans-serif;cursor:pointer}
-
-/* ===================== PERFIS, LOGIN DIÁRIO & ÍCONES CÉREBRO ===================== */
-.prof-pill{
-  display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:4px 12px 4px 5px;
-  border-radius:999px;border:1px solid rgba(var(--neon-rgb),.38);background:rgba(var(--neon-rgb),.12);
-  color:var(--text);font:600 12.5px 'Inter',sans-serif;cursor:pointer;
-  transition:transform .16s var(--ease),background-color .2s,border-color .2s;
-}
-.prof-pill:active{transform:scale(.95)}
-.prof-av{
-  width:28px;height:28px;border-radius:50%;object-fit:cover;flex:none;
-  display:inline-flex;align-items:center;justify-content:center;
-  background:rgba(var(--neon-rgb),.24);color:var(--neon);font:700 12px 'Space Grotesk',sans-serif;
-  border:1px solid rgba(var(--neon-rgb),.45);overflow:hidden;
-}
-.prof-av.lg{width:54px;height:54px;font-size:20px}
-.prof-av.xl{width:76px;height:76px;font-size:26px}
-.prof-card{
-  display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;
-  background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1);
-  cursor:pointer;text-align:left;width:100%;color:var(--text);margin-bottom:8px;
-  transition:transform .16s var(--ease),border-color .2s,background-color .2s;
-}
-.prof-card:hover{border-color:rgba(var(--neon-rgb),.45);background:rgba(var(--neon-rgb),.08)}
-.prof-card.active{border-color:var(--neon);background:rgba(var(--neon-rgb),.14)}
-#profile-gate{
-  position:fixed;inset:0;z-index:220;
-  background:radial-gradient(circle at 50% 20%,rgba(var(--neon-rgb),.12),#040507 72%);
-  -webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);
-  display:flex;align-items:center;justify-content:center;padding:18px;overflow-y:auto;
-}
-.gate-box{width:min(460px,100%);max-height:92dvh;overflow-y:auto}
-.streak-pill{
-  display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;
-  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);
-  font:700 12.5px 'JetBrains Mono',monospace;color:var(--text);
-}
-.streak-pill.fire{
-  border-color:rgba(255,159,67,.45);background:rgba(255,159,67,.12);color:#ffb36b;
-}
-#daily-banner{
-  position:fixed;top:calc(var(--st) + 68px);left:50%;transform:translate(-50%,-18px);
-  z-index:190;width:min(420px,calc(100vw - 24px));padding:14px 16px;
-  display:flex;align-items:center;gap:12px;
-  border:1px solid rgba(var(--neon-rgb),.48);
-  opacity:0;pointer-events:none;transition:opacity .32s var(--ease),transform .32s var(--ease);
-}
-#daily-banner.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
-.daily-mx{width:64px;height:64px;flex:none}
-.cat-chip-ic{
-  display:inline-flex;align-items:center;gap:6px;
-}
-
 </style>
 </head>
 <body data-theme="green">
@@ -913,7 +902,7 @@ body.idle-frozen .mx .float{
         <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
         <span class="idle-btn-lbl">Inativo</span>
       </button>
-      <span id="top-app-slot"></span>
+      <button class="btn install js-install" onclick="installApp()">BAIXAR APP</button>
     </header>
     <main id="tabs">
       <section id="tab-chat" class="tab active"></section>
@@ -949,7 +938,7 @@ body.idle-frozen .mx .float{
   <div id="fwp-say">Toque no microfone ou digite um comando rápido.</div>
   <form class="chat-in" onsubmit="return A.fwSend(event)">
     <button type="button" class="icon-btn sm js-mic" onclick="listen()" aria-label="Falar por áudio"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
-    <input id="fwp-in" class="in" style="min-height:40px;font-size:13.5px" placeholder="Mensagem rápida..." autocomplete="off">
+    <input id="fwp-in" class="in" style="min-height:40px;font-size:13.5px" placeholder="Mensagem rápida..." autocomplete="off" oninput="if(!speaking)setMood('typing',1500)" onfocus="if(!speaking)setMood('typing',1500)">
     <button class="icon-btn sm primary" aria-label="Enviar"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg></button>
   </form>
 </div>
@@ -1001,29 +990,26 @@ body.idle-frozen .mx .float{
   </div>
 </div>
 
-<!-- Tela Inicial de Perfis (Entrar ou Criar Perfil) -->
-<div id="profile-gate" class="hidden" aria-label="Seleção de Perfil"></div>
-
-<!-- Notificação de Login Diário Sequencial -->
-<div id="daily-banner" class="glass" role="status" aria-live="polite">
-  <div class="daily-mx" id="daily-mx"></div>
-  <div class="grow">
-    <div class="row" style="gap:8px;margin-bottom:2px">
-      <b class="h-title" style="color:var(--neon);font-size:15px" id="daily-title">Dia 1</b>
-      <span id="daily-fire"></span>
-    </div>
-    <div id="daily-msg" style="font-size:13px;line-height:1.4;color:var(--text)"></div>
-  </div>
-  <button class="icon-btn sm" onclick="A.closeDailyBanner()" aria-label="Fechar"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-</div>
-
 <div id="modal-root"></div>
 <div id="toast" class="glass"></div>
 
 <script>
 'use strict';
 /* ===================== CORE ===================== */
+const APP_VERSION='6.0.0';
 const KEY='nexus_os_v2';
+const CLOUD_CFG_KEY='nexus_os_cloud_cfg_v1';
+const NOTIF_META_KEY='nexus_os_notif_meta_v1';
+const DEFAULT_CLOUD={sbUrl:'',sbKey:''};
+function getGlobalCloudCfg(){
+  try{
+    const s=JSON.parse(localStorage.getItem(CLOUD_CFG_KEY)||'{}');
+    return {sbUrl:s.sbUrl||DEFAULT_CLOUD.sbUrl||'',sbKey:s.sbKey||DEFAULT_CLOUD.sbKey||''};
+  }catch(_){return {sbUrl:DEFAULT_CLOUD.sbUrl||'',sbKey:DEFAULT_CLOUD.sbKey||''}}
+}
+function saveGlobalCloudCfg(sbUrl,sbKey){
+  try{localStorage.setItem(CLOUD_CFG_KEY,JSON.stringify({sbUrl:sbUrl||'',sbKey:sbKey||''}))}catch(_){}
+}
 const CATS=['Vendas','Pix','Salário','Alimentação','Transporte','Contas Fixas','Lazer','Investimento','Outros'];
 const MEM_CATS=['Pessoas','Projetos','Finanças','Senhas/Acessos','Ideias','Regras Pessoais'];
 const WD=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
@@ -1126,86 +1112,40 @@ function ensureDefaultMemories(brainList){
   return missing.length?list.concat(missing):list;
 }
 
-const PROFILES_KEY='nexus_os_profiles_v1';
-const ACTIVE_PROF_KEY='nexus_os_active_prof_v1';
-
-const MEM_CAT_ICONS={
-  'Pessoas':'users',
-  'Projetos':'folder',
-  'Finanças':'wallet',
-  'Senhas/Acessos':'lock',
-  'Ideias':'lightbulb',
-  'Regras Pessoais':'shield'
-};
-function catIconName(cat){return MEM_CAT_ICONS[cat]||'brain'}
-
-function loadProfiles(){
-  try{
-    const raw=localStorage.getItem(PROFILES_KEY);
-    const arr=raw?JSON.parse(raw):[];
-    return Array.isArray(arr)?arr:[];
-  }catch(e){return []}
-}
-function saveProfiles(list){
-  try{localStorage.setItem(PROFILES_KEY,JSON.stringify(list))}catch(e){}
-}
-function getActiveProfileId(){
-  try{return localStorage.getItem(ACTIVE_PROF_KEY)||''}catch(e){return ''}
-}
-function setActiveProfileId(id){
-  try{
-    if(id)localStorage.setItem(ACTIVE_PROF_KEY,id);
-    else localStorage.removeItem(ACTIVE_PROF_KEY);
-  }catch(e){}
-}
-function profileStateKey(profId){
-  return profId?(KEY+'_'+profId):KEY;
-}
-
 function DEF(){
   return {
     v:2,seenWelcome:false,
-    profile:{id:'',name:'',nickname:'',photo:'',traits:'',email:'',hash:'',ckey:'',mascot:'nexus'},
-    loginStreak:{count:0,lastDate:''},
+    profile:{name:'',email:'',hash:'',ckey:'',mascot:'nexus'},
     names:{nexus:'NEXUS',bibi:'BIBI'},
     theme:'green',muted:false,hide:false,alarmTone:'chime',voiceSlot:0,
     tx:[],goals:[],fixed:[],budgets:{},events:[],reminders:[],habits:[],todos:[],
     brain:ensureDefaultMemories([]),
     shortcuts:[],pin:'',appPin:'',appLock:false,
-    keys:{groq:'',gemini:'',sbUrl:'',sbKey:''},
+    keys:{groq:'',gemini:'',sbUrl:getGlobalCloudCfg().sbUrl,sbKey:getGlobalCloudCfg().sbKey},
+    loginStreak:{count:0,lastDate:'',best:0},
     widget:{x:null,y:null,small:false},
     lastBrief:'',chat:[],updated:0
   };
 }
-function loadState(profId){
-  const pid=profId!==undefined?profId:getActiveProfileId();
-  const k=profileStateKey(pid);
+function loadState(){
   try{
-    let raw=localStorage.getItem(k);
-    if(!raw&&pid){
-      // Migra dados legados caso seja o primeiro perfil criado
-      const legacy=localStorage.getItem(KEY);
-      if(legacy)raw=legacy;
-    }
+    const raw=localStorage.getItem(KEY);
     if(raw){
       const r=JSON.parse(raw);
       const d=DEF();
-      const rk=r.keys||{};if(!rk.sbUrl)delete rk.sbUrl;if(!rk.sbKey)delete rk.sbKey;
-      const st=Object.assign(d,r,{
+      const rk=r.keys||{};const gc=getGlobalCloudCfg();
+      if(!rk.sbUrl&&gc.sbUrl)rk.sbUrl=gc.sbUrl;if(!rk.sbKey&&gc.sbKey)rk.sbKey=gc.sbKey;
+      if(!rk.sbUrl)delete rk.sbUrl;if(!rk.sbKey)delete rk.sbKey;
+      return Object.assign(d,r,{
         names:Object.assign(d.names,r.names||{}),
         keys:Object.assign(d.keys,rk),
         profile:Object.assign(d.profile,r.profile||{}),
-        loginStreak:Object.assign(d.loginStreak,r.loginStreak||{}),
         widget:Object.assign(d.widget,r.widget||{}),
         brain:ensureDefaultMemories(r.brain)
       });
-      if(pid)st.profile.id=pid;
-      return st;
     }
   }catch(e){}
-  const fresh=DEF();
-  if(pid)fresh.profile.id=pid;
-  return fresh;
+  return DEF();
 }
 let S=loadState();
 
@@ -1238,22 +1178,7 @@ const bc=('BroadcastChannel' in window)?new BroadcastChannel('nexus_os_sync'):nu
 let _persistT=null;
 function persistNow(){
   clearTimeout(_persistT);_persistT=null;
-  const pid=S.profile&&S.profile.id?S.profile.id:getActiveProfileId();
-  try{
-    localStorage.setItem(profileStateKey(pid),JSON.stringify(S));
-    if(pid){
-      const list=loadProfiles();
-      const idx=list.findIndex(p=>p.id===pid);
-      if(idx>=0){
-        list[idx].name=S.profile.name||list[idx].name;
-        list[idx].nickname=S.profile.nickname||list[idx].nickname;
-        list[idx].photo=S.profile.photo||'';
-        list[idx].traits=S.profile.traits||'';
-        list[idx].theme=S.theme||'green';
-        saveProfiles(list);
-      }
-    }
-  }catch(e){}
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
 }
 function persist(){
   clearTimeout(_persistT);
@@ -1314,35 +1239,14 @@ palette:'<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2-.6-1.2.2-2.5 1.7-2.5H17a4
 minimize:'<path d="M5 12h14"/>',
 expand:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
 msg:'<rect x="3" y="4" width="18" height="13" rx="3"/><path d="M8 21l3-4h2"/><path d="M8 9h8M8 12h5"/>',
-phone:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
-camera:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
-users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
-folder:'<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
-lightbulb:'<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>',
-shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
-logOut:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>'
+phone:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>'
 };
 function ic(n,s){s=s||20;return `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||''}</svg>`}
 
-let _undoAction=null;
-function triggerUndo(){
-  if(typeof _undoAction==='function'){
-    const fn=_undoAction;_undoAction=null;
-    const t=$('#toast');if(t)t.classList.remove('show');
-    fn();
-  }
-}
-function toast(msg,ms,undoFn){
+function toast(msg,ms){
   const t=$('#toast');if(!t)return;
-  _undoAction=undoFn||null;
-  if(undoFn){
-    t.innerHTML=`<span>${esc(msg)}</span><button class="undo-btn" onclick="triggerUndo()">Desfazer</button>`;
-    ms=ms||5200;
-  }else{
-    t.textContent=msg;
-  }
-  t.classList.add('show');
-  clearTimeout(toast.t);toast.t=setTimeout(()=>{t.classList.remove('show');_undoAction=null},ms||2600);
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),ms||2600);
 }
 function sheet(html,onOpen){
   const r=$('#modal-root');
@@ -1392,9 +1296,9 @@ function go(id){
     else if(id==='wallet'){
       const inn=S.tx.filter(t=>t.type==='in').reduce((a,t)=>a+t.amt,0);
       const out=S.tx.filter(t=>t.type==='out').reduce((a,t)=>a+t.amt,0);
-      if(S.tx.length&&(inn-out)<0)setMood('doubt',1600);else setState('idle');
+      if(S.tx.length&&(inn-out)<0)setMood('doubt',1600);else setState(resolveAmbientState());
     }else if(id==='chat')setMood('hi',1100);
-    else setState('idle');
+    else setState(resolveAmbientState());
   }
 }
 function render(){renderTab(curTab)}
@@ -1572,6 +1476,25 @@ function sparksSet(u,A,G){
   </g>
   <g class="clapsfx" stroke="${G}" stroke-width="2.4" stroke-linecap="round" opacity=".85">
     <path d="M90 128 L84 120"/><path d="M100 124 L100 114"/><path d="M110 128 L116 120"/>
+  </g>
+  <g class="hotsfx" filter="url(#${u}gl)">
+    <path class="sweat" d="M148 48 C144 55 144 60 148 60 C152 60 152 55 148 48Z" fill="#5ce1ff"/>
+    <path class="fan" d="M22 105 L44 92 A24 24 0 0 1 48 118 Z" fill="${A}" opacity=".85"/>
+  </g>
+  <g class="coldsfx" stroke="#9be8ff" stroke-width="2" stroke-linecap="round" filter="url(#${u}gl)">
+    <path class="frost" d="M26 42 V54 M20 48 H32 M22 44 L30 52 M30 44 L22 52"/>
+    <path class="frost" style="animation-delay:-.7s" d="M174 52 V62 M169 57 H179"/>
+  </g>
+  <g class="partysfx">
+    <rect class="conf" x="34" y="24" width="6" height="6" rx="1.5" fill="#ffbe0b"/>
+    <rect class="conf" style="animation-delay:-.4s" x="162" y="20" width="6" height="6" rx="1.5" fill="#ff006e"/>
+    <circle class="conf" style="animation-delay:-.8s" cx="100" cy="12" r="3.5" fill="#3a86ff"/>
+    <rect class="conf" style="animation-delay:-1.1s" x="58" y="14" width="6" height="4" rx="1" fill="#06d6a0"/>
+  </g>
+  <g class="ecosfx" transform="translate(148 18)" filter="url(#${u}gl)">
+    <rect x="0" y="0" width="22" height="11" rx="2.5" fill="none" stroke="${A}" stroke-width="1.8"/>
+    <rect x="22" y="3" width="2.5" height="5" rx="1" fill="${A}"/>
+    <rect x="2.5" y="2.5" width="7" height="6" rx="1" fill="${A}" opacity=".85"/>
   </g>`;
 }
 
@@ -1686,9 +1609,7 @@ function flushCurlBuckets(buckets){
     return `<path d="${buckets[k]}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round"${op!=='1'?` opacity="${op}"`:''}/>`;
   }).join('');
 }
-let _bibiCurlsCache=null;
 function buildBibiCurls(){
-  if(_bibiCurlsCache)return _bibiCurlsCache;
   const r=rng(77);
   const dark=['#261308','#381e0d','#4a2913'],mid=['#633a1b','#7b4922','#8e5829'],light=['#b9823f','#d4a056','#e9c47c'];
   const bB={},tB={},fB={};
@@ -1716,7 +1637,7 @@ function buildBibiCurls(){
     const w=i%4===0?'2.3':'5.0',op=i%4===0?'0.88':'1';
     push(fB,col,w,op,curlyPathD(x0,y0,side*0.14,0.94,6+Math.round(r()*3),4.6+r()*2.4,10.5+r()*3));
   }
-  return (_bibiCurlsCache={back:flushCurlBuckets(bB),top:flushCurlBuckets(tB),front:flushCurlBuckets(fB)});
+  return {back:flushCurlBuckets(bB),top:flushCurlBuckets(tB),front:flushCurlBuckets(fB)};
 }
 
 function bibiT(){
@@ -1813,7 +1734,7 @@ function setState(st){
 function setMood(st,ms){
   clearTimeout(moodT);
   setState(st);
-  if(ms)moodT=setTimeout(function(){if(!speaking)setState('idle')},ms);
+  if(ms)moodT=setTimeout(function(){if(!speaking)setState(resolveAmbientState())},ms);
 }
 function curiousLook(){
   curiousUntil=Date.now()+1900;
@@ -1823,59 +1744,146 @@ function curiousLook(){
   });
 }
 
-const SLEEP_WAIT_MS=30000;
-const DOUBT_WAIT_MS=5000;
-let sleepTimer=null,doubtTimer=null,ignoreWakeUntil=0;
-
-function clearMascotTimers(){
-  clearTimeout(sleepTimer);sleepTimer=null;
-  clearTimeout(doubtTimer);doubtTimer=null;
-}
-
-function scheduleMascotIdleCycle(){
-  clearMascotTimers();
-  sleepTimer=setTimeout(function(){
-    if(isIdleMode||speaking||curState==='listening'||curState==='sleeping')return;
-    setState('doubt');
-    doubtTimer=setTimeout(function(){
-      if(isIdleMode||speaking||curState==='listening')return;
-      setState('sleeping');
-    },DOUBT_WAIT_MS);
-  },SLEEP_WAIT_MS);
-}
-
-// Acorda e reinicia o ciclo SOMENTE quando há interação/comando direto com o mascote (NEXUS ou BIBI)
-function wakeMascot(greetFirst){
+const SLEEP_MS=30000;
+let sleepTimer=null,doubtTimer=null,lastAct=0,ignoreWakeUntil=0;
+function resetSleepTimer(){
   const now=Date.now();
   if(now<ignoreWakeUntil)return;
-  clearTimeout(moodT);
-  if(greetFirst){
-    setState('hi');
-    moodT=setTimeout(function(){
-      if(!speaking&&curState==='hi')setState('idle');
-    },2200);
-  }else if(curState==='sleeping'||curState==='doubt'){
-    setState('idle');
+  if((curState==='sleeping'||curState==='doubt')&&!isIdleMode){
+    setState(resolveAmbientState());
   }
-  scheduleMascotIdleCycle();
+  if(now-lastAct<350&&sleepTimer)return;
+  lastAct=now;
+  clearTimeout(sleepTimer);
+  clearTimeout(doubtTimer);
+  sleepTimer=setTimeout(function(){
+    if(!isIdleMode&&!speaking&&!USER_PRIORITY_STATES.has(curState)){
+      setState('doubt');
+      doubtTimer=setTimeout(function(){
+        if(!isIdleMode&&!speaking&&curState==='doubt'){
+          setState(resolveAmbientState());
+        }
+      },5000);
+    }
+  },SLEEP_MS);
 }
-
-// Mantém compatibilidade interna sem acordar por cliques aleatórios na tela
-function resetSleepTimer(){
-  // Não acorda o mascote em navegação/cliques comuns do app
-}
-
+['pointerdown','touchstart','keydown','scroll','input'].forEach(function(ev){
+  window.addEventListener(ev,resetSleepTimer,{passive:true});
+});
 A.playAnim=function(st){
   if(st==='sleeping'){
     ignoreWakeUntil=Date.now()+500;
-    clearMascotTimers();
+    clearTimeout(sleepTimer);
+    clearTimeout(doubtTimer);
     setState('sleeping');
     return;
   }
-  wakeMascot(false);
+  resetSleepTimer();
   const dur=(st==='clap'||st==='hi'||st==='bye')?2600:2800;
   setMood(st,dur);
 };
+
+/* ===================== MOTOR AMBIENTAL & CONTEXTUAL (CARUARU) ===================== */
+const CARUARU_WEATHER_KEY='nexus_caruaru_weather_v1';
+const WEATHER_TTL_MS=30*60*1000;
+let ambientWeatherState='mild';
+let ambientTimer=null;
+
+function getEasterDate(year){
+  const a=year%19,b=Math.floor(year/100),c=year%100,d=Math.floor(b/4),e=b%4;
+  const f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30;
+  const i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451);
+  const month=Math.floor((h+l-7*m+114)/31),day=((h+l-7*m+114)%31)+1;
+  return new Date(year,month-1,day);
+}
+
+function getSpecialDateMood(now=new Date()){
+  const y=now.getFullYear(),m=now.getMonth()+1,d=now.getDate();
+  const key=`${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+  const easter=getEasterDate(y);
+  const diffDays=Math.round((new Date(y,m-1,d)-easter)/86400000);
+  if(diffDays>=-50&&diffDays<=-47)return {state:'party',label:'Carnaval'};
+  if(diffDays===-2)return {state:'serene',label:'Sexta-feira Santa'};
+  if(m===6)return {state:'party',label:'São João de Caruaru'};
+  const fixed={
+    '01-01':{state:'celebrate_holiday',label:'Ano Novo'},
+    '05-18':{state:'celebrate_holiday',label:'Aniversário de Caruaru'},
+    '09-07':{state:'celebrate_holiday',label:'Independência do Brasil'},
+    '11-02':{state:'serene',label:'Finados'},
+    '11-15':{state:'celebrate_holiday',label:'Proclamação da República'},
+    '12-24':{state:'celebrate_holiday',label:'Véspera de Natal'},
+    '12-25':{state:'celebrate_holiday',label:'Natal'},
+    '12-31':{state:'celebrate_holiday',label:'Réveillon'}
+  };
+  return fixed[key]||null;
+}
+
+async function syncCaruaruWeather(force=false){
+  try{
+    const raw=localStorage.getItem(CARUARU_WEATHER_KEY);
+    if(!force&&raw){
+      const cached=JSON.parse(raw);
+      if(cached&&(Date.now()-cached.ts)<WEATHER_TTL_MS){
+        ambientWeatherState=cached.mode;
+        return cached;
+      }
+    }
+    const url='https://api.open-meteo.com/v1/forecast?latitude=-8.2833&longitude=-35.9761&current=temperature_2m,apparent_temperature&timezone=America%2FRecife';
+    const res=await fetch(url,{cache:'no-store'});
+    if(!res.ok)throw new Error('Falha Open-Meteo');
+    const data=await res.json();
+    const temp=data?.current?.temperature_2m??25;
+    const feels=data?.current?.apparent_temperature??temp;
+    let mode='mild';
+    if(temp>=29||feels>=30)mode='hot';
+    else if(temp<=20||feels<=20)mode='cold';
+    ambientWeatherState=mode;
+    const payload={ts:Date.now(),temp,feels,mode};
+    localStorage.setItem(CARUARU_WEATHER_KEY,JSON.stringify(payload));
+    return payload;
+  }catch(_){
+    return null;
+  }
+}
+
+function getBioClockState(now=new Date(),isHolidayParty=false){
+  const mins=now.getHours()*60+now.getMinutes();
+  if((mins>=1410||mins<=359)&&!isHolidayParty)return 'eco_sleep';
+  if(mins>=360&&mins<=510)return 'stretch';
+  if(mins>=720&&mins<=810)return 'post_lunch';
+  return 'idle';
+}
+
+const USER_PRIORITY_STATES=new Set([
+  'listening','thinking','speaking','typing','searching','reading',
+  'hi','bye','clap','wink','smile','cry','angry','doubt','celebrate'
+]);
+
+function resolveAmbientState(){
+  if(speaking||USER_PRIORITY_STATES.has(curState))return curState;
+  const now=new Date();
+  const holiday=getSpecialDateMood(now);
+  if(holiday)return holiday.state;
+  if(ambientWeatherState==='hot')return 'hot';
+  if(ambientWeatherState==='cold')return 'cold';
+  return getBioClockState(now,false);
+}
+
+function applyAmbientState(){
+  if(speaking||USER_PRIORITY_STATES.has(curState))return;
+  const next=resolveAmbientState();
+  if(next&&next!==curState)setState(next);
+}
+
+function startAmbientEngine(){
+  syncCaruaruWeather(false).then(()=>applyAmbientState());
+  applyAmbientState();
+  clearInterval(ambientTimer);
+  ambientTimer=setInterval(()=>{
+    syncCaruaruWeather(false);
+    applyAmbientState();
+  },60*1000);
+}
 
 /* ===================== ASSISTENTE & VOZ ===================== */
 const STOPW=new Set(['para','como','mais','muito','isso','essa','esse','este','esta','sobre','entre','onde','quando','porque','quais','qual','seus','suas','minha','meus','minhas','nosso','nossa','voce','voces','eles','elas','tudo','todos','todas','nada','ainda','sempre','nunca','depois','antes','agora','hoje','ontem','amanha','fazer','feito','estar','estao','estava','tenho','temos','tinha','pode','podem','quero','preciso','seria','forma','coisa','coisas','parte','tempo','pelo','pela','pelos','pelas','numa','numas','comigo','contigo','aqui','ento','entao','assim','mesmo','mesma','outro','outra','outros','outras','cada','apenas']);
@@ -1977,51 +1985,33 @@ A.testVoice=function(){
   if(S.muted)toast('Voz está silenciada — ative acima para ouvir');
   say('Olá! Eu sou '+activeName()+'.',true);
 };
-let _speakWatch=null,_speakGen=0;
-function chunkSpeechSentences(txt){
-  const raw=String(txt||'').replace(/[*#`•_]+/g,' ').replace(/\s+/g,' ').trim();
-  if(!raw)return [];
-  const parts=raw.match(/[^.!?\n]+[.!?\n]*/g)||[raw];
-  const chunks=[];let buf='';
-  for(const p of parts){
-    const s=p.trim();if(!s)continue;
-    if((buf+' '+s).length<=165){buf=(buf?buf+' ':'')+s}
-    else{if(buf)chunks.push(buf);buf=s}
-  }
-  if(buf)chunks.push(buf);
-  return chunks;
-}
+let _speakWatch=null;
 function say(text,speakIt){
   const fwSay=$('#fwp-say');if(fwSay)fwSay.textContent=text;
   if(!S.muted&&speakIt!==false&&'speechSynthesis' in window){
     try{
       clearTimeout(_speakWatch);
-      const chunks=chunkSpeechSentences(text);
-      if(!chunks.length)return;
-      const gen=++_speakGen;
+      const cleanSpeech=String(text||'').replace(/[*#`•_]+/g,' ').replace(/\s+/g,' ').trim();
+      if(!cleanSpeech)return;
       const wasBusy=speechSynthesis.speaking||speechSynthesis.pending;
       if(wasBusy)speechSynthesis.cancel();
-      const finishSpeak=()=>{if(gen!==_speakGen)return;clearTimeout(_speakWatch);speaking=false;if(curState==='speaking'){setState('idle');scheduleMascotIdleCycle()}};
-      const speakChunks=()=>{
-        if(gen!==_speakGen)return;
+      const finishSpeak=()=>{clearTimeout(_speakWatch);speaking=false;if(curState==='speaking')setState(resolveAmbientState())};
+      const speakNow=()=>{
+        const u=new SpeechSynthesisUtterance(cleanSpeech);
         const {voice,preset}=pickVoiceForSlot(S.voiceSlot||0);
+        if(voice)u.voice=voice;
+        u.lang=(voice&&voice.lang)||'pt-BR';
         const mascotOffset=S.profile.mascot==='bibi'?0.05:0;
-        const pitch=Math.max(0.7,Math.min(1.4,preset.pitch+mascotOffset));
+        u.pitch=Math.max(0.7,Math.min(1.4,preset.pitch+mascotOffset));
+        u.rate=preset.rate;
         speaking=true;
         setState('speaking');
-        const totalLen=chunks.reduce((a,c)=>a+c.length,0);
-        _speakWatch=setTimeout(finishSpeak,Math.max(3500,totalLen*95));
-        chunks.forEach((chunk,idx)=>{
-          const u=new SpeechSynthesisUtterance(chunk);
-          if(voice)u.voice=voice;
-          u.lang=(voice&&voice.lang)||'pt-BR';
-          u.pitch=pitch;
-          u.rate=preset.rate;
-          if(idx===chunks.length-1){u.onend=finishSpeak;u.onerror=finishSpeak}
-          speechSynthesis.speak(u);
-        });
+        u.onend=finishSpeak;
+        u.onerror=finishSpeak;
+        _speakWatch=setTimeout(finishSpeak,Math.max(3200,cleanSpeech.length*95));
+        speechSynthesis.speak(u);
       };
-      if(wasBusy)setTimeout(speakChunks,45);else speakChunks();
+      if(wasBusy)setTimeout(speakNow,45);else speakNow();
     }catch(e){speaking=false;setMood('speaking',1800)}
   }
 }
@@ -2030,7 +2020,6 @@ function listen(){
   if(!SR){toast('Reconhecimento de voz não suportado neste navegador');return}
   const btns=$$('.js-mic');
   btns.forEach(b=>b.classList.add('rec'));
-  wakeMascot(false);
   setState('listening');
   const rec=new SR();
   rec.lang='pt-BR';
@@ -2038,12 +2027,12 @@ function listen(){
   rec.onresult=e=>{
     const txt=e.results[0][0].transcript;
     btns.forEach(b=>b.classList.remove('rec'));
-    setState('idle');
+    setState(resolveAmbientState());
     ask(txt);
   };
-  rec.onerror=()=>{btns.forEach(b=>b.classList.remove('rec'));setState('idle');toast('Não consegui ouvir. Tente novamente.')};
-  rec.onend=()=>{btns.forEach(b=>b.classList.remove('rec'));if(curState==='listening')setState('idle')};
-  try{rec.start()}catch(e){btns.forEach(b=>b.classList.remove('rec'));setState('idle')}
+  rec.onerror=()=>{btns.forEach(b=>b.classList.remove('rec'));setState(resolveAmbientState());toast('Não consegui ouvir. Tente novamente.')};
+  rec.onend=()=>{btns.forEach(b=>b.classList.remove('rec'));if(curState==='listening')setState(resolveAmbientState())};
+  try{rec.start()}catch(e){btns.forEach(b=>b.classList.remove('rec'));setState(resolveAmbientState())}
 }
 function pushChat(role,text){
   S.chat.push({role:role,text:text,t:Date.now()});
@@ -2080,57 +2069,39 @@ function buildBriefing(){
   const nextEv=S.events.filter(e=>e.date>=t).sort((a,b)=>a.date.localeCompare(b.date))[0];
   return `Resumo do dia:\n• Saldo atual: ${brl(inn-out,true)}\n• Lembretes pendentes: ${pendRem}\n• Hábitos hoje: ${habDone}/${S.habits.length}\n• Próximo evento: ${nextEv?(nextEv.title+' em '+fmtDate(nextEv.date)):'nenhum agendado'}.`;
 }
-/* ===================== RAG SEMÂNTICO + CONTEXTO COMPACTO + IA STREAMING ===================== */
-const AI_METRICS={provider:'Local <1ms',latencyMs:0,tokensEst:0,failUntil:{groq:0,gemini:0}};
-const _aiRespCache=new Map();
-let _activeAIController=null,_pendingImageB64=null;
-
-function scoreMemoryRelevance(mem,qTokens){
-  if(!qTokens.length)return mem.pinned?1:0;
-  const hay=norm((mem.title||'')+' '+(mem.cat||'')+' '+(mem.tags||[]).join(' ')+' '+(mem.body||''));
-  let score=mem.pinned?1.5:0;
-  for(const tok of qTokens){
-    if(hay.includes(tok))score+=2;
-  }
-  return score;
-}
-
-function buildAIContext(query){
+function buildAIContext(){
   const t=todayStr(),cm=t.slice(0,7);
   const inn=S.tx.filter(x=>x.type==='in').reduce((a,x)=>a+x.amt,0);
   const out=S.tx.filter(x=>x.type==='out').reduce((a,x)=>a+x.amt,0);
   const catOut={};
   S.tx.filter(x=>x.type==='out'&&x.date.slice(0,7)===cm).forEach(x=>{catOut[x.cat]=(catOut[x.cat]||0)+x.amt});
   const fixTot=S.fixed.reduce((a,f)=>a+f.amt,0);
+  const goalsTxt=S.goals.map(g=>`${g.name}: R$${g.saved.toFixed(2)}/R$${g.target.toFixed(2)}`).join('; ')||'nenhuma';
+  const evsTxt=S.events.filter(e=>e.date>=t).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,8).map(e=>`${fmtDate(e.date)} ${e.time||''} - ${e.title} (${e.cat})`).join('; ')||'nenhum';
+  const remTxt=S.reminders.filter(r=>!r.done).slice(0,8).map(r=>`${r.text} (${fmtDate(r.when)} ${r.when.slice(11,16)})`).join('; ')||'nenhum';
+  const habTxt=S.habits.map(h=>`${h.name} (ofensiva ${streak(h)}d)`).join('; ')||'nenhum';
 
-  const stateJson=JSON.stringify({
-    hoje:t,
-    hora:nowLocalISO().slice(11,16),
-    fin:{saldo:+(inn-out).toFixed(2),in:+inn.toFixed(2),out:+out.toFixed(2),fixas:+fixTot.toFixed(2),gastos_mes:catOut,orcamentos:S.budgets||{}},
-    metas:S.goals.map(g=>({n:g.name,atual:g.saved,alvo:g.target})),
-    eventos:S.events.filter(e=>e.date>=t).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,8).map(e=>`${e.date} ${e.time||''} ${e.title}`),
-    lembretes:S.reminders.filter(r=>!r.done).slice(0,8).map(r=>`${r.text} (${r.when})`),
-    habitos:S.habits.map(h=>`${h.name}(${streak(h)}d)`),
-    tarefas:(S.todos||[]).filter(x=>!x.done).slice(0,8).map(x=>x.text)
-  });
-
-  const qTokens=keywords(query||'');
   const publicMems=S.brain.filter(m=>!m.secret);
-  const perfilMem=publicMems.find(m=>m.id==='sys_mem_perfil');
-  const ranked=publicMems
-    .filter(m=>m.id!=='sys_mem_perfil')
-    .map(m=>({m,sc:scoreMemoryRelevance(m,qTokens)}))
-    .sort((a,b)=>b.sc-a.sc)
-    .slice(0,3)
-    .map(x=>x.m);
+  const coreMems=publicMems.filter(m=>m.pinned||String(m.id).startsWith('sys_mem_'));
+  const userMems=publicMems.filter(m=>!m.pinned&&!String(m.id).startsWith('sys_mem_')).slice(0,12);
+  const coreTxt=coreMems.map(m=>`### ${m.title}\n${m.body}`).join('\n\n');
+  const userTxt=userMems.map(m=>`[${m.cat}] ${m.title}: ${(m.body||'').slice(0,180)}`).join(' | ')||'nenhuma';
 
-  const selectedMems=(perfilMem?[perfilMem]:[]).concat(ranked);
-  const memTxt=selectedMems.map(m=>`[${m.title}]
-${m.body}`).join('\n\n');
+  return `Data de hoje: ${fmtDate(t)}.
+Finanças: Saldo R$${(inn-out).toFixed(2)} | Entradas R$${inn.toFixed(2)} | Saídas R$${out.toFixed(2)} | Contas fixas mensais R$${fixTot.toFixed(2)} | Gastos do mês por categoria: ${JSON.stringify(catOut)} | Metas: ${goalsTxt}.
+Próximos eventos: ${evsTxt}.
+Lembretes pendentes: ${remTxt}.
+Hábitos: ${habTxt}.
+Tarefas pendentes: ${(S.todos||[]).filter(x=>!x.done).map(x=>x.text).join('; ')||'nenhuma'}.
+Orçamentos: ${JSON.stringify(S.budgets||{})}.
 
-  return `ESTADO_JSON: ${stateJson}\n\nDIRETRIZES_E_MEMORIAS_RELEVANTES:\n${memTxt}`;
+MEMÓRIAS E DIRETRIZES PERMANENTES DO USUÁRIO:
+${coreTxt}
+
+OUTRAS MEMÓRIAS DO CÉREBRO:
+${userTxt}`;
 }
-
+/* ===================== TOOLS & IA AVANÇADA (ULTRA-RÁPIDA & CONTROLE TOTAL) ===================== */
 const AI_TOOLS=[
   {
     type:'function',
@@ -2140,7 +2111,7 @@ const AI_TOOLS=[
       parameters:{
         type:'object',
         properties:{
-          aba:{type:'string',enum:['chat','wallet','calendar','brain','focus','shortcuts','guide','settings']}
+          aba:{type:'string',enum:['chat','wallet','calendar','brain','focus','shortcuts','guide','settings'],description:'chat=Assistente, wallet=Carteira, calendar=Calendário, brain=Cérebro, focus=Foco, shortcuts=Atalhos, guide=Guia, settings=Configurações'}
         },
         required:['aba']
       }
@@ -2150,15 +2121,15 @@ const AI_TOOLS=[
     type:'function',
     function:{
       name:'registrar_transacao',
-      description:'Registra entrada (receita/venda/pix/salário) ou saída (gasto/despesa) na Carteira.',
+      description:'Registra uma ou mais entradas (receita/venda/pix/salário) ou saídas (gasto/despesa) na Carteira.',
       parameters:{
         type:'object',
         properties:{
-          tipo:{type:'string',enum:['in','out']},
-          valor:{type:'number'},
+          tipo:{type:'string',enum:['in','out'],description:'in para entrada, out para saída'},
+          valor:{type:'number',description:'Valor numérico em reais (ex: 45.5)'},
           categoria:{type:'string',enum:CATS},
-          descricao:{type:'string'},
-          data:{type:'string'}
+          descricao:{type:'string',description:'Descrição curta do lançamento'},
+          data:{type:'string',description:'Data opcional YYYY-MM-DD (padrão: hoje)'}
         },
         required:['tipo','valor','categoria','descricao']
       }
@@ -2168,14 +2139,14 @@ const AI_TOOLS=[
     type:'function',
     function:{
       name:'gerenciar_financas_avancado',
-      description:'Gerencia metas/cofrinhos, contas fixas, orçamentos mensais ou desfaz último lançamento.',
+      description:'Gerencia metas/cofrinhos (criar, depositar, excluir), contas fixas/assinaturas (criar, pagar, excluir), orçamentos mensais por categoria ou excluir último lançamento.',
       parameters:{
         type:'object',
         properties:{
           acao:{type:'string',enum:['criar_meta','depositar_meta','excluir_meta','criar_conta_fixa','pagar_conta_fixa','excluir_conta_fixa','definir_orcamento','remover_orcamento','desfazer_ultimo_lancamento']},
-          nome:{type:'string'},
-          valor:{type:'number'},
-          dia:{type:'number'}
+          nome:{type:'string',description:'Nome da meta, conta fixa ou categoria de orçamento'},
+          valor:{type:'number',description:'Valor em reais'},
+          dia:{type:'number',description:'Dia do vencimento (1 a 31) para conta fixa'}
         },
         required:['acao']
       }
@@ -2185,14 +2156,14 @@ const AI_TOOLS=[
     type:'function',
     function:{
       name:'gerenciar_calendario',
-      description:'Cria, remove ou abre data no Calendário 2027.',
+      description:'Cria, edita ou remove eventos no Calendário 2027, ou navega até uma data/mês.',
       parameters:{
         type:'object',
         properties:{
           acao:{type:'string',enum:['criar','excluir','abrir_data']},
           titulo:{type:'string'},
-          data:{type:'string'},
-          hora:{type:'string'},
+          data:{type:'string',description:'Data YYYY-MM-DD (ano padrão 2027)'},
+          hora:{type:'string',description:'Hora HH:MM (ex: 14:30)'},
           categoria:{type:'string',enum:['Pessoal','Trabalho','Reunião','Saúde','Financeiro','Outro']},
           prioridade:{type:'string',enum:['normal','importante','urgente']},
           repeticao:{type:'string',enum:['none','daily','weekly','monthly']}
@@ -2205,13 +2176,13 @@ const AI_TOOLS=[
     type:'function',
     function:{
       name:'gerenciar_foco_habitos_tarefas',
-      description:'Controla lembretes, hábitos diários, lista de tarefas e timer Pomodoro/Cronômetro.',
+      description:'Controla lembretes (criar, concluir, excluir), hábitos diários (criar, marcar hoje, excluir), lista de tarefas (adicionar, concluir, excluir, limpar) e timer Pomodoro/Cronômetro.',
       parameters:{
         type:'object',
         properties:{
           acao:{type:'string',enum:['criar_lembrete','concluir_lembrete','excluir_lembrete','criar_habito','marcar_habito_hoje','excluir_habito','adicionar_tarefa','concluir_tarefa','excluir_tarefa','limpar_tarefas_concluidas','iniciar_pomodoro','pausar_pomodoro','reiniciar_pomodoro','modo_descanso','modo_cronometro']},
-          texto:{type:'string'},
-          quando:{type:'string'},
+          texto:{type:'string',description:'Texto do lembrete, nome do hábito ou descrição da tarefa'},
+          quando:{type:'string',description:'Data e hora ISO local YYYY-MM-DDTHH:MM para lembrete'},
           repeticao:{type:'string',enum:['none','daily','weekly','monthly']}
         },
         required:['acao']
@@ -2222,7 +2193,7 @@ const AI_TOOLS=[
     type:'function',
     function:{
       name:'gerenciar_cerebro',
-      description:'Salva, busca ou apaga memórias no Cérebro.',
+      description:'Salva, busca, conecta ou apaga memórias no Cérebro.',
       parameters:{
         type:'object',
         properties:{
@@ -2247,7 +2218,7 @@ const AI_TOOLS=[
           acao:{type:'string',enum:['abrir','criar','excluir']},
           nome:{type:'string'},
           url:{type:'string'},
-          cor:{type:'string'}
+          cor:{type:'string',description:'Cor hex opcional, ex: #00FF66'}
         },
         required:['acao','nome']
       }
@@ -2256,13 +2227,42 @@ const AI_TOOLS=[
   {
     type:'function',
     function:{
+      name:'gerenciar_perfil_e_conta',
+      description:'Altera o nome do usuário no perfil ou dispara sincronização de conta entre dispositivos.',
+      parameters:{
+        type:'object',
+        properties:{
+          acao:{type:'string',enum:['alterar_nome_usuario','sincronizar_conta','status_conta']},
+          valor:{type:'string',description:'Novo nome do usuário'}
+        },
+        required:['acao']
+      }
+    }
+  },
+  {
+    type:'function',
+    function:{
+      name:'gerenciar_notificacoes',
+      description:'Ativa/testa notificações nativas no dispositivo ou verifica pendências de tarefas e hábitos hoje.',
+      parameters:{
+        type:'object',
+        properties:{
+          acao:{type:'string',enum:['ativar_notificacoes','testar_notificacao','verificar_pendencias_hoje']}
+        },
+        required:['acao']
+      }
+    }
+  },
+  {
+    type:'function',
+    function:{
       name:'controlar_sistema_e_aparencia',
-      description:'Altera mascote, tema neon, voz, ocultar valores, modo inativo, PIN, sync, exportações ou limpar chat.',
+      description:'Altera configurações do NEXUS OS: trocar mascote (nexus/bibi), renomear mascote, mudar tema neon, ativar/silenciar voz, ocultar/mostrar valores financeiros, ativar modo celular inativo, bloquear app por PIN, sincronizar nuvem, exportar extrato CSV/cérebro ou limpar chat.',
       parameters:{
         type:'object',
         properties:{
           acao:{type:'string',enum:['trocar_mascote','definir_mascote_nexus','definir_mascote_bibi','renomear_mascote','mudar_tema','voz_ligar','voz_silenciar','ocultar_valores','mostrar_valores','modo_inativo','bloquear_app','sincronizar_nuvem','exportar_csv','exportar_cerebro_md','exportar_cerebro_jsonl','limpar_chat']},
-          valor:{type:'string'}
+          valor:{type:'string',description:'Para mudar_tema: green, rose, blue, purple, amber. Para renomear_mascote: novo nome.'}
         },
         required:['acao']
       }
@@ -2278,108 +2278,88 @@ function findBestMatch(list,keyFn,query){
     ||list.find(x=>q.includes(norm(keyFn(x))));
 }
 
-function captureUndoSnapshot(){
-  return JSON.stringify({tx:S.tx,goals:S.goals,fixed:S.fixed,budgets:S.budgets,events:S.events,reminders:S.reminders,habits:S.habits,todos:S.todos,brain:S.brain,shortcuts:S.shortcuts});
-}
-function restoreUndoSnapshot(snapStr){
-  try{
-    const snap=JSON.parse(snapStr);
-    Object.assign(S,snap);
-    save();render();toast('Ação desfeita');
-  }catch(_){}
-}
-
 function executeAITool(name,args){
   args=args||{};
-  const snap=captureUndoSnapshot();
-  let mutated=false;
-  const withUndo=msg=>{if(mutated)toast(msg,5200,()=>restoreUndoSnapshot(snap));return msg};
-
   if(name==='navegar_aba'&&args.aba){
     const labels={chat:'Assistente',wallet:'Carteira',calendar:'Calendário 2027',brain:'Cérebro',focus:'Foco',shortcuts:'Atalhos',guide:'Guia',settings:'Configurações'};
     if(labels[args.aba]){go(args.aba);return `Aba ${labels[args.aba]} aberta.`}
   }
-  if(name==='registrar_transacao'){
-    const valNum=typeof args.valor==='number'?args.valor:num(args.valor);
-    if(valNum>0){
-      const extra=args.data?{date:String(args.data).slice(0,10)+'T12:00:00.000Z'}:{};
-      addTx(args.tipo==='in'?'in':'out',Number(valNum),args.categoria||'Outros',args.descricao||'',extra);
-      mutated=true;
-      return withUndo(`${args.tipo==='in'?'Entrada':'Saída'} registrada: ${args.tipo==='in'?'+':'-'}${brl(valNum,true)} em ${args.categoria||'Outros'}${args.descricao?' ('+args.descricao+')':''}.`);
-    }
+  if(name==='registrar_transacao'&&args.valor>0){
+    const extra=args.data?{date:args.data.slice(0,10)+'T12:00:00.000Z'}:{};
+    addTx(args.tipo==='in'?'in':'out',Number(args.valor),args.categoria||'Outros',args.descricao||'',extra);
+    return `${args.tipo==='in'?'Entrada':'Saída'} registrada: ${args.tipo==='in'?'+':'-'}${brl(args.valor,true)} em ${args.categoria||'Outros'}${args.descricao?' ('+args.descricao+')':''}.`;
   }
   if(name==='gerenciar_financas_avancado'){
-    const ac=args.acao,nm=(args.nome||'').trim(),vl=typeof args.valor==='number'?args.valor:(num(args.valor)||0);
+    const ac=args.acao,nm=(args.nome||'').trim(),vl=Number(args.valor)||0;
     if(ac==='criar_meta'&&nm&&vl>0){
-      S.goals.push({id:uid(),name:nm,target:vl,saved:0});save();mutated=true;
-      return withUndo(`Meta "${nm}" criada com alvo de ${brl(vl,true)}.`);
+      S.goals.push({id:uid(),name:nm,target:vl,saved:0});save();
+      return `Meta "${nm}" criada com alvo de ${brl(vl,true)}.`;
     }
     if(ac==='depositar_meta'&&nm&&vl>0){
       const g=findBestMatch(S.goals,x=>x.name,nm);
       if(!g)return `Meta "${nm}" não encontrada.`;
-      g.saved+=vl;addTx('out',vl,'Investimento','Meta: '+g.name,{goalId:g.id});mutated=true;
+      g.saved+=vl;addTx('out',vl,'Investimento','Meta: '+g.name,{goalId:g.id});
       if(g.saved>=g.target)setMood('clap',2600);
-      return withUndo(`Depositado ${brl(vl,true)} na meta "${g.name}" (${brl(g.saved,true)} / ${brl(g.target,true)}).`);
+      return `Depositado ${brl(vl,true)} na meta "${g.name}" (${brl(g.saved,true)} / ${brl(g.target,true)}).`;
     }
     if(ac==='excluir_meta'&&nm){
       const g=findBestMatch(S.goals,x=>x.name,nm);
       if(!g)return `Meta "${nm}" não encontrada.`;
-      S.goals=S.goals.filter(x=>x.id!==g.id);save();mutated=true;
-      return withUndo(`Meta "${g.name}" removida.`);
+      S.goals=S.goals.filter(x=>x.id!==g.id);save();
+      return `Meta "${g.name}" removida.`;
     }
     if(ac==='criar_conta_fixa'&&nm&&vl>0){
       const d=Math.max(1,Math.min(31,Math.round(Number(args.dia)||10)));
-      S.fixed.push({id:uid(),name:nm,amt:vl,day:d});save();mutated=true;
-      return withUndo(`Conta fixa "${nm}" (${brl(vl,true)}, dia ${d}) adicionada.`);
+      S.fixed.push({id:uid(),name:nm,amt:vl,day:d});save();
+      return `Conta fixa "${nm}" (${brl(vl,true)}, dia ${d}) adicionada.`;
     }
     if(ac==='pagar_conta_fixa'&&nm){
       const f=findBestMatch(S.fixed,x=>x.name,nm);
       if(!f)return `Conta fixa "${nm}" não encontrada.`;
-      addTx('out',f.amt,'Contas Fixas',f.name,{fixedId:f.id});mutated=true;
-      return withUndo(`Conta fixa "${f.name}" (${brl(f.amt,true)}) marcada como paga.`);
+      addTx('out',f.amt,'Contas Fixas',f.name,{fixedId:f.id});
+      return `Conta fixa "${f.name}" (${brl(f.amt,true)}) marcada como paga.`;
     }
     if(ac==='excluir_conta_fixa'&&nm){
       const f=findBestMatch(S.fixed,x=>x.name,nm);
       if(!f)return `Conta fixa "${nm}" não encontrada.`;
-      S.fixed=S.fixed.filter(x=>x.id!==f.id);save();mutated=true;
-      return withUndo(`Conta fixa "${f.name}" removida.`);
+      S.fixed=S.fixed.filter(x=>x.id!==f.id);save();
+      return `Conta fixa "${f.name}" removida.`;
     }
     if(ac==='definir_orcamento'&&nm&&vl>0){
       const cat=CATS.find(c=>norm(c)===norm(nm))||nm;
       if(!S.budgets)S.budgets={};
-      S.budgets[cat]=vl;save();mutated=true;
-      return withUndo(`Orçamento mensal de ${cat} definido para ${brl(vl,true)}.`);
+      S.budgets[cat]=vl;save();
+      return `Orçamento mensal de ${cat} definido para ${brl(vl,true)}.`;
     }
     if(ac==='remover_orcamento'&&nm){
       const cat=Object.keys(S.budgets||{}).find(c=>norm(c).includes(norm(nm)));
       if(!cat)return `Orçamento "${nm}" não encontrado.`;
-      delete S.budgets[cat];save();mutated=true;
-      return withUndo(`Orçamento de ${cat} removido.`);
+      delete S.budgets[cat];save();
+      return `Orçamento de ${cat} removido.`;
     }
     if(ac==='desfazer_ultimo_lancamento'){
       const last=S.tx[0];
       if(!last)return 'Não há lançamentos para desfazer.';
-      A.delTx(last.id);mutated=true;
-      return withUndo(`Último lançamento removido: ${last.desc||last.cat} (${brl(last.amt,true)}).`);
+      A.delTx(last.id);
+      return `Último lançamento removido: ${last.desc||last.cat} (${brl(last.amt,true)}).`;
     }
   }
   if(name==='gerenciar_calendario'){
     const ac=args.acao;
     if(ac==='criar'&&args.titulo&&args.data){
-      let dt=String(args.data).slice(0,10);
-      if(!/^\d{4}-\d{2}-\d{2}$/.test(dt))dt=todayStr();
+      const dt=args.data.slice(0,10);
       S.events.push({id:uid(),date:dt,time:args.hora||'09:00',title:args.titulo,cat:args.categoria||'Pessoal',prio:args.prioridade||'normal',recur:args.repeticao||'none'});
-      save();mutated=true;calSel=dt;calM=Math.max(0,Math.min(11,parseInt(dt.slice(5,7),10)-1));
-      return withUndo(`Evento "${args.titulo}" agendado para ${fmtDate(dt)} às ${args.hora||'09:00'}.`);
+      save();calSel=dt;calM=Math.max(0,Math.min(11,parseInt(dt.slice(5,7),10)-1));
+      return `Evento "${args.titulo}" agendado para ${fmtDate(dt)} às ${args.hora||'09:00'}.`;
     }
     if(ac==='excluir'&&args.titulo){
       const ev=findBestMatch(S.events,x=>x.title,args.titulo);
       if(!ev)return `Evento "${args.titulo}" não encontrado.`;
-      S.events=S.events.filter(x=>x.id!==ev.id);save();mutated=true;
-      return withUndo(`Evento "${ev.title}" (${fmtDate(ev.date)}) removido.`);
+      S.events=S.events.filter(x=>x.id!==ev.id);save();
+      return `Evento "${ev.title}" (${fmtDate(ev.date)}) removido.`;
     }
     if(ac==='abrir_data'&&args.data){
-      const dt=String(args.data).slice(0,10);
+      const dt=args.data.slice(0,10);
       calSel=dt;calM=Math.max(0,Math.min(11,parseInt(dt.slice(5,7),10)-1));
       go('calendar');
       return `Calendário aberto em ${fmtDate(dt)}.`;
@@ -2388,59 +2368,59 @@ function executeAITool(name,args){
   if(name==='gerenciar_foco_habitos_tarefas'){
     const ac=args.acao,tx=(args.texto||'').trim();
     if(ac==='criar_lembrete'&&tx&&args.quando){
-      S.reminders.push({id:uid(),text:tx,when:String(args.quando).slice(0,16),recur:args.repeticao||'none',done:false});save();mutated=true;
+      S.reminders.push({id:uid(),text:tx,when:args.quando.slice(0,16),recur:args.repeticao||'none',done:false});save();
       if('Notification' in window&&Notification.permission==='default')try{Notification.requestPermission()}catch(_){}
-      return withUndo(`Lembrete "${tx}" criado para ${fmtDate(args.quando)} às ${String(args.quando).slice(11,16)}.`);
+      return `Lembrete "${tx}" criado para ${fmtDate(args.quando)} às ${args.quando.slice(11,16)}.`;
     }
     if(ac==='concluir_lembrete'&&tx){
       const r=findBestMatch(S.reminders.filter(x=>!x.done),x=>x.text,tx);
       if(!r)return `Lembrete "${tx}" não encontrado.`;
-      A.toggleRem(r.id);mutated=true;
-      return withUndo(`Lembrete "${r.text}" concluído.`);
+      A.toggleRem(r.id);
+      return `Lembrete "${r.text}" concluído.`;
     }
     if(ac==='excluir_lembrete'&&tx){
       const r=findBestMatch(S.reminders,x=>x.text,tx);
       if(!r)return `Lembrete "${tx}" não encontrado.`;
-      S.reminders=S.reminders.filter(x=>x.id!==r.id);save();mutated=true;
-      return withUndo(`Lembrete "${r.text}" excluído.`);
+      S.reminders=S.reminders.filter(x=>x.id!==r.id);save();
+      return `Lembrete "${r.text}" excluído.`;
     }
     if(ac==='criar_habito'&&tx){
-      S.habits.push({id:uid(),name:tx,days:[]});save();mutated=true;
-      return withUndo(`Hábito "${tx}" criado.`);
+      S.habits.push({id:uid(),name:tx,days:[]});save();
+      return `Hábito "${tx}" criado.`;
     }
     if(ac==='marcar_habito_hoje'&&tx){
       const h=findBestMatch(S.habits,x=>x.name,tx);
       if(!h)return `Hábito "${tx}" não encontrado.`;
       const td=todayStr();
-      if(h.days.indexOf(td)<0){h.days.push(td);save();mutated=true;setMood('celebrate',1600)}
-      return withUndo(`Hábito "${h.name}" marcado hoje! Ofensiva atual: ${streak(h)} dias.`);
+      if(h.days.indexOf(td)<0){h.days.push(td);save();setMood('celebrate',1600)}
+      return `Hábito "${h.name}" marcado hoje! Ofensiva atual: ${streak(h)} dias.`;
     }
     if(ac==='excluir_habito'&&tx){
       const h=findBestMatch(S.habits,x=>x.name,tx);
       if(!h)return `Hábito "${tx}" não encontrado.`;
-      S.habits=S.habits.filter(x=>x.id!==h.id);save();mutated=true;
-      return withUndo(`Hábito "${h.name}" excluído.`);
+      S.habits=S.habits.filter(x=>x.id!==h.id);save();
+      return `Hábito "${h.name}" excluído.`;
     }
     if(ac==='adicionar_tarefa'&&tx){
       if(!S.todos)S.todos=[];
-      S.todos.unshift({id:uid(),text:tx,done:false});save();mutated=true;
-      return withUndo(`Tarefa "${tx}" adicionada.`);
+      S.todos.unshift({id:uid(),text:tx,done:false});save();
+      return `Tarefa "${tx}" adicionada.`;
     }
     if(ac==='concluir_tarefa'&&tx){
       const td=findBestMatch((S.todos||[]).filter(x=>!x.done),x=>x.text,tx);
       if(!td)return `Tarefa "${tx}" não encontrada.`;
-      td.done=true;save();mutated=true;setMood('celebrate',1400);
-      return withUndo(`Tarefa "${td.text}" marcada como concluída.`);
+      td.done=true;save();setMood('celebrate',1400);
+      return `Tarefa "${td.text}" marcada como concluída.`;
     }
     if(ac==='excluir_tarefa'&&tx){
       const td=findBestMatch(S.todos||[],x=>x.text,tx);
       if(!td)return `Tarefa "${tx}" não encontrada.`;
-      S.todos=S.todos.filter(x=>x.id!==td.id);save();mutated=true;
-      return withUndo(`Tarefa "${td.text}" removida.`);
+      S.todos=S.todos.filter(x=>x.id!==td.id);save();
+      return `Tarefa "${td.text}" removida.`;
     }
     if(ac==='limpar_tarefas_concluidas'){
-      S.todos=(S.todos||[]).filter(x=>!x.done);save();mutated=true;
-      return withUndo('Tarefas concluídas removidas.');
+      S.todos=(S.todos||[]).filter(x=>!x.done);save();
+      return 'Tarefas concluídas removidas.';
     }
     if(ac==='iniciar_pomodoro'){if(P.mode!=='focus')A.pomoMode('focus');if(!P.run)pomoToggle();return 'Pomodoro de 25 minutos iniciado.'}
     if(ac==='pausar_pomodoro'){if(P.run)pomoToggle();return 'Timer pausado.'}
@@ -2457,20 +2437,20 @@ function executeAITool(name,args){
         cat:args.categoria||'Ideias',
         tags:Array.isArray(args.tags)&&args.tags.length?args.tags:keywords(args.titulo+' '+(args.conteudo||'')).slice(0,3)
       });
-      mutated=true;setMood('celebrate',1500);
-      return withUndo(`Memória "${args.titulo}" salva no Cérebro (${args.categoria||'Ideias'}).`);
+      setMood('celebrate',1500);
+      return `Memória "${args.titulo}" salva no Cérebro (${args.categoria||'Ideias'}).`;
     }
     if(ac==='buscar'){
       const q=norm((args.titulo||'')+' '+(args.conteudo||'')).trim();
       const hits=S.brain.filter(m=>!m.secret&&norm(m.title+' '+m.body+' '+(m.tags||[]).join(' ')).includes(q)).slice(0,5);
       if(!hits.length)return 'Nenhuma memória encontrada com esse termo.';
-      return 'Memórias encontradas:\n'+hits.map(m=>`• ${m.title} [${m.cat}]: ${m.body.slice(0,140)}`).join('\n');
+      return 'Memórias encontradas:\n'+hits.map(m=>`• ${m.title} [${m.cat}]: ${m.body.slice(0,120)}`).join('\n');
     }
     if(ac==='apagar'&&args.titulo){
       const m=findBestMatch(S.brain.filter(x=>!x.secret),x=>x.title,args.titulo);
       if(!m)return `Memória "${args.titulo}" não encontrada.`;
-      A.delMem(m.id);mutated=true;
-      return withUndo(`Memória "${m.title}" apagada do Cérebro.`);
+      A.delMem(m.id);
+      return `Memória "${m.title}" apagada do Cérebro.`;
     }
   }
   if(name==='gerenciar_atalhos'){
@@ -2484,15 +2464,14 @@ function executeAITool(name,args){
     }
     if(ac==='criar'&&nm&&args.url){
       let u=args.url.trim();if(!/^https?:\/\//i.test(u))u='https://'+u;
-      try{const parsed=new URL(u);if(parsed.protocol!=='http:'&&parsed.protocol!=='https:')return 'URL inválida.'}catch(_){return 'URL inválida.'}
-      S.shortcuts.push({id:uid(),name:nm,url:u,color:args.cor||'#00FF66',g:'globe'});save();mutated=true;
-      return withUndo(`Atalho "${nm}" adicionado.`);
+      S.shortcuts.push({id:uid(),name:nm,url:u,color:args.cor||'#00FF66',g:'globe'});save();
+      return `Atalho "${nm}" adicionado.`;
     }
     if(ac==='excluir'&&nm){
       const hit=findBestMatch(S.shortcuts,x=>x.name,nm);
       if(!hit)return `Atalho personalizado "${nm}" não encontrado.`;
-      S.shortcuts=S.shortcuts.filter(x=>x.id!==hit.id);save();mutated=true;
-      return withUndo(`Atalho "${hit.name}" removido.`);
+      S.shortcuts=S.shortcuts.filter(x=>x.id!==hit.id);save();
+      return `Atalho "${hit.name}" removido.`;
     }
   }
   if(name==='controlar_sistema_e_aparencia'){
@@ -2518,15 +2497,39 @@ function executeAITool(name,args){
     if(ac==='exportar_cerebro_jsonl'){A.exportBrain('jsonl');return 'Cérebro exportado em JSONL.'}
     if(ac==='limpar_chat'){S.chat=[];save();if(curTab==='chat')renderChat();return 'Histórico do chat limpo.'}
   }
+  if(name==='gerenciar_perfil_e_conta'){
+    const ac=args.acao,v=(args.valor||'').trim();
+    if(ac==='alterar_nome_usuario'&&v){S.profile.name=v;save();renderDrawer();render();return `Nome do perfil atualizado para ${v}.`}
+    if(ac==='sincronizar_conta'){A.syncNow();return cloudOn()?'Sincronização da conta entre dispositivos iniciada.':'Entre com e-mail e senha nas Configurações para sincronizar.'}
+    if(ac==='status_conta'){return S.profile.email?`Conectado como ${S.profile.name} (${S.profile.email}) · nuvem ${cloudOn()?'ativa':'sem Supabase'}.`:'Perfil local (sem conta na nuvem conectada).'}
+  }
+  if(name==='gerenciar_notificacoes'){
+    const ac=args.acao;
+    if(ac==='ativar_notificacoes'){
+      if('Notification' in window)Notification.requestPermission();
+      return 'Solicitação de permissão de notificações nativas enviada ao dispositivo.';
+    }
+    if(ac==='testar_notificacao'){
+      sendDeviceNotification(activeName()+' OS','Notificações nativas ativas neste dispositivo!','nexus-test');
+      return 'Notificação de teste disparada no dispositivo.';
+    }
+    if(ac==='verificar_pendencias_hoje'){
+      const td=todayStr();
+      const pt=(S.todos||[]).filter(t=>!t.done).length;
+      const ph=(S.habits||[]).filter(h=>(h.days||[]).indexOf(td)<0).length;
+      return `Hoje você tem ${pt} tarefa(s) pendente(s) e ${ph} hábito(s) diário(s) pendente(s).`;
+    }
+  }
   return 'Comando processado.';
 }
 
-function needsAITools(prompt){
-  const n=norm(prompt);
-  return /\d|abre|abrir|ir para|mostr|gast|pagu|compr|receb|ganh|vend|pix|meta|cofr|conta|orcament|agend|event|lembr|habit|tarefa|pomodoro|cronometr|timer|descans|memor|anot|cerebr|atalh|mascot|tema|voz|silenc|ocult|inativ|bloque|sincron|export|limp/.test(n);
-}
-function isComplexPrompt(prompt){
-  return prompt.length>140||/analis|expliqu|estrateg|arquitet|codigo|redacao|planej|compar|calcule|resum|por que|como fazer/.test(norm(prompt));
+/* Cache de contexto leve + Histórico otimizado (6 mensagens) para latência mínima */
+let _ctxCache={t:0,txt:''};
+function getFastAIContext(){
+  const now=Date.now();
+  if(now-_ctxCache.t<2500&&_ctxCache.txt)return _ctxCache.txt;
+  _ctxCache={t:now,txt:buildAIContext()};
+  return _ctxCache.txt;
 }
 function getRecentMessages(sys){
   const hist=S.chat.slice(-6,-1).map(m=>({
@@ -2536,10 +2539,9 @@ function getRecentMessages(sys){
   return [{role:'system',content:sys}].concat(hist);
 }
 
-function fetchWithSignal(url,opts,ms,extSignal){
+function fetchWithTimeout(url,opts,ms){
   const ctrl=new AbortController();
-  const id=setTimeout(()=>ctrl.abort(),ms||14000);
-  if(extSignal)extSignal.addEventListener('abort',()=>ctrl.abort(),{once:true});
+  const id=setTimeout(()=>ctrl.abort(),ms||9000);
   return fetch(url,Object.assign({},opts,{signal:ctrl.signal})).finally(()=>clearTimeout(id));
 }
 
@@ -2560,165 +2562,99 @@ function toGeminiSchema(schema){
   return out;
 }
 
-function updateAIStatusUI(){
-  const el=$('#ai-status-txt');
-  if(el)el.textContent=`${AI_METRICS.provider} · ${AI_METRICS.latencyMs}ms`;
-}
-
-async function streamGroqResponse(bodyObj,signal,onChunk){
-  const r=await fetchWithSignal('https://api.groq.com/openai/v1/chat/completions',{
-    method:'POST',
-    headers:{'Content-Type':'application/json','Authorization':'Bearer '+S.keys.groq},
-    body:JSON.stringify(Object.assign({},bodyObj,{stream:true}))
-  },18000,signal);
-  if(!r.ok){
-    if(r.status===429||r.status===401)AI_METRICS.failUntil.groq=Date.now()+300000;
-    return null;
-  }
-  const reader=r.body.getReader();
-  const dec=new TextDecoder();
-  let buf='',full='';
-  while(true){
-    const {done,value}=await reader.read();
-    if(done)break;
-    buf+=dec.decode(value,{stream:true});
-    const lines=buf.split('\n');
-    buf=lines.pop()||'';
-    for(const ln of lines){
-      const s=ln.trim();
-      if(!s.startsWith('data:'))continue;
-      const payload=s.slice(5).trim();
-      if(payload==='[DONE]')continue;
-      try{
-        const j=JSON.parse(payload);
-        const delta=j.choices?.[0]?.delta?.content;
-        if(delta){full+=delta;if(onChunk)onChunk(full)}
-      }catch(_){}
-    }
-  }
-  return full.trim()||null;
-}
-
-async function askAI(prompt,onStreamChunk,imageB64){
-  if(_activeAIController)try{_activeAIController.abort()}catch(_){}
-  const ctrl=new AbortController();
-  _activeAIController=ctrl;
-  const t0=performance.now();
-  const useTools=!imageB64&&needsAITools(prompt);
-  const complex=isComplexPrompt(prompt);
-  const maxTok=complex?1500:520;
-  const personaHint=S.profile.mascot==='bibi'
-    ?'Tom: didático, claro, acolhedor e objetivo.'
-    :'Tom: direto, estratégico, técnico e cirúrgico.';
-
-  const userCall=S.profile.nickname||S.profile.name||'';
-  const userCallHint=userCall?`Chame o usuário pelo apelido/nome "${userCall}". `:'';
-  const sys=`Você é ${activeName()}, inteligência central do ${activeName()} OS (pt-BR). ${personaHint} ${userCallHint}
-Siga as DIRETRIZES_E_MEMORIAS_RELEVANTES. Quando o usuário pedir ações no app, execute as ferramentas imediatamente. Sem ações pendentes, responda com clareza e profundidade proporcional.\n\n${buildAIContext(prompt)}`;
+async function askAI(prompt){
+  const sys=`Você é ${activeName()}, a inteligência central do ${activeName()} OS (pt-BR). Hoje: ${fmtDate(todayStr())} (${nowLocalISO()}).
+Siga rigorosamente as MEMÓRIAS E DIRETRIZES PERMANENTES DO USUÁRIO abaixo em todas as respostas.
+Você controla 100% do aplicativo via ferramentas: navegar entre abas, finanças (lançamentos, metas, contas fixas, orçamentos, desfazimentos), calendário 2027, foco (pomodoro, cronômetro, hábitos, lembretes, tarefas), cérebro (salvar, buscar, apagar memórias), atalhos e sistema (trocar/renomear mascote, tema neon, voz, ocultar valores, modo inativo, PIN, sync, exportações).
+Execute todas as ferramentas necessárias imediatamente sem pedir confirmação desnecessária. Se não houver ação no app, responda com profundidade técnica, clareza e objetividade conforme o perfil do usuário.\n\nESTADO ATUAL DO APP:\n${getFastAIContext()}`;
   const msgs=getRecentMessages(sys).concat([{role:'user',content:prompt}]);
 
-  /* 1. Groq (Roteamento dinâmico 8B instantâneo vs 70B versátil + Streaming SSE + Multi-step Tools) */
-  if(S.keys.groq&&!imageB64&&Date.now()>AI_METRICS.failUntil.groq){
+  /* 1. Groq (LPU ultra-rápida) com Function Calling + retorno de consulta */
+  if(S.keys.groq){
     try{
-      const model=complex?'llama-3.3-70b-versatile':'llama-3.1-8b-instant';
-      if(useTools){
-        const r=await fetchWithSignal('https://api.groq.com/openai/v1/chat/completions',{
-          method:'POST',
-          headers:{'Content-Type':'application/json','Authorization':'Bearer '+S.keys.groq},
-          body:JSON.stringify({model,messages:msgs,tools:AI_TOOLS,tool_choice:'auto',temperature:0.25,max_tokens:maxTok})
-        },14000,ctrl.signal);
-        if(!r.ok){
-          if(r.status===429||r.status===401)AI_METRICS.failUntil.groq=Date.now()+300000;
-        }else{
-          const d=await r.json();
-          const choice=d.choices?.[0]?.message;
-          if(choice?.tool_calls?.length){
-            const results=[],toolMsgs=[];
-            for(const tc of choice.tool_calls){
-              let parsed={};try{parsed=JSON.parse(tc.function.arguments||'{}')}catch(_){}
-              if(onStreamChunk)onStreamChunk('Executando: '+tc.function.name.replace(/_/g,' ')+'...');
-              const out=executeAITool(tc.function.name,parsed);
-              results.push(out);
-              toolMsgs.push({role:'tool',tool_call_id:tc.id,content:String(out)});
-            }
-            if(curTab!=='chat')render();
-            const needsFollowup=choice.tool_calls.some(tc=>tc.function.name==='gerenciar_cerebro'||(tc.function.arguments||'').includes('buscar'));
-            if(needsFollowup){
-              const streamed=await streamGroqResponse({
-                model,messages:msgs.concat([choice]).concat(toolMsgs),temperature:0.25,max_tokens:maxTok
-              },ctrl.signal,onStreamChunk);
-              if(streamed){
-                AI_METRICS.provider='Groq ('+model.split('-')[1]+')';
-                AI_METRICS.latencyMs=Math.round(performance.now()-t0);
-                updateAIStatusUI();
-                return streamed;
-              }
-            }
-            AI_METRICS.provider='Groq Tools';
-            AI_METRICS.latencyMs=Math.round(performance.now()-t0);
-            updateAIStatusUI();
-            if(choice.content)return choice.content.trim();
-            return results.length===1?results[0]:('Feito!\n• '+results.join('\n• '));
+      const r=await fetchWithTimeout('https://api.groq.com/openai/v1/chat/completions',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':'Bearer '+S.keys.groq},
+        body:JSON.stringify({
+          model:'llama-3.3-70b-versatile',
+          messages:msgs,
+          tools:AI_TOOLS,
+          tool_choice:'auto',
+          temperature:0.3,
+          max_tokens:1400
+        })
+      },15000);
+      if(r.ok){
+        const d=await r.json();
+        const choice=d.choices?.[0]?.message;
+        if(choice?.tool_calls?.length){
+          const results=[];
+          const toolMsgs=[];
+          for(const tc of choice.tool_calls){
+            let parsed={};
+            try{parsed=JSON.parse(tc.function.arguments||'{}')}catch(_){}
+            const out=executeAITool(tc.function.name,parsed);
+            results.push(out);
+            toolMsgs.push({role:'tool',tool_call_id:tc.id,content:String(out)});
           }
-          if(choice?.content){
-            AI_METRICS.provider='Groq ('+model.split('-')[1]+')';
-            AI_METRICS.latencyMs=Math.round(performance.now()-t0);
-            updateAIStatusUI();
-            return choice.content.trim();
+          _ctxCache.t=0;
+          if(curTab!=='chat')render();
+          const r2=await fetchWithTimeout('https://api.groq.com/openai/v1/chat/completions',{
+            method:'POST',
+            headers:{'Content-Type':'application/json','Authorization':'Bearer '+S.keys.groq},
+            body:JSON.stringify({
+              model:'llama-3.3-70b-versatile',
+              messages:msgs.concat([choice]).concat(toolMsgs),
+              temperature:0.25,
+              max_tokens:1400
+            })
+          },15000);
+          if(r2.ok){
+            const d2=await r2.json();
+            const c2=d2.choices?.[0]?.message?.content;
+            if(c2)return c2.trim();
           }
+          if(choice.content)return choice.content.trim();
+          return results.length===1?results[0]:('Feito!\n• '+results.join('\n• '));
         }
-      }else{
-        const streamed=await streamGroqResponse({model,messages:msgs,temperature:0.3,max_tokens:maxTok},ctrl.signal,onStreamChunk);
-        if(streamed){
-          AI_METRICS.provider='Groq Stream';
-          AI_METRICS.latencyMs=Math.round(performance.now()-t0);
-          updateAIStatusUI();
-          return streamed;
-        }
+        if(choice?.content)return choice.content.trim();
       }
-    }catch(e){if(e.name==='AbortError')return null}
+    }catch(e){}
   }
 
-  /* 2. Google Gemini 2.0 Flash (Suporta texto, Tools e Visão Multimodal Base64) */
-  if(S.keys.gemini&&Date.now()>AI_METRICS.failUntil.gemini){
+  /* 2. Google Gemini 2.0 Flash com Schema normalizado (UPPERCASE) */
+  if(S.keys.gemini){
     try{
+      const geminiTools=[{
+        functionDeclarations:AI_TOOLS.map(t=>({
+          name:t.function.name,
+          description:t.function.description,
+          parameters:toGeminiSchema(t.function.parameters)
+        }))
+      }];
       const prevMsgs=S.chat.slice(-7,-1).filter(m=>m&&m.text);
-      const userParts=[{text:prompt}];
-      if(imageB64){
-        const m=imageB64.match(/^data:(image\/[^;]+);base64,(.+)$/);
-        if(m)userParts.push({inlineData:{mimeType:m[1],data:m[2]}});
-      }
-      const contents=prevMsgs.map(m=>({role:m.role==='user'?'user':'model',parts:[{text:m.text}]})).concat([{role:'user',parts:userParts}]);
-      const reqBody={
-        systemInstruction:{parts:[{text:sys}]},
-        contents,
-        generationConfig:{temperature:0.25,maxOutputTokens:maxTok}
-      };
-      if(useTools){
-        reqBody.tools=[{
-          functionDeclarations:AI_TOOLS.map(t=>({
-            name:t.function.name,
-            description:t.function.description,
-            parameters:toGeminiSchema(t.function.parameters)
-          }))
-        }];
-      }
-      const r=await fetchWithSignal('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+encodeURIComponent(S.keys.gemini),{
+      const contents=prevMsgs.map(m=>({
+        role:m.role==='user'?'user':'model',
+        parts:[{text:m.text}]
+      })).concat([{role:'user',parts:[{text:prompt}]}]);
+
+      const r=await fetchWithTimeout('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+encodeURIComponent(S.keys.gemini),{
         method:'POST',
         headers:{'Content-Type':'application/json'},
-        body:JSON.stringify(reqBody)
-      },16000,ctrl.signal);
-      if(!r.ok){
-        if(r.status===429||r.status===400||r.status===403)AI_METRICS.failUntil.gemini=Date.now()+300000;
-      }else{
+        body:JSON.stringify({
+          systemInstruction:{parts:[{text:sys}]},
+          contents:contents,
+          tools:geminiTools,
+          generationConfig:{temperature:0.3,maxOutputTokens:1400}
+        })
+      },15000);
+      if(r.ok){
         const d=await r.json();
         const parts=d.candidates?.[0]?.content?.parts||[];
         const calls=parts.filter(p=>p.functionCall);
-        AI_METRICS.provider=imageB64?'Gemini Vision':'Gemini 2.0 Flash';
-        AI_METRICS.latencyMs=Math.round(performance.now()-t0);
-        updateAIStatusUI();
         if(calls.length){
           const results=calls.map(c=>executeAITool(c.functionCall.name,c.functionCall.args));
+          _ctxCache.t=0;
           if(curTab!=='chat')render();
           const txtPart=parts.find(p=>p.text)?.text;
           if(txtPart)return txtPart.trim();
@@ -2727,68 +2663,50 @@ Siga as DIRETRIZES_E_MEMORIAS_RELEVANTES. Quando o usuário pedir ações no app
         const tx=parts.find(p=>p.text)?.text;
         if(tx)return tx.trim();
       }
-    }catch(e){if(e.name==='AbortError')return null}
+    }catch(e){}
   }
 
-  /* 3. Fallback Gratuito Sem Chave */
-  if(!imageB64){
-    try{
-      const freeSys=sys+(useTools?`\n\nSe o usuário pedir uma ação no app, inclua no início da resposta: @@CMD:{"tool":"nome_da_tool","args":{...}}@@`:'');
-      const freeMsgs=[{role:'system',content:freeSys}].concat(msgs.slice(1));
-      const r=await fetchWithSignal('https://text.pollinations.ai/openai',{
-        method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({model:'openai',messages:freeMsgs})
-      },15000,ctrl.signal);
-      if(r.ok){
-        const d=await r.json();
-        let tx=d.choices?.[0]?.message?.content||'';
-        const cmdMatches=[...tx.matchAll(/@@CMD:(\{[\s\S]*?\})@@/g)];
-        AI_METRICS.provider='Fallback Gratuito';
-        AI_METRICS.latencyMs=Math.round(performance.now()-t0);
-        updateAIStatusUI();
-        if(cmdMatches.length){
-          const resList=[];
-          for(const m of cmdMatches){
-            try{const obj=JSON.parse(m[1]);if(obj.tool)resList.push(executeAITool(obj.tool,obj.args||{}))}catch(_){}
-          }
-          if(curTab!=='chat')render();
-          tx=tx.replace(/@@CMD:(\{[\s\S]*?\})@@/g,'').trim();
-          return tx||(resList.length===1?resList[0]:('Feito!\n• '+resList.join('\n• ')));
+  /* 3. Fallback Gratuito Sem Chave com instrução de ação estruturada */
+  try{
+    const freeSys=sys+`\n\nSe não houver suporte nativo a tools neste endpoint e o usuário pedir uma ação no app, inclua no início da resposta uma linha no formato:
+@@CMD:{"tool":"nome_da_tool","args":{...}}@@
+seguida da resposta curta.`;
+    const freeMsgs=[{role:'system',content:freeSys}].concat(msgs.slice(1));
+    const r=await fetchWithTimeout('https://text.pollinations.ai/openai',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'openai',messages:freeMsgs})
+    },15000);
+    if(r.ok){
+      const d=await r.json();
+      let tx=d.choices?.[0]?.message?.content||'';
+      const cmdMatches=[...tx.matchAll(/@@CMD:(\{[\s\S]*?\})@@/g)];
+      if(cmdMatches.length){
+        const resList=[];
+        for(const m of cmdMatches){
+          try{
+            const obj=JSON.parse(m[1]);
+            if(obj.tool)resList.push(executeAITool(obj.tool,obj.args||{}));
+          }catch(_){}
         }
-        if(tx)return tx.trim();
+        _ctxCache.t=0;
+        if(curTab!=='chat')render();
+        tx=tx.replace(/@@CMD:(\{[\s\S]*?\})@@/g,'').trim();
+        return tx||(resList.length===1?resList[0]:('Feito!\n• '+resList.join('\n• ')));
       }
-    }catch(e){if(e.name==='AbortError')return null}
-  }
+      if(tx)return tx.trim();
+    }
+  }catch(e){}
 
   return null;
 }
 
-/* Parser de datas relativas offline (#8) */
-function parseRelativeDate(n){
-  const d=new Date();
-  if(/\bamanha\b/.test(n))d.setDate(d.getDate()+1);
-  else if(/\bdepois de amanha\b/.test(n))d.setDate(d.getDate()+2);
-  else{
-    const dayM=n.match(/\bdia\s+(\d{1,2})\b/);
-    if(dayM){
-      const targetDay=Math.max(1,Math.min(31,parseInt(dayM[1],10)));
-      if(targetDay<d.getDate())d.setMonth(d.getMonth()+1);
-      d.setDate(targetDay);
-    }
+/* Motor Local Instantâneo (<1ms) — Executa comandos comuns na hora sem esperar rede */
+function tryInstantLocalCommand(text,n){
+  if(/^(ajuda|comandos|o que voce faz|funcoes)/.test(n)){
+    return 'Controlo todo o app na hora! Exemplos:\n• Navegar: "abre carteira", "ir para calendário", "abre cérebro"\n• Finanças: "gastei 42 no mercado", "recebi 250 de pix", "criar meta Viagem 3000", "deposita 100 na meta Viagem", "desfazer último lançamento"\n• Agenda & Foco: "iniciar pomodoro", "pausar timer", "modo descanso", "tarefa comprar café", "criar hábito ler 15 min"\n• Sistema: "trocar mascote", "tema azul/rosa/roxo/verde/âmbar", "ocultar valores", "modo inativo", "sincronizar", "exportar csv"';
   }
-  return todayStr(d);
-}
-
-/* Motor Local Instantâneo (<1ms) com suporte a comandos compostos e datas relativas */
-function trySingleLocalClause(rawClause){
-  const text=String(rawClause||'').trim();
-  if(!text)return null;
-  const n=norm(text);
-
-  if(/^(ajuda|comandos|o que voce faz|funcoes)$/.test(n)){
-    return 'Controlo todo o app na hora (<1ms)! Exemplos:\n• Navegar: "abre carteira", "ir para calendário", "abre cérebro"\n• Finanças: "gastei 42 no mercado e 18 no uber", "recebi 250 de pix", "desfazer último lançamento"\n• Agenda & Foco: "lembrar amanhã às 14:00 pagar conta", "iniciar pomodoro", "tarefa comprar café"\n• Sistema: "trocar mascote", "tema azul/rosa/roxo/verde/âmbar", "ocultar valores", "modo inativo"';
-  }
+  /* Navegação instantânea */
   const navMap=[
     [/^(?:ir para|abre|abrir|mostrar|ver)\s+(?:a\s+|o\s+)?(?:aba\s+)?(carteira|financas|financeiro)$/, 'wallet'],
     [/^(?:ir para|abre|abrir|mostrar|ver)\s+(?:a\s+|o\s+)?(?:aba\s+)?(calendario|agenda)$/, 'calendar'],
@@ -2803,6 +2721,7 @@ function trySingleLocalClause(rawClause){
     if(rx.test(n))return executeAITool('navegar_aba',{aba:tab});
   }
 
+  /* Consultas rápidas */
   if(/^(?:qual (?:e )?(?:o )?meu )?saldo\??$/.test(n)){
     const inn=S.tx.filter(t=>t.type==='in').reduce((a,t)=>a+t.amt,0);
     const out=S.tx.filter(t=>t.type==='out').reduce((a,t)=>a+t.amt,0);
@@ -2810,10 +2729,11 @@ function trySingleLocalClause(rawClause){
   }
   if(/^(?:resumo|briefing)(?: do dia)?\??$/.test(n))return buildBriefing();
 
+  /* Finanças instantâneas */
   if(/^(?:desfazer|apagar|remover)\s+(?:o\s+)?ultimo\s+lancamento$/.test(n)){
     return executeAITool('gerenciar_financas_avancado',{acao:'desfazer_ultimo_lancamento'});
   }
-  const singleIn=n.match(/^(?:adicione|adicionar|ganhei|recebi|entrou|venda|vendi|pix)\s+(?:de\s+)?(?:r\$\s*)?(\d+(?:[.,]\d{1,2})?)(?:\s+reais)?(?:\s+(?:de|em|no|na|do|da)\s+(.+))?$/);
+  const singleIn=n.match(/^(?:adicione|adicionar|ganhei|recebi|entrou|venda|vendi)\s+(?:r\$\s*)?(\d+(?:[.,]\d{1,2})?)(?:\s+reais)?(?:\s+(?:de|em|no|na|do|da)\s+(.+))?$/);
   if(singleIn){
     const v=parseFloat(singleIn[1].replace(',','.'));
     const desc=(singleIn[2]||text).trim();
@@ -2826,21 +2746,14 @@ function trySingleLocalClause(rawClause){
     if(v>0)return executeAITool('registrar_transacao',{tipo:'out',valor:v,categoria:guessCat(desc),descricao:desc});
   }
 
-  /* Lembrete rápido offline com data relativa */
-  const remM=n.match(/^(?:lembrar|me lembre|lembrete)(?:\s+de)?\s+(.+?)\s+(?:as|às)\s+(\d{1,2})(?::(\d{2}))?$/);
-  if(remM){
-    const dt=parseRelativeDate(n);
-    const hh=pad(Math.min(23,parseInt(remM[2],10)))+':'+pad(Math.min(59,parseInt(remM[3]||'0',10)));
-    const cleanTxt=remM[1].replace(/\b(hoje|amanha|depois de amanha|dia \d{1,2})\b/g,'').trim();
-    if(cleanTxt)return executeAITool('gerenciar_foco_habitos_tarefas',{acao:'criar_lembrete',texto:cleanTxt,quando:dt+'T'+hh});
-  }
-
+  /* Foco & Timer instantâneos */
   if(/^(?:iniciar|comecar|rodar)\s+(?:o\s+)?(?:pomodoro|foco)$/.test(n))return executeAITool('gerenciar_foco_habitos_tarefas',{acao:'iniciar_pomodoro'});
   if(/^(?:pausar|parar)\s+(?:o\s+)?(?:pomodoro|foco|timer|cronometro)$/.test(n))return executeAITool('gerenciar_foco_habitos_tarefas',{acao:'pausar_pomodoro'});
   if(/^(?:reiniciar|zerar)\s+(?:o\s+)?(?:pomodoro|foco|timer|cronometro)$/.test(n))return executeAITool('gerenciar_foco_habitos_tarefas',{acao:'reiniciar_pomodoro'});
   if(/^(?:iniciar\s+)?(?:modo\s+)?descanso$/.test(n))return executeAITool('gerenciar_foco_habitos_tarefas',{acao:'modo_descanso'});
   if(/^(?:iniciar\s+)?cronometro$/.test(n))return executeAITool('gerenciar_foco_habitos_tarefas',{acao:'modo_cronometro'});
 
+  /* Tarefas / Hábitos / Memórias diretas */
   const tdM=text.match(/^(?:nova\s+tarefa|tarefa|comprar|anotar\s+tarefa)[:\s]+(.+)/i);
   if(tdM)return executeAITool('gerenciar_foco_habitos_tarefas',{acao:'adicionar_tarefa',texto:tdM[1].trim()});
 
@@ -2853,6 +2766,7 @@ function trySingleLocalClause(rawClause){
     return executeAITool('gerenciar_cerebro',{acao:'salvar',titulo:body.slice(0,44),conteudo:body,categoria:'Ideias'});
   }
 
+  /* Sistema & Aparência instantâneos */
   if(/^(?:trocar|mudar|alternar)\s+(?:o\s+)?mascote$/.test(n))return executeAITool('controlar_sistema_e_aparencia',{acao:'trocar_mascote'});
   if(/^(?:ativar|colocar|chamar)\s+(?:a\s+)?bibi$/.test(n))return executeAITool('controlar_sistema_e_aparencia',{acao:'definir_mascote_bibi'});
   if(/^(?:ativar|colocar|chamar)\s+(?:o\s+)?nexus$/.test(n))return executeAITool('controlar_sistema_e_aparencia',{acao:'definir_mascote_nexus'});
@@ -2868,6 +2782,7 @@ function trySingleLocalClause(rawClause){
   if(/^exportar\s+csv$/.test(n))return executeAITool('controlar_sistema_e_aparencia',{acao:'exportar_csv'});
   if(/^limpar\s+chat$/.test(n))return executeAITool('controlar_sistema_e_aparencia',{acao:'limpar_chat'});
 
+  /* Abrir atalho direto */
   if(/^(?:abrir|abre)\s+/.test(n)){
     const target=n.replace(/^(?:abrir|abre)\s+/,'').trim();
     const allSc=DEFAULT_SC.concat(S.shortcuts);
@@ -2875,6 +2790,7 @@ function trySingleLocalClause(rawClause){
     if(hit)return executeAITool('gerenciar_atalhos',{acao:'abrir',nome:hit.name});
   }
 
+  /* Calculadora matemática instantânea */
   const mathM=n.replace(/,/g,'.').match(/^(?:quanto\s+(?:e|da|fica)\s+|calcule\s+)?([0-9.\s+\-*/()%]+)\??$/);
   if(mathM&&/[+\-*/]/.test(mathM[1])&&/\d/.test(mathM[1])){
     try{
@@ -2885,90 +2801,28 @@ function trySingleLocalClause(rawClause){
       }
     }catch(_){}
   }
+
   return null;
 }
-
-function tryInstantLocalCommand(text,n){
-  const t0=performance.now();
-  const single=trySingleLocalClause(text);
-  if(single){
-    AI_METRICS.provider='Local <1ms';
-    AI_METRICS.latencyMs=Math.max(1,Math.round(performance.now()-t0));
-    updateAIStatusUI();
-    return single;
-  }
-  /* Suporte a comandos compostos locais ("gastei 20 no uber e gastei 35 no almoço") */
-  if(/\s+e\s+|;/.test(n)){
-    const parts=text.split(/\s+e\s+|;/i).map(s=>s.trim()).filter(Boolean);
-    if(parts.length>=2&&parts.length<=4){
-      const outs=parts.map(p=>trySingleLocalClause(p));
-      if(outs.every(Boolean)){
-        AI_METRICS.provider='Local Multi';
-        AI_METRICS.latencyMs=Math.max(1,Math.round(performance.now()-t0));
-        updateAIStatusUI();
-        return 'Feito!\n• '+outs.join('\n• ');
-      }
-    }
-  }
-  return null;
-}
-
-A.attachChatImage=function(inp){
-  const f=inp&&inp.files&&inp.files[0];if(!f)return;
-  const r=new FileReader();
-  r.onload=()=>{
-    _pendingImageB64=String(r.result||'');
-    toast('Imagem anexada! Envie sua pergunta ou peça para lançar recibo.');
-  };
-  r.readAsDataURL(f);
-};
 
 async function ask(raw){
   const text=String(raw||'').trim();
-  const img=_pendingImageB64;_pendingImageB64=null;
-  if(!text&&!img)return;
-  const userLabel=img?(text?`[Imagem] ${text}`:'[Imagem enviada] Analise este comprovante/imagem'):text;
-  wakeMascot(false);
-  pushChat('user',userLabel);
+  if(!text)return;
+  pushChat('user',text);
   setState('thinking');
   const n=norm(text);
 
-  /* 1. Cache de respostas idênticas (TTL 60s) */
-  if(!img){
-    const cached=_aiRespCache.get(n);
-    if(cached&&Date.now()-cached.t<60000){
-      AI_METRICS.provider='Cache 0ms';AI_METRICS.latencyMs=0;updateAIStatusUI();
-      pushChat('bot',cached.reply);say(cached.reply,true);return;
-    }
-  }
-
-  /* 2. Execução instantânea local (<1ms) */
-  let reply=!img?tryInstantLocalCommand(text,n):null;
+  /* 1. Execução instantânea local (<1ms, zero latência de rede) */
+  let reply=tryInstantLocalCommand(text,n);
   if(reply&&curTab!=='chat')render();
 
-  /* 3. IA externa com bolha streaming em tempo real */
-  let streamEl=null;
+  /* 2. Linguagem natural complexa ou múltiplos comandos -> IA com Tools */
   if(!reply){
-    const box=$('#msgs');
-    if(box&&curTab==='chat'){
-      streamEl=document.createElement('div');
-      streamEl.className='msg bot streaming';
-      streamEl.textContent='Pensando...';
-      box.appendChild(streamEl);
-      box.scrollTop=box.scrollHeight;
-    }
-    const promptToSend=text||'Extraia os dados deste comprovante (valor, estabelecimento, data e categoria) e registre na Carteira se aplicável.';
-    reply=await askAI(promptToSend,partial=>{
-      if(streamEl){
-        streamEl.textContent=partial;
-        const b=$('#msgs');if(b)b.scrollTop=b.scrollHeight;
-      }
-    },img);
+    reply=await askAI(text);
   }
 
-  /* 4. Fallback offline */
+  /* 3. Fallback offline se estiver sem internet */
   if(!reply){
-    if(streamEl)streamEl.remove();
     if(/(adicione|ganhei|recebi|venda|vendi)/.test(n)&&parseMoney(text)){
       const m=parseMoney(text),cat=guessCat(text);
       addTx('in',m.v,cat,text);
@@ -2980,20 +2834,9 @@ async function ask(raw){
     }else{
       reply='Sem conexão com a IA no momento. Use comandos diretos como "gastei 20 no lanche", "abre carteira", "iniciar pomodoro", "tarefa comprar pão" ou "ajuda".';
     }
-    pushChat('bot',reply);
-  }else if(streamEl){
-    streamEl.classList.remove('streaming');
-    streamEl.textContent=reply;
-    S.chat.push({role:'bot',text:reply,t:Date.now()});
-    if(S.chat.length>80)S.chat=S.chat.slice(-80);
-    save();
-  }else{
-    pushChat('bot',reply);
   }
 
-  if(!img&&reply&&!needsAITools(text)){
-    _aiRespCache.set(n,{reply,t:Date.now()});
-  }
+  pushChat('bot',reply);
 
   let ctxMood=null;
   if(/^(oi|ola|bom dia|boa tarde|boa noite|e ai)\b/.test(n))ctxMood='hi';
@@ -3135,6 +2978,7 @@ A.saveKeys=function(){
   const g=val('k-groq').trim(),gm=val('k-gemini').trim();
   if(u!==undefined&&document.getElementById('sb-url'))S.keys.sbUrl=u;
   if(k!==undefined&&document.getElementById('sb-key'))S.keys.sbKey=k;
+  saveGlobalCloudCfg(S.keys.sbUrl,S.keys.sbKey);
   if(document.getElementById('k-groq'))S.keys.groq=g;
   if(document.getElementById('k-gemini'))S.keys.gemini=gm;
   save();
@@ -3171,11 +3015,34 @@ A.submitAccount=async function(mode){
   const email=val('ac-email').trim().toLowerCase(),pass=val('ac-pass');
   const name=mode==='create'?(val('ac-name').trim()||'Usuário'):(S.profile.name||email.split('@')[0]);
   if(!email||!pass){toast('Preencha e-mail e senha');return}
+  const gc=getGlobalCloudCfg();
+  if(gc.sbUrl&&!S.keys.sbUrl)S.keys.sbUrl=gc.sbUrl;
+  if(gc.sbKey&&!S.keys.sbKey)S.keys.sbKey=gc.sbKey;
   const hash=await sha256(email+'|'+pass);
-  S.profile.name=name;S.profile.email=email;S.profile.hash=hash;S.profile.ckey='nx_'+hash.slice(0,24);
+  const ckey='nx_'+hash.slice(0,24);
+  S.profile.name=name;S.profile.email=email;S.profile.hash=hash;S.profile.ckey=ckey;
+  if(cloudOn()){
+    try{
+      const url=S.keys.sbUrl.replace(/\/$/,'')+'/rest/v1/nexus_sync?ckey=eq.'+encodeURIComponent(ckey)+'&select=payload';
+      const res=await fetch(url,{headers:{'apikey':S.keys.sbKey,'Authorization':'Bearer '+S.keys.sbKey}});
+      const rows=res.ok?await res.json():[];
+      if(rows&&rows[0]&&rows[0].payload){
+        const remote=rows[0].payload;
+        const localKeys=Object.assign({},S.keys);
+        S=Object.assign(DEF(),remote,{
+          keys:localKeys,
+          profile:Object.assign({},remote.profile,{name:remote.profile?.name||name,email,hash,ckey}),
+          brain:ensureDefaultMemories(remote.brain)
+        });
+        persistNow();applyTheme();applyNames();renderDrawer();closeSheet();render();
+        toast('Conta sincronizada neste dispositivo!');
+        return;
+      }
+    }catch(_){}
+  }
   save();closeSheet();renderDrawer();
-  if(cloudOn()){await pullCloud(true);await pushCloud(true)}
-  render();toast('Conta conectada');
+  if(cloudOn()){await pushCloud(true)}
+  render();toast(mode==='create'?'Conta criada e sincronizada!':'Conta conectada!');
 };
 A.logout=function(){
   S.profile.name='';S.profile.email='';S.profile.hash='';S.profile.ckey='';
@@ -3255,16 +3122,7 @@ function setMascot(kind,silent){
   if(idleNm&&isIdleMode)idleNm.textContent=activeName().toUpperCase();
   if(!silent){render();say('Olá! Agora quem fala é '+nameOf(k)+'.',true)}
 }
-A.onMascotDirectTap=function(){
-  if(curState==='sleeping'||curState==='doubt'){
-    wakeMascot(false);
-    toast(activeName()+' acordou e está aguardando seu comando!');
-  }else{
-    wakeMascot(false);
-    setMood('hi',1600);
-  }
-};
-A.switchMascot=function(){wakeMascot(false);setMascot(mascotKind(S.profile.mascot)==='bibi'?'nexus':'bibi')};
+A.switchMascot=function(){setMascot(mascotKind(S.profile.mascot)==='bibi'?'nexus':'bibi')};
 A.pickMascot=function(k){if(mascotKind(k)!==mascotKind(S.profile.mascot))setMascot(k)};
 A.toggleTheme=function(){S.theme=S.theme==='rose'?'green':'rose';applyTheme();save();render()};
 A.toggleMute=function(){S.muted=!S.muted;if(S.muted)stopSpeak();save();render();toast(S.muted?'Voz desativada':'Voz ativada')};
@@ -3275,9 +3133,9 @@ A.setName=function(k,v){v=v.trim().slice(0,16)||(k==='bibi'?'BIBI':'NEXUS');S.na
 function renderChat(){
   $('#tab-chat').innerHTML=`<div class="grid2">
   <section class="glass pad hero">
-    <div class="hero-mx" data-mx="active" onclick="A.onMascotDirectTap()" title="Toque para falar com o mascote"></div>
-    <div class="row" style="justify-content:center;gap:8px"><h2 class="h-title" data-name>${esc(activeName())}</h2>${renderStreakBadgeHTML()}</div>
-    <p class="muted" style="margin:0 0 6px">${S.profile.nickname?'Olá, '+esc(S.profile.nickname)+' · ':''}toque no mascote para interagir</p>
+    <div class="hero-mx" data-mx="active" onclick="enterIdleMode()" title="Clique para entrar no Modo Celular Inativo"></div>
+    <h2 class="h-title" data-name>${esc(activeName())}</h2>
+    <p class="muted" style="margin:0 0 6px">Seu assistente pessoal · toque no mascote para modo inativo</p>
     <div class="chips" style="justify-content:center">
       <button class="chip" data-q="Qual meu saldo?" onclick="A.quick(this.dataset.q)">Saldo</button>
       <button class="chip" data-q="Adicione 50 reais de venda" onclick="A.quick(this.dataset.q)">+R$ 50 venda</button>
@@ -3300,16 +3158,11 @@ function renderChat(){
     </div>
   </section>
   <section class="glass pad chatbox">
-    <div class="ai-status-bar">
-      <span><i class="ai-status-dot"></i>Motor Híbrido</span>
-      <span id="ai-status-txt">${esc(AI_METRICS.provider)} · ${AI_METRICS.latencyMs}ms</span>
-    </div>
     <div id="msgs" class="msgs"></div>
     <form class="chat-in" onsubmit="return A.send(event)">
-      <button type="button" class="icon-btn js-mic" onclick="listen()" aria-label="Microfone">${ic('mic',20)}</button>
-      <label class="icon-btn" title="Anexar recibo ou imagem (Gemini Vision)" aria-label="Anexar imagem" style="margin:0">${ic('upload',19)}<input type="file" accept="image/*" class="hidden" onchange="A.attachChatImage(this)"></label>
-      <input id="chat-input" class="in" placeholder="Fale com ${esc(activeName())}..." autocomplete="off">
-      <button class="icon-btn primary" aria-label="Enviar">${ic('send',20)}</button>
+      <button type="button" class="icon-btn js-mic" onclick="listen()" aria-label="Microfone">${ic('mic',22)}</button>
+      <input id="chat-input" class="in" placeholder="Fale com ${esc(activeName())}..." autocomplete="off" oninput="if(!speaking)setMood('typing',1500)" onfocus="if(!speaking)setMood('typing',1500)">
+      <button class="icon-btn primary" aria-label="Enviar">${ic('send',22)}</button>
     </form>
   </section></div>`;
   const box=$('#msgs');
@@ -3575,103 +3428,52 @@ A.addFixed=function(){
 A.delFixed=function(id){S.fixed=S.fixed.filter(f=>f.id!==id);save();render()};
 A.payFixed=function(id){const f=S.fixed.find(x=>x.id===id);if(!f)return;addTx('out',f.amt,'Contas Fixas',f.name,{fixedId:f.id});render()};
 
-/* Calendário 2026 & 2027 (transição automática na virada do ano) */
-const HOL_BY_YEAR={
-  2026:{
-    '01-01':{t:'n',n:'Confraternização Universal'},'01-06':{t:'c',n:'Dia de Reis'},
-    '02-16':{t:'f',n:'Carnaval (segunda)'},'02-17':{t:'f',n:'Carnaval (terça)'},'02-18':{t:'f',n:'Quarta-feira de Cinzas (até 14h)'},
-    '03-06':{t:'r',n:'Data Magna de Pernambuco'},'03-08':{t:'c',n:'Dia Internacional da Mulher'},'03-15':{t:'c',n:'Dia do Consumidor'},'03-29':{t:'c',n:'Domingo de Ramos'},
-    '04-02':{t:'f',n:'Quinta-feira Santa'},'04-03':{t:'n',n:'Sexta-feira Santa'},'04-05':{t:'c',n:'Páscoa'},'04-19':{t:'c',n:'Dia dos Povos Indígenas'},'04-21':{t:'n',n:'Tiradentes'},'04-22':{t:'c',n:'Descobrimento do Brasil'},
-    '05-01':{t:'n',n:'Dia do Trabalho'},'05-10':{t:'c',n:'Dia das Mães'},'05-18':{t:'k',n:'Emancipação política de Caruaru'},
-    '06-04':{t:'f',n:'Corpus Christi'},'06-12':{t:'c',n:'Dia dos Namorados'},'06-24':{t:'r',n:'São João'},'06-29':{t:'r',n:'São Pedro'},
-    '07-16':{t:'r',n:'Nossa Senhora do Carmo (Recife)'},'07-20':{t:'c',n:'Dia do Amigo'},'08-09':{t:'c',n:'Dia dos Pais'},
-    '09-07':{t:'n',n:'Independência do Brasil'},'09-15':{t:'k',n:'Nossa Senhora das Dores, padroeira de Caruaru'},
-    '10-12':{t:'n',n:'Nossa Sra. Aparecida'},'10-15':{t:'c',n:'Dia do Professor'},'10-31':{t:'c',n:'Halloween'},
-    '11-02':{t:'n',n:'Finados'},'11-15':{t:'n',n:'Proclamação da República'},'11-20':{t:'n',n:'Consciência Negra'},'11-27':{t:'c',n:'Black Friday'},
-    '12-08':{t:'r',n:'Nossa Senhora da Conceição (Recife)'},'12-24':{t:'c',n:'Véspera de Natal'},'12-25':{t:'n',n:'Natal'},'12-31':{t:'c',n:'Véspera de Ano Novo'}
-  },
-  2027:{
-    '01-01':{t:'n',n:'Confraternização Universal'},'01-06':{t:'c',n:'Dia de Reis'},
-    '02-08':{t:'f',n:'Carnaval (segunda)'},'02-09':{t:'f',n:'Carnaval (terça)'},'02-10':{t:'f',n:'Quarta-feira de Cinzas (até 14h)'},
-    '03-06':{t:'r',n:'Data Magna de Pernambuco'},'03-08':{t:'c',n:'Dia Internacional da Mulher'},'03-15':{t:'c',n:'Dia do Consumidor'},'03-21':{t:'c',n:'Domingo de Ramos'},
-    '03-25':{t:'f',n:'Quinta-feira Santa'},'03-26':{t:'n',n:'Sexta-feira Santa'},'03-28':{t:'c',n:'Páscoa'},'04-19':{t:'c',n:'Dia dos Povos Indígenas'},'04-21':{t:'n',n:'Tiradentes'},'04-22':{t:'c',n:'Descobrimento do Brasil'},
-    '05-01':{t:'n',n:'Dia do Trabalho'},'05-09':{t:'c',n:'Dia das Mães'},'05-18':{t:'k',n:'Emancipação política de Caruaru'},'05-27':{t:'f',n:'Corpus Christi'},
-    '06-12':{t:'c',n:'Dia dos Namorados'},'06-24':{t:'r',n:'São João'},'06-29':{t:'r',n:'São Pedro'},
-    '07-16':{t:'r',n:'Nossa Senhora do Carmo (Recife)'},'07-20':{t:'c',n:'Dia do Amigo'},'08-08':{t:'c',n:'Dia dos Pais'},
-    '09-07':{t:'n',n:'Independência do Brasil'},'09-15':{t:'k',n:'Nossa Senhora das Dores, padroeira de Caruaru'},
-    '10-12':{t:'n',n:'Nossa Sra. Aparecida'},'10-15':{t:'c',n:'Dia do Professor'},'10-31':{t:'c',n:'Halloween'},
-    '11-02':{t:'n',n:'Finados'},'11-15':{t:'n',n:'Proclamação da República'},'11-20':{t:'n',n:'Consciência Negra'},'11-26':{t:'c',n:'Black Friday'},
-    '12-08':{t:'r',n:'Nossa Senhora da Conceição (Recife)'},'12-24':{t:'c',n:'Véspera de Natal'},'12-25':{t:'n',n:'Natal'},'12-31':{t:'c',n:'Véspera de Ano Novo'}
-  }
-};
+/* Calendário 2027 */
+const HOL={'01-01':{t:'n',n:'Confraternização Universal'},'01-06':{t:'c',n:'Dia de Reis'},'02-08':{t:'f',n:'Carnaval (segunda)'},'02-09':{t:'f',n:'Carnaval (terça)'},'02-10':{t:'f',n:'Quarta-feira de Cinzas (até 14h)'},'03-06':{t:'r',n:'Data Magna de Pernambuco'},'03-08':{t:'c',n:'Dia Internacional da Mulher'},'03-15':{t:'c',n:'Dia do Consumidor'},'03-21':{t:'c',n:'Domingo de Ramos'},'03-25':{t:'f',n:'Quinta-feira Santa'},'03-26':{t:'n',n:'Sexta-feira Santa'},'03-28':{t:'c',n:'Páscoa'},'04-19':{t:'c',n:'Dia dos Povos Indígenas'},'04-21':{t:'n',n:'Tiradentes'},'04-22':{t:'c',n:'Descobrimento do Brasil'},'05-01':{t:'n',n:'Dia do Trabalho'},'05-09':{t:'c',n:'Dia das Mães'},'05-18':{t:'k',n:'Emancipação política de Caruaru'},'05-27':{t:'f',n:'Corpus Christi'},'06-12':{t:'c',n:'Dia dos Namorados'},'06-24':{t:'r',n:'São João'},'06-29':{t:'r',n:'São Pedro'},'07-16':{t:'r',n:'Nossa Senhora do Carmo (Recife)'},'07-20':{t:'c',n:'Dia do Amigo'},'08-08':{t:'c',n:'Dia dos Pais'},'09-07':{t:'n',n:'Independência do Brasil'},'09-15':{t:'k',n:'Nossa Senhora das Dores, padroeira de Caruaru'},'10-12':{t:'n',n:'Nossa Sra. Aparecida'},'10-15':{t:'c',n:'Dia do Professor'},'10-31':{t:'c',n:'Halloween'},'11-02':{t:'n',n:'Finados'},'11-15':{t:'n',n:'Proclamação da República'},'11-20':{t:'n',n:'Consciência Negra'},'11-26':{t:'c',n:'Black Friday'},'12-08':{t:'r',n:'Nossa Senhora da Conceição (Recife)'},'12-24':{t:'c',n:'Véspera de Natal'},'12-25':{t:'n',n:'Natal'},'12-31':{t:'c',n:'Véspera de Ano Novo'}};
 const HOLT={n:'Feriado nacional',f:'Ponto facultativo',r:'Feriado regional (PE/Recife)',k:'Feriado municipal (Caruaru)',c:'Data comemorativa'};
-let calY=2026,calM=0,calSel='2026-01-01';
-function getHolMap(yr){return HOL_BY_YEAR[yr]||HOL_BY_YEAR[2027]}
 function holListHTML(){
-  const m=pad(calM+1),hMap=getHolMap(calY);
-  const l=Object.keys(hMap).filter(k=>k.slice(0,2)===m).sort();
-  return `<div class="hol-list"><div class="sec-t" style="margin:10px 0 6px">${ic('flame',16)} Feriados de ${MONTHS[calM]} (${calY})</div>`+(l.map(k=>{const d=+k.slice(3),h=hMap[k],wd=WDS[new Date(calY,calM,d).getDay()];return `<button class="hol-row" onclick="A.calSelect('${calY}-${k}')"><span class="dn">${d}</span><span class="grow">${esc(h.n)}<br><small>${wd} · ${HOLT[h.t]}</small></span></button>`}).join('')||'<p class="muted">Sem feriados neste mês.</p>')+`<div class="hol-leg"><span><i style="background:#ffc857"></i>Nacional/facultativo</span><span><i style="background:#5eead4"></i>Regional PE/Recife</span><span><i style="background:#b79cff"></i>Caruaru</span><span><i style="background:var(--neon)"></i>Comemorativa</span></div></div>`;
+  const m=pad(calM+1);
+  const l=Object.keys(HOL).filter(k=>k.slice(0,2)===m).sort();
+  return `<div class="hol-list"><div class="sec-t" style="margin:10px 0 6px">${ic('flame',16)} Feriados de ${MONTHS[calM]}</div>`+(l.map(k=>{const d=+k.slice(3),h=HOL[k],wd=WDS[new Date(2027,calM,d).getDay()];return `<button class="hol-row" onclick="A.calSelect('2027-${k}')"><span class="dn">${d}</span><span class="grow">${esc(h.n)}<br><small>${wd} · ${HOLT[h.t]}</small></span></button>`}).join('')||'<p class="muted">Sem feriados neste mês.</p>')+`<div class="hol-leg"><span><i style="background:#ffc857"></i>Nacional/facultativo</span><span><i style="background:#5eead4"></i>Regional PE/Recife</span><span><i style="background:#b79cff"></i>Caruaru</span><span><i style="background:var(--neon)"></i>Comemorativa</span></div></div>`;
 }
+let calM=0,calSel='2027-01-01';
 function initCal(){
   const t=new Date();
-  const yr=t.getFullYear();
-  if(yr>=2027){
-    calY=2027;calM=yr===2027?t.getMonth():0;calSel=yr===2027?todayStr():'2027-01-01';
-  }else{
-    calY=2026;calM=yr===2026?t.getMonth():0;calSel=yr===2026?todayStr():'2026-01-01';
+  if(t.getFullYear()===2027){calM=t.getMonth();calSel=todayStr()}
+  else{
+    const ne=S.events.filter(e=>e.date.startsWith('2027')).sort((a,b)=>a.date.localeCompare(b.date))[0];
+    if(ne){calSel=ne.date;calM=parseInt(ne.date.slice(5,7),10)-1}
   }
 }
-A.calSetYear=function(y){
-  calY=y;
-  calSel=calY+'-'+pad(calM+1)+'-01';
-  renderCalendar();renderMascots();
-};
 A.calMove=function(d){
-  let ny=calY,nm=calM+d;
-  if(nm<0){
-    if(ny>2026){ny=2026;nm=11}else{nm=0}
-  }else if(nm>11){
-    if(ny<2027){ny=2027;nm=0}else{nm=11}
-  }
-  calY=ny;calM=nm;
-  if(parseInt(calSel.slice(0,4),10)!==calY||parseInt(calSel.slice(5,7),10)-1!==calM){
-    calSel=calY+'-'+pad(calM+1)+'-01';
-  }
+  calM=Math.max(0,Math.min(11,calM+d));
+  if(parseInt(calSel.slice(5,7),10)-1!==calM)calSel='2027-'+pad(calM+1)+'-01';
   renderCalendar();renderMascots();
 };
-A.calSelect=function(d){calY=parseInt(d.slice(0,4),10)||calY;calM=parseInt(d.slice(5,7),10)-1;calSel=d;renderCalendar();renderMascots()};
+A.calSelect=function(d){calSel=d;renderCalendar();renderMascots()};
 function renderCalendar(){
-  // Atualiza automaticamente se virou o ano de 2026 para 2027 enquanto o app estava aberto
-  const realYr=new Date().getFullYear();
-  if(realYr>=2027&&calY===2026&&!A._manual2026){calY=2027;calM=new Date().getMonth();calSel=todayStr()}
-  const first=new Date(calY,calM,1).getDay(),days=new Date(calY,calM+1,0).getDate(),today=todayStr(),hMap=getHolMap(calY);
+  const first=new Date(2027,calM,1).getDay(),days=new Date(2027,calM+1,0).getDate(),today=todayStr();
   let cells='';
   for(let i=0;i<first;i++)cells+='<button class="d e" tabindex="-1"></button>';
   for(let d=1;d<=days;d++){
-    const ds=calY+'-'+pad(calM+1)+'-'+pad(d),evs=eventsOn(ds),hol=hMap[pad(calM+1)+'-'+pad(d)];
+    const ds='2027-'+pad(calM+1)+'-'+pad(d),evs=eventsOn(ds),hol=HOL[pad(calM+1)+'-'+pad(d)];
     const wd=(first+d-1)%7,isWknd=(wd===0||wd===6);
     const dotsHtml=evs.slice(0,3).map(e=>`<span class="dot ${e.prio==='urgente'?'u':(e.prio==='importante'?'i':'')}"></span>`).join('');
     cells+=`<button class="d ${isWknd?'wknd':''} ${hol?'hol-'+hol.t:''} ${ds===today?'today':''} ${ds===calSel?'sel':''}" title="${hol?esc(hol.n):''}" onclick="A.calSelect('${ds}')"><span>${d}</span>${hol?'<i class="hmk"></i>':''}${dotsHtml?`<span class="dots">${dotsHtml}</span>`:''}</button>`;
   }
   const sd=calSel.split('-'),sdate=new Date(+sd[0],+sd[1]-1,+sd[2]);
   const dayEvs=eventsOn(calSel).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
-  const hol=hMap[sd[1]+'-'+sd[2]];
+  const hol=HOL[sd[1]+'-'+sd[2]];
   const up=S.events.filter(e=>new Date(e.date+'T'+(e.time||'00:00')).getTime()>=Date.now()).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))).slice(0,5);
   const recLbl={daily:'Diário',weekly:'Semanal',monthly:'Mensal'};
-  const canPrev=!(calY===2026&&calM===0);
-  const canNext=!(calY===2027&&calM===11);
   $('#tab-calendar').innerHTML=`<div class="grid2">
   <section class="glass pad">
    <div class="cal-top">
-     <div class="cal-m-title"><h3>${MONTHS[calM]}</h3><span class="cal-yr">${calY}</span></div>
+     <div class="cal-m-title"><h3>${MONTHS[calM]}</h3><span class="cal-yr">2027</span></div>
      <div class="row" style="gap:6px">
-       <div class="seg" style="padding:3px;gap:3px">
-         <button class="${calY===2026?'on':''}" style="min-height:30px;padding:0 10px;font-size:12px" onclick="A._manual2026=true;A.calSetYear(2026)">2026</button>
-         <button class="${calY===2027?'on':''}" style="min-height:30px;padding:0 10px;font-size:12px" onclick="A.calSetYear(2027)">2027</button>
-       </div>
-       <button class="btn sm" onclick="A._manual2026=false;initCal();renderCalendar();renderMascots()">Hoje</button>
-       <button class="icon-btn sm" onclick="A.calMove(-1)" ${!canPrev?'disabled style="opacity:.3"':''} aria-label="Mês anterior">${ic('chevL',18)}</button>
-       <button class="icon-btn sm" onclick="A.calMove(1)" ${!canNext?'disabled style="opacity:.3"':''} aria-label="Próximo mês">${ic('chevR',18)}</button>
+       <button class="btn sm" onclick="initCal();renderCalendar();renderMascots()">Hoje</button>
+       <button class="icon-btn sm" onclick="A.calMove(-1)" ${calM===0?'disabled style="opacity:.3"':''} aria-label="Mês anterior">${ic('chevL',18)}</button>
+       <button class="icon-btn sm" onclick="A.calMove(1)" ${calM===11?'disabled style="opacity:.3"':''} aria-label="Próximo mês">${ic('chevR',18)}</button>
      </div>
    </div>
    <div class="cal-months">${MONTHS.map((m,i)=>`<button class="${i===calM?'on':''}" onclick="calM=${i};A.calMove(0)">${m.slice(0,3)}</button>`).join('')}</div>
@@ -3685,7 +3487,7 @@ function renderCalendar(){
       <div class="cal-day-num">${+sd[2]}</div>
       <div class="grow">
         <h3 style="margin:0">${WD[sdate.getDay()]}</h3>
-        <small class="muted">${+sd[2]} de ${MONTHS[+sd[1]-1]} de ${calY}</small>
+        <small class="muted">${+sd[2]} de ${MONTHS[+sd[1]-1]} de 2027</small>
       </div>
     </div>
     ${hol?`<div class="hol-tag hol-${hol.t}" style="margin:0 0 12px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.045)">${esc(HOLT[hol.t])}: ${esc(hol.n)}</div>`:''}
@@ -3780,10 +3582,10 @@ A.addMem=function(){
   addMemory(f);setMood('celebrate',1500);render();
 };
 A.setBrainMode=function(m){brainMode=m;renderBrain();renderMascots()};
-A.brainSearch=function(v){brainQ=v;const b=$('#blist');if(b)b.innerHTML=brainListHTML()};
+A.brainSearch=function(v){brainQ=v;if(!speaking&&v.trim())setMood('searching',1600);const b=$('#blist');if(b)b.innerHTML=brainListHTML()};
 
 function memCardHTML(m,vault){
-  return `<div class="card-mem"><div class="between"><h4>${vault?ic('lock',14)+' ':''}${esc(m.title)}</h4><span class="chip tag cat-chip-ic">${ic(catIconName(m.cat),13)} ${esc(m.cat)}</span></div>
+  return `<div class="card-mem"><div class="between"><h4>${vault?ic('lock',14)+' ':''}${esc(m.title)}</h4><span class="chip tag">${esc(m.cat)}</span></div>
   ${vault?`<p class="mono" id="sv-${m.id}">••••••••</p>`:`<p>${esc((m.body||'').slice(0,160))}${(m.body||'').length>160?'…':''}</p>`}
   <div class="row wrap" style="gap:6px;margin-bottom:10px">${(m.tags||[]).map(t=>`<span class="chip tag">#${esc(t)}</span>`).join('')}</div>
   <div class="row wrap" style="gap:8px">
@@ -3830,8 +3632,7 @@ A.exportBrain=function(kind){
 function renderBrain(){
   const el=$('#tab-brain');
   el.innerHTML=`<div class="seg"><button class="${brainMode==='graph'?'on':''}" onclick="A.setBrainMode('graph')">Grafo neural</button><button class="${brainMode==='list'?'on':''}" onclick="A.setBrainMode('list')">Lista e Cofre</button></div>
-  <div class="chips">${MEM_CATS.map(c=>`<button class="chip" onclick="openCat('${esc(c)}')">${ic(catIconName(c),15)} <span>${esc(c)}</span></button>`).join('')}</div>
-  ${brainMode==='graph'?`<section class="gwrap"><canvas id="bgraph"></canvas></section><p class="muted" style="text-align:center;margin:0">Toque em um nó ou categoria acima para ver detalhes. Arraste para reorganizar.</p>
+  ${brainMode==='graph'?`<section class="gwrap"><canvas id="bgraph"></canvas></section><p class="muted" style="text-align:center;margin:0">Toque em um nó para ver detalhes. Arraste para reorganizar. Pausado automaticamente fora desta aba.</p>
   <details class="glass pad"><summary style="min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700">${ic('plus',16)}&nbsp; Nova memória</summary>${memFormHTML('mn-')}<button class="btn primary full" style="margin-top:12px" onclick="A.addMem()">Salvar memória</button></details>`
   :`<div class="grid2"><div class="col">
    <section class="glass pad"><div class="row"><span style="color:var(--muted)">${ic('search')}</span><input class="in" placeholder="Buscar memórias, tags..." value="${esc(brainQ)}" oninput="A.brainSearch(this.value)"></div></section>
@@ -3844,6 +3645,7 @@ function renderBrain(){
 
 function openMemory(id){
   const m=S.brain.find(x=>x.id===id);if(!m)return;
+  if(!speaking)setMood('reading',2200);
   const fwd=(m.links||[]).map(l=>S.brain.find(x=>x.id===l)).filter(x=>x&&!x.secret);
   const back=S.brain.filter(x=>!x.secret&&(x.links||[]).indexOf(m.id)>=0&&fwd.indexOf(x)<0);
   const conns=fwd.concat(back);
@@ -3871,7 +3673,7 @@ A.saveMem=function(id){
 };
 function openCat(c){
   const l=S.brain.filter(m=>!m.secret&&m.cat===c);
-  sheet(`<h3 class="row" style="gap:8px">${ic(catIconName(c),20)} <span>${esc(c)}</span></h3>`+(l.map(m=>`<button class="chip" style="margin:0 6px 6px 0" onclick="openMemory('${m.id}')">${esc(m.title)}</button>`).join('')||'<p class="muted">Nenhuma memória nesta categoria ainda.</p>'));
+  sheet(`<h3>${esc(c)}</h3>`+(l.map(m=>`<button class="chip" style="margin:0 6px 6px 0" onclick="openMemory('${m.id}')">${esc(m.title)}</button>`).join('')||'<p class="muted">Nenhuma memória nesta categoria ainda.</p>'));
 }
 
 /* Grafo Neural */
@@ -3913,7 +3715,7 @@ function startGraph(){
   GR.map={};buildGraph();
   const pos=e=>{const r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}};
   const hit=p=>{for(let i=GR.nodes.length-1;i>=0;i--){const n=GR.nodes[i];if(Math.hypot(n.x-p.x,n.y-p.y)<=n.r+12)return n}return null};
-  cv.onpointerdown=e=>{const p=pos(e),n=hit(p);if(n){GR.drag={node:n,sx:p.x,sy:p.y,moved:false};if(!GR.raf)GR.raf=requestAnimationFrame(graphLoop);try{cv.setPointerCapture(e.pointerId)}catch(_){}}};
+  cv.onpointerdown=e=>{const p=pos(e),n=hit(p);if(n){GR.drag={node:n,sx:p.x,sy:p.y,moved:false};try{cv.setPointerCapture(e.pointerId)}catch(_){}}};
   cv.onpointermove=e=>{const d=GR.drag;if(!d)return;const p=pos(e);if(Math.hypot(p.x-d.sx,p.y-d.sy)>6)d.moved=true;if(d.moved&&d.node.type!=='c'){d.node.x=p.x;d.node.y=p.y}};
   cv.onpointerup=cv.onpointercancel=()=>{const d=GR.drag;GR.drag=null;if(d&&!d.moved)A.nodeTap(d.node)};
   if(!GR._rz){
@@ -3937,8 +3739,7 @@ A.nodeTap=function(n){
 function graphLoop(){
   if(!GR.raf||curTab!=='brain'||brainMode!=='graph'||isIdleMode||document.hidden){stopGraph();return}
   if(!document.getElementById('bgraph')){stopGraph();return}
-  const energy=stepGraph();drawGraph();
-  if(energy<0.04&&!GR.drag){GR.raf=0;return}
+  stepGraph();drawGraph();
   GR.raf=requestAnimationFrame(graphLoop);
 }
 function stepGraph(){
@@ -3961,8 +3762,6 @@ function stepGraph(){
     a.vx*=.86;a.vy*=.86;a.x+=a.vx;a.y+=a.vy;
     const m=a.r+14;a.x=Math.max(m,Math.min(GR.w-m,a.x));a.y=Math.max(m,Math.min(GR.h-m,a.y));
   });
-  let sumV=0;for(let i=0;i<n.length;i++)sumV+=Math.abs(n[i].vx)+Math.abs(n[i].vy);
-  return sumV/Math.max(1,n.length);
 }
 function drawGraph(){
   const c=GR.ctx,cs=getComputedStyle(document.body),neon=cs.getPropertyValue('--neon').trim()||'#00ff66',rgb=cs.getPropertyValue('--neon-rgb').trim()||'0,255,102';
@@ -3981,16 +3780,6 @@ function drawGraph(){
     c.beginPath();c.arc(n.x,n.y,n.r+(n.type==='c'?Math.sin(t/500)*1.5:0),0,7);
     c.fillStyle=n.type==='mem'?col+'cc':col;c.shadowColor=col;c.shadowBlur=n.type==='mem'?10:18;c.fill();c.shadowBlur=0;
     if(n.type!=='mem'){c.lineWidth=2;c.strokeStyle='rgba(255,255,255,.5)';c.stroke()}
-    if(n.type==='cat'){
-      c.save();c.translate(n.x,n.y);c.strokeStyle='#040507';c.fillStyle='#040507';c.lineWidth=1.6;c.lineCap='round';c.lineJoin='round';
-      if(n.label==='Pessoas'){c.beginPath();c.arc(0,-2.6,2.4,0,7);c.stroke();c.beginPath();c.arc(0,5.2,4.4,Math.PI,0);c.stroke()}
-      else if(n.label==='Projetos'){c.strokeRect(-4.5,-3.2,9,6.8);c.beginPath();c.moveTo(-4.5,-1.5);c.lineTo(4.5,-1.5);c.stroke()}
-      else if(n.label==='Finanças'){c.strokeRect(-4.6,-3.2,9.2,6.4);c.beginPath();c.arc(2,0,1.1,0,7);c.fill()}
-      else if(n.label==='Senhas/Acessos'){c.strokeRect(-3.8,-0.5,7.6,5.2);c.beginPath();c.arc(0,-0.8,2.4,Math.PI,0);c.stroke()}
-      else if(n.label==='Ideias'){c.beginPath();c.arc(0,-1.5,3.4,0,7);c.stroke();c.beginPath();c.moveTo(-2,3.5);c.lineTo(2,3.5);c.stroke()}
-      else{c.beginPath();c.moveTo(0,-4.8);c.lineTo(4,-2.8);c.lineTo(4,1);c.quadraticCurveTo(4,4,0,5.2);c.quadraticCurveTo(-4,4,-4,1);c.lineTo(-4,-2.8);c.closePath();c.stroke()}
-      c.restore();
-    }
     c.fillStyle='#f0f6f3';c.textAlign='center';
     if(n.type==='c'){c.font='700 12px "Space Grotesk",sans-serif';c.fillText(n.label,n.x,n.y+n.r+15)}
     else if(n.type==='cat'){c.font='600 10px Inter,sans-serif';c.fillText(n.label,n.x,n.y+n.r+13)}
@@ -4042,7 +3831,7 @@ function updatePomoUI(){
     const offset=isSw?(565*(1-((P.sw%60)/60))):(565*(1-P.left/total));
     r.setAttribute('stroke-dashoffset',String(offset));
   }
-  if(l)l.textContent=isSw?'CRONÔMETRO':(P.mode==='focus'?'RELÓGIO':'DESCANSO');
+  if(l)l.textContent=isSw?'CRONÔMETRO':(P.mode==='focus'?'FOCO':'DESCANSO');
   if(b)b.innerHTML=(P.run?ic('pause',18)+' Pausar':ic('play',18)+' Iniciar');
   const bd=$('#fw-badge');if(bd){bd.textContent=fmtT(valSec);bd.classList.toggle('on',P.run)}
 }
@@ -4105,10 +3894,10 @@ function renderFocus(){
   const d0=new Date();d0.setHours(d0.getHours()+1);
   $('#tab-focus').innerHTML=`<div class="grid2">
   <div class="col">
-  <section class="glass pad pomo"><div class="sec-t" style="margin:0">${ic('timer',16)} Relógio</div>
-   <div class="seg" style="width:100%"><button class="${P.mode==='focus'?'on':''}" onclick="A.pomoMode('focus')">Relógio 25</button><button class="${P.mode==='break'?'on':''}" onclick="A.pomoMode('break')">Descanso 5</button><button class="${P.mode==='stopwatch'?'on':''}" onclick="A.pomoMode('stopwatch')">Cronômetro</button></div>
+  <section class="glass pad pomo"><div class="sec-t" style="margin:0">${ic('timer',16)} Foco e Cronômetro</div>
+   <div class="seg" style="width:100%"><button class="${P.mode==='focus'?'on':''}" onclick="A.pomoMode('focus')">Foco 25</button><button class="${P.mode==='break'?'on':''}" onclick="A.pomoMode('break')">Descanso 5</button><button class="${P.mode==='stopwatch'?'on':''}" onclick="A.pomoMode('stopwatch')">Cronômetro</button></div>
    <div class="ring-w"><svg width="200" height="200" viewBox="0 0 200 200"><circle cx="100" cy="100" r="90" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="10"/><circle id="pomo-ring" cx="100" cy="100" r="90" fill="none" stroke="var(--neon)" stroke-width="10" stroke-linecap="round" stroke-dasharray="565" stroke-dashoffset="0" style="filter:drop-shadow(0 0 8px var(--neon))"/></svg>
-   <div class="ring-t"><span id="pomo-time">25:00</span><small id="pomo-label">RELÓGIO</small></div></div>
+   <div class="ring-t"><span id="pomo-time">25:00</span><small id="pomo-label">FOCO</small></div></div>
    <div class="row wrap" style="justify-content:center"><button id="pomo-btn" class="btn primary" onclick="A.pomoToggle()"></button>${P.mode==='stopwatch'?`<button class="btn" onclick="A.pomoLap()">${ic('plus',18)} Volta</button>`:''}<button class="btn" onclick="A.pomoReset()">${ic('refresh',18)} Reiniciar</button></div>
    ${P.mode==='stopwatch'&&P.laps.length?`<div style="width:100%;max-height:130px;overflow-y:auto;margin-top:4px">${P.laps.map((lp,i)=>`<div class="li" style="padding:6px 0"><small>Volta ${P.laps.length-i}</small><span class="grow"></span><b class="mono">${lp}</b></div>`).join('')}</div>`:''}</section>
   <section class="glass pad"><div class="sec-t">${ic('flame',16)} Hábitos diários</div>
@@ -4121,25 +3910,9 @@ function renderFocus(){
    <div class="grid2s" style="margin:10px 0 0"><input id="rm-when" type="datetime-local" class="in mono" value="${nowLocalISO(d0)}"><select id="rm-recur" class="in"><option value="none">Uma vez</option><option value="daily">Diário</option><option value="weekly">Semanal</option><option value="monthly">Mensal</option></select></div>
    <div class="between" style="margin-top:10px"><span class="muted" style="font-size:12.5px">Toque do alarme</span><select class="in" style="max-width:165px;min-height:38px;font-size:13px" onchange="A.setAlarmTone(this.value)"><option value="chime" ${(S.alarmTone||'chime')==='chime'?'selected':''}>Cristal</option><option value="bell" ${S.alarmTone==='bell'?'selected':''}>Sino suave</option><option value="pulse" ${S.alarmTone==='pulse'?'selected':''}>Pulso</option><option value="arcade" ${S.alarmTone==='arcade'?'selected':''}>Digital</option></select></div>
    <button class="btn primary full" style="margin-top:12px" onclick="A.addRem()">${ic('plus',16)} Adicionar lembrete</button></section>
-  <section class="glass pad">
-   <div class="between" style="margin-bottom:10px">
-     <div class="sec-t" style="margin:0">${ic('check',16)} Resumo do dia</div>
-     ${(S.todos||[]).some(x=>x.done)?`<button class="btn sm" onclick="A.clearTodos()">Limpar feitas</button>`:''}
-   </div>
-   ${(()=>{
-     const all=S.todos||[];
-     const doneList=all.filter(x=>x.done);
-     const pendList=all.filter(x=>!x.done);
-     return `<div class="grid2s" style="margin:0 0 12px">
-       <div class="mini in"><span>Feitas</span><b class="mono">${doneList.length}</b></div>
-       <div class="mini out"><span>Não feitas</span><b class="mono">${pendList.length}</b></div>
-     </div>
-     <div class="row" style="margin-bottom:12px"><input id="td-in" class="in" placeholder="Adicionar tarefa do dia..." onkeydown="if(event.key==='Enter')A.addTodo()"><button class="icon-btn primary" onclick="A.addTodo()" aria-label="Adicionar">${ic('plus',22)}</button></div>
-     ${pendList.length?`<div class="lb" style="color:var(--warn)">Não feitas (${pendList.length})</div>`+pendList.map(td=>`<div class="li"><button class="chk" onclick="A.toggleTodo('${td.id}')" aria-label="Marcar como feita">${ic('check',22)}</button><div class="grow"><b>${esc(td.text)}</b><small style="color:var(--warn)">Pendente</small></div><button class="icon-btn sm" onclick="A.delTodo('${td.id}')" aria-label="Remover">${ic('trash',16)}</button></div>`).join(''):''}
-     ${doneList.length?`<div class="lb" style="color:var(--pos-bright);margin-top:8px">Feitas (${doneList.length})</div>`+doneList.map(td=>`<div class="li"><button class="chk on" onclick="A.toggleTodo('${td.id}')" aria-label="Desmarcar">${ic('check',22)}</button><div class="grow"><b class="done-t">${esc(td.text)}</b><small style="color:var(--pos-bright)">Concluída</small></div><button class="icon-btn sm" onclick="A.delTodo('${td.id}')" aria-label="Remover">${ic('trash',16)}</button></div>`).join(''):''}
-     ${!all.length?'<p class="muted">Nenhuma tarefa adicionada hoje. Adicione acima para acompanhar o que foi feito e o que falta fazer.</p>':''}`;
-   })()}
-  </section>
+  <section class="glass pad"><div class="between" style="margin-bottom:14px"><div class="sec-t" style="margin:0">${ic('check',16)} Lista de tarefas</div>${(S.todos||[]).some(x=>x.done)?`<button class="btn sm" onclick="A.clearTodos()">Limpar concluídas</button>`:''}</div>
+   ${(S.todos||[]).map(td=>`<div class="li"><button class="chk ${td.done?'on':''}" onclick="A.toggleTodo('${td.id}')" aria-label="Concluir tarefa">${ic('check',22)}</button><div class="grow"><b class="${td.done?'done-t':''}">${esc(td.text)}</b></div><button class="icon-btn sm" onclick="A.delTodo('${td.id}')" aria-label="Remover">${ic('trash',16)}</button></div>`).join('')||'<p class="muted">Nenhuma tarefa avulsa. Use para compras ou pendências rápidas.</p>'}
+   <div class="row" style="margin-top:10px"><input id="td-in" class="in" placeholder="Nova tarefa ou item..." onkeydown="if(event.key==='Enter')A.addTodo()"><button class="icon-btn primary" onclick="A.addTodo()" aria-label="Adicionar">${ic('plus',22)}</button></div></section>
   </div>`;
   updatePomoUI();
 }
@@ -4195,6 +3968,56 @@ A.toggleHabit=function(id){
   save();renderFocus();renderMascots();
 };
 A.delHabit=function(id){S.habits=S.habits.filter(h=>h.id!==id);save();renderFocus();renderMascots()};
+async function sendDeviceNotification(title,body,tag){
+  if(!('Notification' in window))return false;
+  if(Notification.permission==='default'){try{await Notification.requestPermission()}catch(_){}}
+  if(Notification.permission!=='granted')return false;
+  const iconSvg="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23040507'/%3E%3Ccircle cx='64' cy='64' r='44' fill='none' stroke='%2300FF66' stroke-width='6'/%3E%3Ctext x='64' y='76' text-anchor='middle' font-family='sans-serif' font-weight='bold' font-size='36' fill='%2300FF66'%3ENX%3C/text%3E%3C/svg%3E";
+  const opts={body,tag:tag||'nexus-os',renotify:true,icon:iconSvg,badge:iconSvg,data:{url:'./'}};
+  try{
+    if('serviceWorker' in navigator){
+      const reg=await navigator.serviceWorker.getRegistration();
+      if(reg&&reg.showNotification){await reg.showNotification(title,opts);return true}
+    }
+    new Notification(title,opts);return true;
+  }catch(_){return false}
+}
+function checkUpdateNotification(){
+  const prev=localStorage.getItem('nexus_app_version');
+  if(prev&&prev!==APP_VERSION){
+    sendDeviceNotification(activeName()+' OS Atualizado (v'+APP_VERSION+')','Novos recursos de conta sincronizada, IA multi-ação e notificações ativas.','nexus-update');
+    toast(activeName()+' atualizado para v'+APP_VERSION+'!',4500);
+  }
+  localStorage.setItem('nexus_app_version',APP_VERSION);
+}
+function runSmartDailyNotifications(){
+  const now=new Date(),td=todayStr(now),hr=now.getHours();
+  let meta={};try{meta=JSON.parse(localStorage.getItem(NOTIF_META_KEY)||'{}')}catch(_){}
+  if(hr>=7&&meta.morningDate!==td){
+    meta.morningDate=td;
+    localStorage.setItem(NOTIF_META_KEY,JSON.stringify(meta));
+    const loggedToday=S.loginStreak&&S.loginStreak.lastDate===td;
+    if(!loggedToday){
+      sendDeviceNotification('Bom dia! Faça seu login diário no '+activeName(),'Entre agora para manter sua sequência ativa. Estou pronto para tudo o que você precisar hoje!','nexus-daily-07');
+    }
+  }
+  if(hr>=9&&hr<=21){
+    const lastPing=meta.lastPendingPing||0;
+    if(Date.now()-lastPing>=150*60*1000){
+      const pendTodos=(S.todos||[]).filter(t=>!t.done);
+      const pendHabits=(S.habits||[]).filter(h=>(h.days||[]).indexOf(td)<0);
+      if(pendTodos.length>0||pendHabits.length>0){
+        meta.lastPendingPing=Date.now();
+        localStorage.setItem(NOTIF_META_KEY,JSON.stringify(meta));
+        const parts=[];
+        if(pendTodos.length)parts.push(pendTodos.length+(pendTodos.length===1?' tarefa pendente':' tarefas pendentes'));
+        if(pendHabits.length)parts.push(pendHabits.length+(pendHabits.length===1?' hábito diário pendente':' hábitos diários pendentes'));
+        const ex=pendTodos[0]?.text||pendHabits[0]?.name||'';
+        sendDeviceNotification(activeName()+' · Lembrete de Pendências','Você tem '+parts.join(' e ')+(ex?' (ex.: "'+ex+'").':'.'),'nexus-pending-day');
+      }
+    }
+  }
+}
 function startReminderLoop(){
   const checkReminders=()=>{
     const now=nowLocalISO();let ch=false;
@@ -4208,10 +4031,11 @@ function startReminderLoop(){
         }else{
           say('Lembrete: '+r.text,false);
         }
-        try{if('Notification' in window&&Notification.permission==='granted')new Notification(activeName()+' · Lembrete',{body:r.text})}catch(e){}
+        sendDeviceNotification(activeName()+' · Lembrete',r.text,'nexus-rem-'+r.id);
       }
     });
     if(ch){save();if(!isIdleMode&&curTab==='focus')renderFocus()}
+    runSmartDailyNotifications();
   };
   checkReminders();
   setInterval(checkReminders,15000);
@@ -4240,7 +4064,7 @@ A.addSc=function(){
   const n=val('sc-name').trim();let u=val('sc-url').trim();
   if(!n||!u){toast('Informe nome e URL');return}
   if(!/^https?:\/\//i.test(u))u='https://'+u;
-  try{const pu=new URL(u);if(pu.protocol!=='http:'&&pu.protocol!=='https:')throw 0}catch(e){toast('URL inválida (use http ou https)');return}
+  try{new URL(u)}catch(e){toast('URL inválida');return}
   S.shortcuts.push({id:uid(),name:n,url:u,color:val('sc-color')||'#00ff66',g:'globe'});save();renderShortcuts();
 };
 A.delSc=function(id){S.shortcuts=S.shortcuts.filter(s=>s.id!==id);save();renderShortcuts()};
@@ -4271,25 +4095,15 @@ function renderSettings(){
        return `<button class="chip" style="${on?'border-color:var(--neon);background:rgba(var(--neon-rgb),.2);color:var(--neon)':''}" onclick="A.setVoiceSlot(${i})">${esc(vp.name+sub)}</button>`;
      }).join('')}</div>
    </div></section>
-  <section class="glass pad"><div class="sec-t">${ic('user',16)} Perfis e Conta</div>
-   <div class="row" style="margin-bottom:12px">
-     ${p.photo?`<img class="prof-av lg" src="${esc(p.photo)}" alt="">`:`<span class="prof-av lg">${esc((p.nickname||p.name||'P').charAt(0).toUpperCase())}</span>`}
-     <div class="grow">
-       <b>${esc(p.name||'Sem perfil ativo')}</b>${p.nickname?` <span class="badge">${esc(p.nickname)}</span>`:''}
-       <small class="muted" style="display:block">${p.traits?esc(p.traits.slice(0,60))+(p.traits.length>60?'…':''):'Adicione suas características no perfil'}</small>
-     </div>
-   </div>
-   <div class="row wrap" style="margin-bottom:12px">
-     <button class="btn primary grow" onclick="A.openProfileSelector()">${ic('users',16)} Entrar / Trocar perfil</button>
-     <button class="btn grow" onclick="A.openCreateProfileModal()">${ic('plus',16)} Criar perfil</button>
-   </div>
-   ${p.email?`<p style="margin:0 0 4px"><b>${esc(p.name)}</b></p><p class="muted" style="margin:0 0 12px">${esc(p.email)}</p><button class="btn danger full" onclick="A.logout()">Sair da nuvem</button>`
-   :`<div class="row"><button class="btn grow" onclick="A.openAccount('create')">Vincular nuvem</button><button class="btn grow" onclick="A.openAccount('login')">Login nuvem</button></div>`}
+  <section class="glass pad"><div class="sec-t">${ic('user',16)} Conta e perfil</div>
+   ${p.email?`<p style="margin:0 0 4px"><b>${esc(p.name)}</b></p><p class="muted" style="margin:0 0 12px">${esc(p.email)}</p><button class="btn danger full" onclick="A.logout()">Sair deste aparelho</button>`
+   :`<p class="muted" style="margin-top:0">Crie um perfil para personalizar e sincronizar seus dados.</p><div class="row"><button class="btn primary grow" onclick="A.openAccount('create')">Criar conta</button><button class="btn grow" onclick="A.openAccount('login')">Entrar</button></div>`}
    <div class="row wrap" style="margin-top:12px"><button class="btn grow" onclick="A.genCode()">${ic('share',16)} Gerar código</button><button class="btn grow" onclick="A.openRestore()">${ic('upload',16)} Restaurar</button></div></section>
   <section class="glass pad"><div class="sec-t">${ic('lock',16)} Segurança e Aplicativo</div>
    <div class="between" style="margin-bottom:10px"><span>Bloqueio do app por PIN (4 dígitos)</span><button class="tog ${S.appLock?'on':''}" onclick="A.toggleAppLock()" aria-label="Alternar bloqueio PIN"></button></div>
    <div class="pinrow" style="margin-bottom:12px"><input id="app-pin-in" class="in mono" type="password" inputmode="numeric" maxlength="4" placeholder="${S.appPin?'Alterar PIN (4 dígitos)':'Definir PIN (4 dígitos)'}"><button class="btn" onclick="A.saveAppPin()">Salvar PIN</button></div>
    ${S.appPin?`<button class="btn full" style="margin-bottom:10px" onclick="lockApp()">${ic('lock',16)} Bloquear agora</button>`:''}
+   <button class="btn full" style="margin-bottom:10px" onclick="sendDeviceNotification(activeName()+' OS','Notificações nativas ativadas com sucesso!','nexus-perm')">${ic('bell',16)} Ativar / Testar Notificações do Dispositivo</button>
    <button class="btn full" onclick="enterIdleMode()">${ic('phone',18)} Modo Celular Inativo</button>
    <button class="btn install full js-install" style="margin-top:10px" onclick="installApp()">${ic('download',18)} BAIXAR APP</button>
    <button class="btn danger full" style="margin-top:10px" onclick="A.resetAll()">${ic('trash',16)} Apagar todos os dados deste aparelho</button></section>
@@ -4340,12 +4154,13 @@ function renderGuide(){
 /* ===================== BUSCA GLOBAL ===================== */
 function openGlobalSearch(){
   sheet(`<h3>${ic('search',18)} Busca Global</h3>
-  <input id="gs-in" class="in" placeholder="Buscar em finanças, agenda, lembretes, memórias e atalhos..." oninput="A.debouncedGS(this.value)" autocomplete="off">
+  <input id="gs-in" class="in" placeholder="Buscar em finanças, agenda, lembretes, memórias e atalhos..." oninput="A.runGS(this.value)" autocomplete="off">
   <div id="gs-res" class="gs-res"><p class="muted" style="margin:6px 0">Digite pelo menos 2 caracteres para pesquisar em tudo.</p></div>`,
   ()=>{const i=$('#gs-in');if(i)setTimeout(()=>i.focus(),60)});
 }
 A.openGSUrl=function(el){const u=el&&el.dataset?el.dataset.url:'';if(u)window.open(u,'_blank','noopener');closeSheet()};
-let _gsT=null;A.debouncedGS=function(v){clearTimeout(_gsT);_gsT=setTimeout(()=>A.runGS(v),140)};A.runGS=function(raw){
+A.runGS=function(raw){
+  if(!speaking&&raw.trim())setMood('searching',1600);
   const box=$('#gs-res');if(!box)return;
   const q=norm(raw.trim());
   if(q.length<2){box.innerHTML='<p class="muted" style="margin:6px 0">Digite pelo menos 2 caracteres para pesquisar em tudo.</p>';return}
@@ -4449,352 +4264,13 @@ function exitIdleMode(){
   toast('Modo ativo restaurado');
 }
 
-
-/* ===================== SISTEMA DE PERFIS & LOGIN DIÁRIO ===================== */
-function isAppInstalled(){
-  return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true||localStorage.getItem('nexus_app_installed')==='1';
-}
-
-function renderTopRightSlot(){
-  const slot=$('#top-app-slot');if(!slot)return;
-  const installed=isAppInstalled();
-  const profs=loadProfiles();
-  const activeId=getActiveProfileId();
-  const curProf=profs.find(p=>p.id===activeId);
-  if(!installed){
-    slot.innerHTML=`<button class="btn install js-install" onclick="installApp()">BAIXAR APP</button>`;
-  }else{
-    const label=curProf?(curProf.nickname||curProf.name):(S.profile.nickname||S.profile.name||'Entrar no perfil');
-    const photo=curProf?curProf.photo:(S.profile.photo||'');
-    const initial=esc((label||'P').charAt(0).toUpperCase());
-    const avHtml=photo?`<img class="prof-av" src="${esc(photo)}" alt="">`:`<span class="prof-av">${initial}</span>`;
-    slot.innerHTML=`<button class="prof-pill" onclick="A.openProfileSelector()" title="Trocar ou entrar no perfil">${avHtml}<span>${esc(label)}</span></button>`;
-  }
-}
-
-function renderStreakBadgeHTML(){
-  const cnt=(S.loginStreak&&S.loginStreak.count)||0;
-  if(cnt<=0)return '';
-  if(cnt===1)return `<span class="streak-pill" title="Sequência de acesso diário">Dia 1</span>`;
-  return `<span class="streak-pill fire" title="Sequência de acesso diário">Dia ${cnt} ${ic('flame',15)}</span>`;
-}
-
-function checkDailyLogin(){
-  const today=todayStr();
-  if(!S.loginStreak)S.loginStreak={count:0,lastDate:''};
-  const last=S.loginStreak.lastDate;
-  if(last===today)return; // Já entrou hoje
-
-  const yestD=new Date();yestD.setDate(yestD.getDate()-1);
-  const yest=todayStr(yestD);
-
-  let nextCount=1;
-  if(last===yest){
-    nextCount=(S.loginStreak.count||0)+1;
-  }else{
-    nextCount=1;
-  }
-  S.loginStreak={count:nextCount,lastDate:today};
-  save();
-
-  // Mostra notificação do NEXUS batendo palma e parabenizando
-  const banner=$('#daily-banner'),mxBox=$('#daily-mx'),tEl=$('#daily-title'),fEl=$('#daily-fire'),mEl=$('#daily-msg');
-  if(banner&&mxBox&&tEl&&mEl){
-    mxBox.innerHTML=mascotSVG('nexus','daily_');
-    const svgEl=mxBox.querySelector('.mx');
-    if(svgEl)svgEl.setAttribute('data-state','clap');
-    const callName=S.profile.nickname||S.profile.name||'';
-    tEl.textContent='Dia '+nextCount;
-    if(fEl)fEl.innerHTML=nextCount>=2?`<span class="streak-pill fire">${ic('flame',14)} Sequência</span>`:'';
-    mEl.textContent=nextCount===1
-      ?`Parabéns${callName?', '+callName:''}! Primeiro dia garantido no ${activeName()} OS!`
-      :`Parabéns${callName?', '+callName:''}! Você manteve a sequência de ${nextCount} dias seguidos!`;
-    banner.classList.add('show');
-    clearTimeout(A._dailyBannerT);
-    A._dailyBannerT=setTimeout(()=>A.closeDailyBanner(),6500);
-  }
-  // Animação de palmas no mascote principal também
-  setMood('clap',3000);
-}
-A.closeDailyBanner=function(){
-  const b=$('#daily-banner');if(b)b.classList.remove('show');
-};
-
-function syncTraitsToBrain(name,nickname,traitsText){
-  const cleanTraits=String(traitsText||'').trim();
-  const cleanName=String(name||'').trim();
-  const cleanNick=String(nickname||'').trim();
-  if(!cleanName&&!cleanNick&&!cleanTraits)return;
-
-  // Atualiza ou cria memória na categoria Pessoas e Regras Pessoais
-  const bioLines=[];
-  if(cleanName)bioLines.push('Nome completo: '+cleanName);
-  if(cleanNick)bioLines.push('Apelido preferido: '+cleanNick);
-  if(cleanTraits)bioLines.push('Características pessoais: '+cleanTraits);
-  const fullBody=bioLines.join('\n');
-
-  let existing=S.brain.find(m=>m.id==='user_profile_traits');
-  if(existing){
-    existing.title='Perfil de '+(cleanNick||cleanName||'Usuário');
-    existing.body=fullBody;
-    existing.cat='Pessoas';
-    existing.tags=Array.from(new Set(['perfil','usuario'].concat(keywords(cleanTraits).slice(0,5))));
-  }else{
-    S.brain.unshift({
-      id:'user_profile_traits',
-      title:'Perfil de '+(cleanNick||cleanName||'Usuário'),
-      cat:'Pessoas',
-      tags:Array.from(new Set(['perfil','usuario'].concat(keywords(cleanTraits).slice(0,5)))),
-      links:['sys_mem_perfil'],
-      secret:false,
-      pinned:true,
-      created:Date.now(),
-      body:fullBody
-    });
-  }
-
-  // Separa características por vírgula ou linha e salva nas categorias correspondentes do Cérebro
-  if(cleanTraits){
-    const parts=cleanTraits.split(/[,;\n]+/).map(s=>s.trim()).filter(Boolean);
-    parts.forEach((item,idx)=>{
-      const nItem=norm(item);
-      let cat='Regras Pessoais';
-      if(/dinheiro|financ|invest|venda|loja|pix|renda|econom/.test(nItem))cat='Finanças';
-      else if(/projeto|site|app|codigo|program|estud|enem|ufpe|trabalh/.test(nItem))cat='Projetos';
-      else if(/ideia|criar|sonho|meta|objetivo/.test(nItem))cat='Ideias';
-      else if(/familia|amigo|mae|pai|namorad|irma|pessoa|igreja/.test(nItem))cat='Pessoas';
-      const memId='user_trait_'+idx+'_'+norm(item).replace(/[^a-z0-9]/g,'').slice(0,14);
-      if(!S.brain.some(m=>m.id===memId)){
-        S.brain.unshift({
-          id:memId,
-          title:item.slice(0,48),
-          cat:cat,
-          tags:['caracteristica','perfil'],
-          links:['user_profile_traits'],
-          secret:false,
-          created:Date.now()+idx,
-          body:`Característica de ${cleanNick||cleanName||'usuário'}: ${item}`
-        });
-      }
-    });
-  }
-}
-
-A.previewProfilePhoto=function(inp){
-  const f=inp&&inp.files&&inp.files[0];if(!f)return;
-  const reader=new FileReader();
-  reader.onload=function(){
-    const img=new Image();
-    img.onload=function(){
-      const cv=document.createElement('canvas');
-      const sz=160;cv.width=sz;cv.height=sz;
-      const ctx=cv.getContext('2d');
-      const minSide=Math.min(img.width,img.height);
-      const sx=(img.width-minSide)/2,sy=(img.height-minSide)/2;
-      ctx.drawImage(img,sx,sy,minSide,minSide,0,0,sz,sz);
-      const b64=cv.toDataURL('image/jpeg',0.82);
-      const hid=$('#cp-photo-b64');if(hid)hid.value=b64;
-      const prev=$('#cp-photo-prev');if(prev)prev.innerHTML=`<img class="prof-av xl" src="${b64}" alt="Foto">`;
-    };
-    img.src=String(reader.result||'');
-  };
-  reader.readAsDataURL(f);
-};
-
-function createProfileFormHTML(inModal){
-  const themes=[
-    ['green','Verde','#00FF66'],
-    ['rose','Rosa','#FF2E93'],
-    ['blue','Azul','#38BDF8'],
-    ['purple','Roxo','#A855F7'],
-    ['amber','Âmbar','#FBBF24']
-  ];
-  return `
-  <div style="display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:12px">
-    <div id="cp-photo-prev"><span class="prof-av xl">${ic('user',32)}</span></div>
-    <label class="btn sm" style="cursor:pointer">${ic('camera',15)} Escolher foto de perfil<input type="file" accept="image/*" class="hidden" onchange="A.previewProfilePhoto(this)"></label>
-    <input type="hidden" id="cp-photo-b64" value="">
-  </div>
-  <label class="lb">Seu nome *</label>
-  <input id="cp-name" class="in" placeholder="Ex.: Lucas Silva">
-  <label class="lb" style="margin-top:8px">Apelido (como quer que o ${esc(activeName())} te chame)</label>
-  <input id="cp-nick" class="in" placeholder="Ex.: Lu, Chefe, Lucas...">
-  <label class="lb" style="margin-top:8px">Suas características (vão direto para a memória do Cérebro)</label>
-  <textarea id="cp-traits" class="in" style="min-height:74px" placeholder="Ex.: Gosto de respostas diretas, estudo para o ENEM, trabalho com vendas online..."></textarea>
-  <label class="lb" style="margin-top:8px">Cor do app</label>
-  <div class="chips" id="cp-colors">
-    ${themes.map(([id,nm,col],i)=>`<button type="button" class="chip ${i===0?'on':''}" data-th="${id}" style="border-color:${i===0?col:'rgba(255,255,255,.15)'}" onclick="A.selectCpColor('${id}','${col}',this)"><span style="width:9px;height:9px;border-radius:50%;background:${col}"></span>${nm}</button>`).join('')}
-  </div>
-  <input type="hidden" id="cp-theme" value="green">
-  <label class="lb" style="margin-top:8px">Senha do perfil (opcional)</label>
-  <input id="cp-pass" class="in" type="password" placeholder="Deixe em branco se não quiser senha">
-  <button class="btn primary full" style="margin-top:14px" onclick="A.submitCreateProfile(${inModal?'true':'false'})">Criar perfil e entrar</button>`;
-}
-
-A.selectCpColor=function(id,col,btn){
-  const inp=$('#cp-theme');if(inp)inp.value=id;
-  $$('#cp-colors .chip').forEach(c=>{c.style.borderColor='rgba(255,255,255,.15)';c.style.background='rgba(255,255,255,.04)'});
-  if(btn){btn.style.borderColor=col;btn.style.background='rgba(255,255,255,.12)'}
-};
-
-A.submitCreateProfile=async function(fromModal){
-  const name=val('cp-name').trim();
-  if(!name){toast('Informe seu nome para criar o perfil');return}
-  const nickname=val('cp-nick').trim();
-  const traits=val('cp-traits').trim();
-  const photo=val('cp-photo-b64').trim();
-  const theme=val('cp-theme')||'green';
-  const pass=val('cp-pass');
-  const passHash=pass?await sha256(pass+'|nexus-prof'):'';
-
-  const profId='prof_'+uid();
-  const list=loadProfiles();
-  list.push({
-    id:profId,
-    name:name,
-    nickname:nickname,
-    photo:photo,
-    traits:traits,
-    theme:theme,
-    passHash:passHash,
-    created:Date.now()
-  });
-  saveProfiles(list);
-  setActiveProfileId(profId);
-
-  S=loadState(profId);
-  S.profile.id=profId;
-  S.profile.name=name;
-  S.profile.nickname=nickname;
-  S.profile.photo=photo;
-  S.profile.traits=traits;
-  S.theme=theme;
-  syncTraitsToBrain(name,nickname,traits);
-  save();
-
-  applyTheme();applyNames();renderDrawer();renderTopRightSlot();
-  if(fromModal)closeSheet();
-  const gate=$('#profile-gate');if(gate)gate.classList.add('hidden');
-  render();
-  wakeMascot(true);
-  checkDailyLogin();
-  toast('Perfil criado! Bem-vindo, '+(nickname||name)+'!');
-};
-
-A.enterProfile=function(profId){
-  const list=loadProfiles();
-  const p=list.find(x=>x.id===profId);
-  if(!p)return;
-  if(p.passHash){
-    sheet(`<h3>Entrar no perfil de ${esc(p.nickname||p.name)}</h3>
-    <p class="muted">Este perfil possui senha.</p>
-    <input id="ep-pass" class="in" type="password" placeholder="Digite a senha do perfil" onkeydown="if(event.key==='Enter')A.verifyEnterProfile('${profId}')">
-    <button class="btn primary full" style="margin-top:12px" onclick="A.verifyEnterProfile('${profId}')">Entrar</button>`);
-    setTimeout(()=>{const i=$('#ep-pass');if(i)i.focus()},80);
-    return;
-  }
-  A.activateProfile(profId);
-};
-
-A.verifyEnterProfile=async function(profId){
-  const list=loadProfiles();
-  const p=list.find(x=>x.id===profId);if(!p)return;
-  const h=await sha256(val('ep-pass')+'|nexus-prof');
-  if(h!==p.passHash){toast('Senha incorreta');return}
-  closeSheet();
-  A.activateProfile(profId);
-};
-
-A.activateProfile=function(profId){
-  const list=loadProfiles();
-  const p=list.find(x=>x.id===profId);if(!p)return;
-  setActiveProfileId(profId);
-  S=loadState(profId);
-  S.profile.id=profId;
-  S.profile.name=p.name;
-  S.profile.nickname=p.nickname||'';
-  S.profile.photo=p.photo||'';
-  S.profile.traits=p.traits||'';
-  if(p.theme)S.theme=p.theme;
-  save();
-
-  applyTheme();applyNames();renderDrawer();renderTopRightSlot();closeSheet();
-  const gate=$('#profile-gate');if(gate)gate.classList.add('hidden');
-  render();
-  wakeMascot(true);
-  checkDailyLogin();
-  toast('Entrou como '+(p.nickname||p.name));
-};
-
-A.openProfileSelector=function(){
-  const list=loadProfiles();
-  const activeId=getActiveProfileId();
-  const cardsHtml=list.map(p=>{
-    const on=p.id===activeId;
-    const av=p.photo?`<img class="prof-av lg" src="${esc(p.photo)}" alt="">`:`<span class="prof-av lg">${esc((p.nickname||p.name||'P').charAt(0).toUpperCase())}</span>`;
-    return `<button class="prof-card ${on?'active':''}" onclick="A.enterProfile('${p.id}')">
-      ${av}
-      <div class="grow">
-        <b>${esc(p.name)}</b>${p.nickname?` <span class="badge">${esc(p.nickname)}</span>`:''}
-        <small class="muted" style="display:block">${p.passHash?ic('lock',12)+' Protegido por senha':'Acesso direto'}${on?' · Perfil atual':''}</small>
-      </div>
-      ${ic('chevR',18)}
-    </button>`;
-  }).join('')||'<p class="muted">Nenhum perfil cadastrado ainda.</p>';
-
-  sheet(`<h3>Perfis cadastrados</h3>
-  <p class="muted" style="margin-top:-6px">Escolha um perfil para entrar ou crie um novo perfil.</p>
-  <div>${cardsHtml}</div>
-  <button class="btn primary full" style="margin-top:10px" onclick="A.openCreateProfileModal()">${ic('plus',16)} Criar novo perfil</button>`);
-};
-
-A.openCreateProfileModal=function(){
-  sheet(`<h3>Criar novo perfil</h3>${createProfileFormHTML(true)}`);
-};
-
-let gateTab='list';
-A.setGateTab=function(t){gateTab=t;renderProfileGate()};
-function renderProfileGate(){
-  const gate=$('#profile-gate');if(!gate)return;
-  const list=loadProfiles();
-  if(!list.length)gateTab='create';
-  const cardsHtml=list.map(p=>{
-    const av=p.photo?`<img class="prof-av lg" src="${esc(p.photo)}" alt="">`:`<span class="prof-av lg">${esc((p.nickname||p.name||'P').charAt(0).toUpperCase())}</span>`;
-    return `<button class="prof-card" onclick="A.enterProfile('${p.id}')">
-      ${av}
-      <div class="grow">
-        <b>${esc(p.name)}</b>${p.nickname?` <span class="badge">${esc(p.nickname)}</span>`:''}
-        <small class="muted" style="display:block">${p.passHash?ic('lock',12)+' Com senha':'Toque para entrar'}</small>
-      </div>
-      ${ic('chevR',18)}
-    </button>`;
-  }).join('');
-
-  gate.innerHTML=`<div class="glass pad gate-box">
-    <div style="text-align:center;margin-bottom:14px">
-      <div style="width:76px;height:76px;margin:0 auto 6px" data-mx="nexus"></div>
-      <h2 class="h-title">${esc(activeName())} OS</h2>
-      <p class="muted" style="margin:2px 0 0">Entre no seu perfil ou crie um novo</p>
-    </div>
-    ${list.length?`<div class="seg" style="margin-bottom:14px">
-      <button class="${gateTab==='list'?'on':''}" onclick="A.setGateTab('list')">Entrar no perfil (${list.length})</button>
-      <button class="${gateTab==='create'?'on':''}" onclick="A.setGateTab('create')">Criar perfil</button>
-    </div>`:''}
-    ${gateTab==='list'&&list.length?`<div>${cardsHtml}</div>`:createProfileFormHTML(false)}
-  </div>`;
-  gate.classList.remove('hidden');
-  renderMascots();
-}
-
 /* ===================== MAIN / DRAWER / WIDGET / INIT ===================== */
 function renderDrawer(){
   const d=$('#drawer');if(!d)return;
   const p=S.profile;
-  const av=p.photo?`<img class="prof-av lg" src="${esc(p.photo)}" alt="">`:`<div class="d-mx" data-mx="active"></div>`;
-  d.innerHTML=`<div class="d-prof" style="cursor:pointer" onclick="closeDrawer();A.openProfileSelector()">${av}<div class="grow"><b>${esc(p.nickname||p.name||activeName())}</b><small class="muted" style="display:block">${esc(p.name?p.name:'Toque para entrar/criar perfil')}</small></div></div>
+  d.innerHTML=`<div class="d-prof"><div class="d-mx" data-mx="active"></div><div class="grow"><b>${esc(p.name||activeName())}</b><small class="muted" style="display:block">${esc(p.email||'Perfil local')}</small></div></div>
   ${TABS.map(t=>`<button class="d-item ${curTab===t.id?'active':''}" data-go="${t.id}" onclick="go('${t.id}')">${ic(t.icon,18)} <span>${t.label}</span></button>`).join('')}
   <div class="d-sep"></div>
-  <button class="d-item" onclick="closeDrawer();A.openProfileSelector()">${ic('user',18)} <span>Perfis (Entrar / Criar)</span></button>
   <button class="d-item" onclick="A.switchMascot()">${ic('swap',18)} <span>Trocar mascote</span></button>
   <button class="d-item" onclick="enterIdleMode()">${ic('phone',18)} <span>Celular Inativo</span></button>
   <button class="d-item" onclick="A.toggleMute()">${ic(S.muted?'volumeoff':'volume',18)} <span>${S.muted?'Voz desligada':'Voz ligada'}</span></button>`;
@@ -4830,28 +4306,16 @@ function setupPWA(){
   }catch(_){}
 }
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;updateInstallButtons()});
-window.addEventListener('appinstalled',()=>{try{localStorage.setItem('nexus_app_installed','1')}catch(_){}updateInstallButtons()});
 function updateInstallButtons(){
-  const installed=isAppInstalled();
-  if(window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true){
-    try{localStorage.setItem('nexus_app_installed','1')}catch(_){}
-  }
-  $$('.js-install').forEach(b=>{b.style.display=installed?'none':'inline-flex'});
-  renderTopRightSlot();
+  const standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+  $$('.js-install').forEach(b=>{b.style.display=standalone?'none':'inline-flex'});
 }
 A.downloadSelfHTML=function(){
-  try{localStorage.setItem('nexus_app_installed','1')}catch(_){}
   dl('nexus-os.html','<!DOCTYPE html>\n'+document.documentElement.outerHTML,'text/html;charset=utf-8');
-  closeSheet();
-  updateInstallButtons();
-  toast('Arquivo HTML baixado! Opção de perfil liberada no topo.');
+  toast('Arquivo HTML baixado!');
 };
 function installApp(){
-  if(deferredPrompt){
-    deferredPrompt.prompt();
-    deferredPrompt.userChoice.then(ch=>{if(ch&&ch.outcome==='accepted')try{localStorage.setItem('nexus_app_installed','1')}catch(_){}}).finally(()=>{deferredPrompt=null;updateInstallButtons()});
-    return;
-  }
+  if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.finally(()=>{deferredPrompt=null;updateInstallButtons()});return}
   sheet(`<h3>Instalar ${esc(activeName())} OS</h3>
   <div class="step"><div class="n">1</div><div><b>No iPhone (Safari):</b> toque no botão <b>Compartilhar</b> (quadrado com seta para cima) e escolha <b>Adicionar à Tela de Início</b>.</div></div>
   <div class="step"><div class="n">2</div><div><b>No Android (Chrome):</b> toque nos <b>3 pontinhos (⋮)</b> no canto superior e escolha <b>Instalar aplicativo</b> ou <b>Adicionar à tela inicial</b>.</div></div>
@@ -4938,7 +4402,6 @@ function initFloatingWidget(){
       S.widget.y=parseFloat(fw.style.top);
       save();
     }else{
-      wakeMascot(false);
       const p=$('#fwp');
       if(p){p.classList.toggle('hidden');positionFwPanel()}
     }
@@ -4992,6 +4455,21 @@ window.addEventListener('keydown',e=>{
 });
 
 (function init(){
+  if('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
+    navigator.serviceWorker.register('./sw.js').then(reg=>{
+      reg.addEventListener('updatefound',()=>{
+        const nw=reg.installing;if(!nw)return;
+        nw.addEventListener('statechange',()=>{
+          if(nw.state==='installed'&&navigator.serviceWorker.controller){
+            sendDeviceNotification('Atualização do '+activeName()+' OS','Nova versão ('+APP_VERSION+') instalada com novidades.','nexus-update');
+            toast('Nova versão do '+activeName()+' instalada!',4500);
+            nw.postMessage({type:'SKIP_WAITING'});
+          }
+        });
+      });
+    }).catch(()=>{});
+  }
+  checkUpdateNotification();
   applyTheme();
   setupPWA();
   initCal();
@@ -5008,15 +4486,8 @@ window.addEventListener('keydown',e=>{
   startReminderLoop();
   startSyncLoop();
   if(cloudOn())pullCloud(true);
-
-  const activeProfId=getActiveProfileId();
-  const profs=loadProfiles();
-  if(!activeProfId||!profs.some(p=>p.id===activeProfId)){
-    renderProfileGate();
-  }else{
-    wakeMascot(true);
-    checkDailyLogin();
-  }
+  startAmbientEngine();
+  resetSleepTimer();
 })();
 </script>
 </body>

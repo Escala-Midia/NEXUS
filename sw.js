@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nexus-os-v6.0.0';
+const CACHE_NAME = 'nexus-os-v7.1.0';
 const ASSETS = ['./', './index.html'];
 
 self.addEventListener('install', e => {
@@ -20,7 +20,12 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const u = new URL(e.request.url);
-  if (u.hostname.includes('supabase.co') || u.hostname.includes('groq.com') || u.hostname.includes('googleapis.com')) return;
+  if (
+    u.hostname.includes('supabase.co') ||
+    u.hostname.includes('groq.com') ||
+    u.hostname.includes('googleapis.com') ||
+    u.hostname.includes('open-meteo.com')
+  ) return;
 
   if (e.request.mode === 'navigate') {
     e.respondWith(
