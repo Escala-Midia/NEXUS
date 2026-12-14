@@ -1,34 +1,54 @@
-'use strict';
-const VERSION='nexus-os-v2.4.0';
-const CORE=['./','index.html','styles.css','core.js','mascots.js','assistant.js','sync.js','tabs.js','guide.js','main.js','manifest.json','icon.svg','icon-192.png','icon-512.png'];
+const CACHE_NAME = 'nexus-os-v6.0.0';
+const ASSETS = ['./', './index.html'];
 
-self.addEventListener('install',e=>{
-  e.waitUntil(caches.open(VERSION).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()));
+self.addEventListener('install', e => {
+  e.waitUntil(
+    caches.open(CACHE_NAME)
+      .then(c => Promise.all(ASSETS.map(u => c.add(u).catch(() => {}))))
+      .then(() => self.skipWaiting())
+  );
 });
 
-self.addEventListener('activate',e=>{
-  e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
+self.addEventListener('activate', e => {
+  e.waitUntil(
+    caches.keys()
+      .then(ks => Promise.all(ks.filter(k => k.startsWith('nexus-os-') && k !== CACHE_NAME).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
 });
 
-self.addEventListener('fetch',e=>{
-  const req=e.request;
-  if(req.method!=='GET')return;
-  const url=new URL(req.url);
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET') return;
+  const u = new URL(e.request.url);
+  if (u.hostname.includes('supabase.co') || u.hostname.includes('groq.com') || u.hostname.includes('googleapis.com')) return;
 
-  if(url.hostname==='fonts.googleapis.com'||url.hostname==='fonts.gstatic.com'){
-    e.respondWith(caches.open(VERSION).then(c=>c.match(req).then(hit=>{
-      const net=fetch(req).then(r=>{if(r&&(r.ok||r.type==='opaque'))c.put(req,r.clone());return r}).catch(()=>hit);
-      return hit||net;
-    })));
-    return;
+  if (e.request.mode === 'navigate') {
+    e.respondWith(
+      fetch(e.request, { cache: 'no-store' })
+        .then(res => {
+          if (res.ok) {
+            const cp = res.clone();
+            caches.open(CACHE_NAME).then(c => c.put('./index.html', cp));
+          }
+          return res;
+        })
+        .catch(() => caches.match('./index.html'))
+    );
   }
+});
 
-  if(url.origin!==self.location.origin)return;
+self.addEventListener('message', e => {
+  if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting();
+});
 
-  if(req.mode==='navigate'){
-    e.respondWith(fetch(req).then(r=>{const cp=r.clone();caches.open(VERSION).then(c=>c.put('index.html',cp));return r}).catch(()=>caches.match('index.html')));
-    return;
-  }
-
-  e.respondWith(fetch(req).then(r=>{if(r&&r.ok){const cp=r.clone();caches.open(VERSION).then(c=>c.put(req,cp))}return r}).catch(()=>caches.match(req,{ignoreSearch:true})));
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+      for (const c of list) {
+        if ('focus' in c) return c.focus();
+      }
+      return self.clients.openWindow('./');
+    })
+  );
 });
