@@ -542,8 +542,43 @@ label.lb{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:
 .mx .led{animation:led 1.6s ease-in-out infinite}
 @keyframes led{0%,100%{opacity:.35}50%{opacity:1}}
 
+/* Controle centralizado de expressões faciais (sem sobreposição de bocas ou olhos) */
 .mx .smile,.mx .bigsmile,.mx .flat,.mx .speakwave,.mx .listenwave,.mx .think,.mx .sparks,.mx .happyeyes,.mx .ring,.mx .sleepeyes,.mx .sleepmouth,.mx .sleepz,.mx .sadeyes,.mx .sadmouth,.mx .angryeyes,.mx .angrymouth,.mx .angrysfx,.mx .doubteyes,.mx .doubtmouth,.mx .clapsfx{display:none}
-.mx:not([data-state]) .smile,.mx[data-state="idle"] .smile,.mx[data-state="listening"] .smile{display:block}
+.mx:not([data-state]) .smile,
+.mx[data-state="idle"] .smile,
+.mx[data-state="listening"] .smile,
+.mx[data-state="bye"] .smile,
+.mx[data-state="post_lunch"] .smile,
+.mx[data-state="serene"] .smile,
+.mx[data-state="typing"] .smile,
+.mx[data-state="reading"] .smile,
+.mx[data-state="searching"] .smile,
+.mx[data-state="read_book"] .smile,
+.mx[data-state="write_note"] .smile,
+.mx[data-state="type_pc"] .smile,
+.mx[data-state="scratch_head"] .smile,
+.mx[data-state="run_place"] .smile,
+.mx[data-state="walk"] .smile,
+.mx[data-state="look_sides"] .smile,
+.mx[data-state="eye_roll"] .smile,
+.mx[data-state="pray"] .smile,
+.mx[data-state="shh"] .smile,
+.mx[data-state="gaming"] .smile,
+.mx[data-state="phone"] .smile,
+.mx[data-state="investigate"] .smile,
+.mx[data-state="carry_books"] .smile,
+.mx[data-state="salute"] .smile,
+.mx[data-state="shy"] .smile,
+.mx[data-state="sweep"] .smile,
+.mx[data-state="paint"] .smile,
+.mx[data-state="hot"] .smile,
+.mx[data-state="cold"] .smile{display:block}
+
+/* Braços reais articulados no ombro: descansam naturalmente em repouso e agem conforme cada animação */
+.mx .armw{transform-box:fill-box;transform-origin:84% 88%;animation:armRestL 3.6s ease-in-out infinite}
+@keyframes armRestL{0%,100%{transform:rotate(-86deg)}50%{transform:rotate(-81deg)}}
+.mx .armr{transform-box:fill-box;transform-origin:22% 14%;animation:armRestR 3.6s ease-in-out infinite}
+@keyframes armRestR{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-4deg)}}
 
 /* Ouvindo / Pensando / Falando / Comemorando */
 .mx[data-state="listening"] .eyes{display:none}
@@ -552,11 +587,21 @@ label.lb{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:
 @keyframes ringp{0%,100%{opacity:.35;stroke-width:2}50%{opacity:1;stroke-width:5}}
 .mx[data-state="thinking"] .flat,.mx[data-state="thinking"] .think{display:block}
 .mx[data-state="thinking"] .shimmer{animation-duration:.9s}
+.mx[data-state="thinking"] .armw{animation:armThink 1.8s ease-in-out infinite alternate}
+@keyframes armThink{from{transform:rotate(-44deg)}to{transform:rotate(-56deg)}}
 .mx[data-state="speaking"] .speakwave{display:block}
+.mx[data-state="speaking"] .armw{animation:armGestureL .9s ease-in-out infinite alternate}
+.mx[data-state="speaking"] .armr{animation:armGestureR .9s ease-in-out infinite alternate}
+@keyframes armGestureL{from{transform:rotate(-68deg)}to{transform:rotate(-46deg)}}
+@keyframes armGestureR{from{transform:rotate(-8deg)}to{transform:rotate(-24deg)}}
 .mx[data-state="celebrate"] .happyeyes,.mx[data-state="celebrate"] .sparks,.mx[data-state="celebrate"] .bigsmile{display:block}
 .mx[data-state="celebrate"] .eyes{display:none}
 .mx[data-state="celebrate"] .float{animation:hop .5s ease-in-out infinite}
 @keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.mx[data-state="celebrate"] .armw{animation:cheerL .48s ease-in-out infinite alternate}
+.mx[data-state="celebrate"] .armr{animation:cheer .48s ease-in-out infinite alternate}
+@keyframes cheerL{from{transform:rotate(-6deg)}to{transform:rotate(24deg)}}
+@keyframes cheer{from{transform:rotate(-138deg)}to{transform:rotate(-164deg)}}
 
 /* Dormindo (30s inativo) */
 .mx[data-state="sleeping"] .eyes{display:none}
@@ -565,7 +610,9 @@ label.lb{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:
 @keyframes sleepBreathe{0%,100%{transform:translateY(2px) scaleY(1)}50%{transform:translateY(5px) scaleY(.98)}}
 .mx[data-state="sleeping"] .head{animation:sleepHead 4.4s ease-in-out infinite}
 @keyframes sleepHead{0%,100%{transform:rotate(4deg) translateY(3px)}50%{transform:rotate(7deg) translateY(6px)}}
-.mx[data-state="sleeping"] .shimmer,.mx[data-state="sleeping"] .armw{animation:none}
+.mx[data-state="sleeping"] .shimmer{animation:none}
+.mx[data-state="sleeping"] .armw{animation:none;transform:rotate(-94deg)}
+.mx[data-state="sleeping"] .armr{animation:none;transform:rotate(6deg)}
 .mx[data-state="sleeping"] .led{opacity:.25;animation:none}
 .mx .zz{transform-box:fill-box;transform-origin:center;animation:floatZ 2.6s ease-out infinite}
 @keyframes floatZ{0%{transform:translate(0,8px) scale(.5);opacity:0}25%{opacity:.95}100%{transform:translate(14px,-24px) scale(1.15);opacity:0}}
@@ -575,27 +622,27 @@ label.lb{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:
 .mx[data-state="doubt"] .doubteyes,.mx[data-state="doubt"] .doubtmouth,.mx[data-state="doubt"] .think{display:block}
 .mx[data-state="doubt"] .head{animation:doubtTilt 1.8s ease-in-out infinite alternate}
 @keyframes doubtTilt{0%{transform:rotate(-8deg)}100%{transform:rotate(-13deg)}}
+.mx[data-state="doubt"] .armw{animation:armThink 1.6s ease-in-out infinite alternate}
 
-/* Dar Oi */
+/* Dar Oi (levanta a mão e acena!) */
 .mx[data-state="hi"] .eyes{display:none}
 .mx[data-state="hi"] .happyeyes,.mx[data-state="hi"] .bigsmile{display:block}
 .mx[data-state="hi"] .float{animation:hop .65s ease-in-out infinite}
-.mx[data-state="hi"] .armw{animation:armbye .45s ease-in-out infinite}
+.mx[data-state="hi"] .armw{animation:armWaveUp .45s ease-in-out infinite alternate}
+@keyframes armWaveUp{0%{transform:rotate(-16deg)}100%{transform:rotate(24deg)}}
 
 /* Dar Tchau */
-.mx[data-state="bye"] .smile{display:block}
 .mx[data-state="bye"] .head{animation:byeTilt .9s ease-in-out infinite alternate}
 @keyframes byeTilt{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
-.mx[data-state="bye"] .armw{animation:armbye .5s ease-in-out infinite}
-@keyframes armbye{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(28deg)}}
+.mx[data-state="bye"] .armw{animation:armWaveUp .5s ease-in-out infinite alternate}
 
 /* Bater Palma */
 .mx[data-state="clap"] .eyes{display:none}
 .mx[data-state="clap"] .happyeyes,.mx[data-state="clap"] .bigsmile,.mx[data-state="clap"] .clapsfx,.mx[data-state="clap"] .sparks{display:block}
-.mx[data-state="clap"] .armw{animation:clapL .36s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:80% 90%}
-.mx[data-state="clap"] .armr{animation:clapR .36s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:20% 20%}
-@keyframes clapL{0%{transform:translate(18px,18px) rotate(48deg)}100%{transform:translate(28px,22px) rotate(68deg)}}
-@keyframes clapR{0%{transform:translate(-18px,6px) rotate(-42deg)}100%{transform:translate(-28px,10px) rotate(-64deg)}}
+.mx[data-state="clap"] .armw{animation:clapL .36s ease-in-out infinite alternate}
+.mx[data-state="clap"] .armr{animation:clapR .36s ease-in-out infinite alternate}
+@keyframes clapL{0%{transform:translate(14px,6px) rotate(-42deg)}100%{transform:translate(22px,8px) rotate(-28deg)}}
+@keyframes clapR{0%{transform:translate(-14px,4px) rotate(-48deg)}100%{transform:translate(-22px,6px) rotate(-66deg)}}
 .mx[data-state="clap"] .float{animation:hop .36s ease-in-out infinite}
 
 /* Piscar o olho (wink) */
@@ -605,6 +652,7 @@ label.lb{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:
 @keyframes winkR{0%,15%,85%,100%{transform:scaleY(1)}30%,70%{transform:scaleY(.1)}}
 .mx[data-state="wink"] .head{animation:winkHead 1.4s ease-in-out infinite}
 @keyframes winkHead{0%,100%{transform:rotate(0)}40%,65%{transform:rotate(7deg)}}
+.mx[data-state="wink"] .armw{animation:none;transform:rotate(-24deg)}
 
 /* Sorrir */
 .mx[data-state="smile"] .eyes{display:none}
@@ -616,7 +664,8 @@ label.lb{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:
 .mx[data-state="cry"] .sadeyes,.mx[data-state="cry"] .sadmouth{display:block}
 .mx[data-state="cry"] .head{animation:cryTremble .45s ease-in-out infinite alternate}
 @keyframes cryTremble{from{transform:translateY(2px) rotate(-2deg)}to{transform:translateY(4px) rotate(2deg)}}
-.mx[data-state="cry"] .armw{animation:none;transform:rotate(-8deg)}
+.mx[data-state="cry"] .armw{animation:none;transform:rotate(-96deg)}
+.mx[data-state="cry"] .armr{animation:none;transform:rotate(8deg)}
 .mx .tear{transform-box:fill-box;transform-origin:top;animation:tearDrop 1.1s ease-in infinite}
 @keyframes tearDrop{0%{transform:translateY(0) scale(.6);opacity:0}25%{opacity:1}100%{transform:translateY(18px) scale(1.05);opacity:0}}
 
@@ -625,6 +674,8 @@ label.lb{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:
 .mx[data-state="angry"] .angryeyes,.mx[data-state="angry"] .angrymouth,.mx[data-state="angry"] .angrysfx{display:block}
 .mx[data-state="angry"] .head{animation:angryShake .18s linear infinite}
 @keyframes angryShake{0%{transform:translate(-1.5px,0) rotate(-1.5deg)}50%{transform:translate(1.5px,-1px) rotate(1.5deg)}100%{transform:translate(-1.5px,0) rotate(-1.5deg)}}
+.mx[data-state="angry"] .armw{animation:angryShake .18s linear infinite;transform:rotate(-74deg)}
+.mx[data-state="angry"] .armr{animation:angryShake .18s linear infinite;transform:rotate(-14deg)}
 .mx[data-state="angry"] .ring{display:block;stroke:#ff4d6d;animation:ringp .5s ease-in-out infinite}
 .mx .ang-pop{transform-box:fill-box;transform-origin:center;animation:angPop .5s ease-in-out infinite alternate}
 @keyframes angPop{from{transform:scale(.85)}to{transform:scale(1.18)}}
@@ -637,32 +688,34 @@ label.lb{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:
 .mx-pair button{background:rgba(255,255,255,.03);border:2px solid transparent;border-radius:18px;padding:12px;color:var(--text);cursor:pointer;font:700 13px 'Space Grotesk';transition:border-color .2s,transform .16s}
 .mx-pair button.on{border-color:var(--neon);box-shadow:0 0 18px rgba(var(--neon-rgb),.28)}
 .mx-pair .pv{width:100%;aspect-ratio:1}
-.mx .armw{animation:armwave 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
-@keyframes armwave{0%,100%{transform:rotate(0)}50%{transform:rotate(14deg)}}
-.mx .armr{transform-box:fill-box;transform-origin:50% 0}
-.mx[data-state="celebrate"] .armr{animation:cheer .5s ease-in-out infinite alternate}
-@keyframes cheer{from{transform:rotate(-140deg)}to{transform:rotate(-165deg)}}
-.mx[data-state="celebrate"] .armw{animation-duration:.45s}
 
 /* Motor Ambiental & Contextual (Caruaru / Feriados / Relógio Biológico / Ações) */
 .mx .hotsfx,.mx .coldsfx,.mx .partysfx,.mx .ecosfx{display:none}
 
-/* Calor (>= 29°C): se abanando e suando */
+/* Calor (>= 29°C): mão real abana o leque */
 .mx[data-state="hot"] .hotsfx{display:block}
-.mx[data-state="hot"] .fan{transform-box:fill-box;transform-origin:22px 105px;animation:fanWave .38s ease-in-out infinite alternate}
-@keyframes fanWave{from{transform:rotate(-22deg)}to{transform:rotate(24deg)}}
+.mx[data-state="hot"] .armw{animation:fanArm .38s ease-in-out infinite alternate}
+@keyframes fanArm{from{transform:rotate(-34deg)}to{transform:rotate(-10deg)}}
+.mx[data-state="hot"] .fan{transform-box:fill-box;transform-origin:24px 104px;animation:fanWave .38s ease-in-out infinite alternate}
+@keyframes fanWave{from{transform:rotate(-20deg)}to{transform:rotate(22deg)}}
 .mx .sweat{animation:tearDrop 1.3s ease-in infinite}
 
-/* Frio (<= 20°C): tremendo de frio */
+/* Frio (<= 20°C): tremendo de frio com braços encolhidos */
 .mx[data-state="cold"] .coldsfx{display:block}
 .mx[data-state="cold"] .float{animation:shiver .14s linear infinite}
+.mx[data-state="cold"] .armw{animation:none;transform:rotate(-66deg) translateX(8px)}
+.mx[data-state="cold"] .armr{animation:none;transform:rotate(24deg) translateX(-8px)}
 @keyframes shiver{0%{transform:translate(-1.5px,0)}50%{transform:translate(1.5px,0)}100%{transform:translate(-1.5px,0)}}
 
-/* Espreguiçando (06h00 - 08h30) */
+/* Espreguiçando (06h00 - 08h30): ergue os dois braços para o alto */
 .mx[data-state="stretch"] .eyes{display:none}
 .mx[data-state="stretch"] .happyeyes,.mx[data-state="stretch"] .sleepmouth{display:block}
 .mx[data-state="stretch"] .float{animation:stretchBody 3.2s ease-in-out infinite}
+.mx[data-state="stretch"] .armw{animation:stretchArmL 3.2s ease-in-out infinite}
+.mx[data-state="stretch"] .armr{animation:stretchArmR 3.2s ease-in-out infinite}
 @keyframes stretchBody{0%,100%{transform:scaleY(1) translateY(0)}45%{transform:scaleY(1.07) scaleX(.95) translateY(-8px)}}
+@keyframes stretchArmL{0%,100%{transform:rotate(-78deg)}45%{transform:rotate(14deg)}}
+@keyframes stretchArmR{0%,100%{transform:rotate(0deg)}45%{transform:rotate(-156deg)}}
 
 /* Pós-almoço (12h00 - 13h30) */
 .mx[data-state="post_lunch"] .float{animation:floatY 5.2s ease-in-out infinite}
@@ -671,13 +724,16 @@ label.lb{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:
 /* Modo Economia de Energia + Sono (23h30 - 05h59) */
 .mx[data-state="eco_sleep"] .eyes{display:none}
 .mx[data-state="eco_sleep"] .sleepeyes,.mx[data-state="eco_sleep"] .sleepmouth,.mx[data-state="eco_sleep"] .sleepz,.mx[data-state="eco_sleep"] .ecosfx{display:block}
-.mx[data-state="eco_sleep"] .shimmer,.mx[data-state="eco_sleep"] .armw,.mx[data-state="eco_sleep"] .led{animation:none;opacity:.3}
+.mx[data-state="eco_sleep"] .shimmer,.mx[data-state="eco_sleep"] .led{animation:none;opacity:.3}
+.mx[data-state="eco_sleep"] .armw{animation:none;transform:rotate(-94deg)}
+.mx[data-state="eco_sleep"] .armr{animation:none;transform:rotate(6deg)}
 
 /* Modo Festa (Carnaval & São João de Caruaru) */
 .mx[data-state="party"] .eyes{display:none}
 .mx[data-state="party"] .happyeyes,.mx[data-state="party"] .bigsmile,.mx[data-state="party"] .partysfx,.mx[data-state="party"] .sparks{display:block}
 .mx[data-state="party"] .float{animation:danceHop .48s ease-in-out infinite}
-.mx[data-state="party"] .armw{animation:armbye .4s ease-in-out infinite}
+.mx[data-state="party"] .armw{animation:armWaveUp .4s ease-in-out infinite alternate}
+.mx[data-state="party"] .armr{animation:cheer .4s ease-in-out infinite alternate}
 @keyframes danceHop{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-11px) rotate(3deg)}}
 .mx .conf{animation:spark 1.6s ease-out infinite}
 
@@ -685,6 +741,7 @@ label.lb{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:
 .mx[data-state="celebrate_holiday"] .eyes{display:none}
 .mx[data-state="celebrate_holiday"] .happyeyes,.mx[data-state="celebrate_holiday"] .bigsmile,.mx[data-state="celebrate_holiday"] .partysfx{display:block}
 .mx[data-state="celebrate_holiday"] .float{animation:hop .6s ease-in-out infinite}
+.mx[data-state="celebrate_holiday"] .armw{animation:armWaveUp .5s ease-in-out infinite alternate}
 
 /* Postura Serena (Sexta-feira Santa / Finados) */
 .mx[data-state="serene"] .float{animation:floatY 5.5s ease-in-out infinite}
@@ -720,86 +777,214 @@ label.lb{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:
 .fwp-anim-btn.on{border-color:var(--neon);background:rgba(var(--neon-rgb),.16);color:var(--neon)}
 .fwp-anim-btn svg{flex-shrink:0;color:var(--neon)}
 
-/* Adereços SVG e estados das 40 animações */
+/* Adereços SVG e estados das 49 animações usando os próprios braços do mascote */
 .mx .prop{display:none}
 .mx[data-state="read_book"] .prop-book,.mx[data-state="read_book"] .gaze{display:block;animation:lookaround 1.1s ease-in-out infinite}
-.mx[data-state="write_note"] .prop-note,.mx[data-state="write_note"] .armr{display:block;animation:writeMove .35s ease-in-out infinite alternate}
-@keyframes writeMove{from{transform:rotate(-18deg) translateX(-3px)}to{transform:rotate(-8deg) translateX(3px)}}
-.mx[data-state="type_pc"] .prop-pc,.mx[data-state="type_pc"] .armw,.mx[data-state="type_pc"] .armr{display:block;animation:typeArms .22s ease-in-out infinite alternate}
-@keyframes typeArms{from{transform:translateY(-2px)}to{transform:translateY(2px)}}
-.mx[data-state="scratch_head"] .think,.mx[data-state="scratch_head"] .armw{display:block;animation:scratchHead .4s ease-in-out infinite alternate}
-@keyframes scratchHead{from{transform:rotate(-115deg)}to{transform:rotate(-132deg)}}
+.mx[data-state="read_book"] .armw{animation:none;transform:rotate(-56deg) translate(6px,2px)}
+.mx[data-state="read_book"] .armr{animation:none;transform:rotate(32deg) translate(-6px,2px)}
+
+.mx[data-state="write_note"] .prop-note{display:block}
+.mx[data-state="write_note"] .armw{animation:none;transform:rotate(-56deg) translate(4px,2px)}
+.mx[data-state="write_note"] .armr{animation:writeArmR .35s ease-in-out infinite alternate}
+@keyframes writeArmR{from{transform:rotate(24deg) translate(-4px,-2px)}to{transform:rotate(36deg) translate(-8px,2px)}}
+
+.mx[data-state="type_pc"] .prop-pc{display:block}
+.mx[data-state="type_pc"] .armw{animation:typeArmL .2s ease-in-out infinite alternate}
+.mx[data-state="type_pc"] .armr{animation:typeArmR .2s ease-in-out infinite alternate}
+@keyframes typeArmL{from{transform:rotate(-58deg) translateY(-2px)}to{transform:rotate(-52deg) translateY(2px)}}
+@keyframes typeArmR{from{transform:rotate(28deg) translateY(2px)}to{transform:rotate(22deg) translateY(-2px)}}
+
+.mx[data-state="scratch_head"] .think{display:block}
+.mx[data-state="scratch_head"] .armw{animation:scratchHead .42s ease-in-out infinite alternate}
+@keyframes scratchHead{from{transform:rotate(14deg)}to{transform:rotate(26deg)}}
+
 .mx[data-state="idea"] .prop-bulb,.mx[data-state="idea"] .happyeyes,.mx[data-state="idea"] .bigsmile,.mx[data-state="idea"] .sparks{display:block}
 .mx[data-state="idea"] .eyes{display:none}
 .mx[data-state="idea"] .float{animation:hop .6s ease-in-out infinite}
+.mx[data-state="idea"] .armw{animation:none;transform:rotate(8deg)}
+
 .mx[data-state="dance"] .happyeyes,.mx[data-state="dance"] .bigsmile,.mx[data-state="dance"] .partysfx{display:block}
 .mx[data-state="dance"] .eyes{display:none}
 .mx[data-state="dance"] .float{animation:danceGroove .45s ease-in-out infinite}
-.mx[data-state="dance"] .armw{animation:armbye .35s ease-in-out infinite}
+.mx[data-state="dance"] .armw{animation:armWaveUp .35s ease-in-out infinite alternate}
 .mx[data-state="dance"] .armr{animation:cheer .35s ease-in-out infinite alternate}
 @keyframes danceGroove{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-10px) rotate(6deg)}}
+
 .mx[data-state="run_place"] .float{animation:runBounce .26s ease-in-out infinite}
-.mx[data-state="run_place"] .armw{animation:armbye .26s ease-in-out infinite}
-.mx[data-state="run_place"] .armr{animation:armbye .26s ease-in-out infinite reverse}
+.mx[data-state="run_place"] .armw{animation:runArmL .26s ease-in-out infinite alternate}
+.mx[data-state="run_place"] .armr{animation:runArmR .26s ease-in-out infinite alternate}
 @keyframes runBounce{0%,100%{transform:translateY(0) rotate(5deg)}50%{transform:translateY(-9px) rotate(8deg)}}
+@keyframes runArmL{from{transform:rotate(-52deg)}to{transform:rotate(-108deg)}}
+@keyframes runArmR{from{transform:rotate(-32deg)}to{transform:rotate(28deg)}}
+
 .mx[data-state="walk"] .float{animation:walkStep .65s ease-in-out infinite}
+.mx[data-state="walk"] .armw{animation:walkArmL .65s ease-in-out infinite alternate}
+.mx[data-state="walk"] .armr{animation:walkArmR .65s ease-in-out infinite alternate}
 @keyframes walkStep{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
+@keyframes walkArmL{from{transform:rotate(-72deg)}to{transform:rotate(-98deg)}}
+@keyframes walkArmR{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+
 .mx[data-state="look_sides"] .gaze{animation:lookSides 1.3s ease-in-out infinite}
 @keyframes lookSides{0%,100%{transform:translateX(-8px)}50%{transform:translateX(8px)}}
+
 .mx[data-state="eye_roll"] .gaze{animation:eyeRoll 1.4s ease-in-out infinite}
 @keyframes eyeRoll{0%{transform:translate(0,0)}35%{transform:translate(-5px,-6px)}70%{transform:translate(5px,-6px)}100%{transform:translate(0,0)}}
+
 .mx[data-state="yawn"] .sleepeyes,.mx[data-state="yawn"] .bigsmile,.mx[data-state="yawn"] .sleepz{display:block}
 .mx[data-state="yawn"] .eyes{display:none}
 .mx[data-state="yawn"] .head{animation:tilt 2s ease-in-out infinite}
+.mx[data-state="yawn"] .armw{animation:none;transform:rotate(-44deg) translate(8px,-2px)}
+
+/* Sinal de Positivo e Negativo usando o próprio braço esquerdo do personagem */
 .mx[data-state="thumbs_up"] .prop-thumb-up,.mx[data-state="thumbs_up"] .happyeyes,.mx[data-state="thumbs_up"] .bigsmile{display:block}
 .mx[data-state="thumbs_up"] .eyes{display:none}
+.mx[data-state="thumbs_up"] .armw{animation:thumbArmUp .9s ease-in-out infinite alternate}
+@keyframes thumbArmUp{from{transform:rotate(-24deg)}to{transform:rotate(-16deg)}}
+
 .mx[data-state="thumbs_down"] .prop-thumb-down,.mx[data-state="thumbs_down"] .sadmouth{display:block}
+.mx[data-state="thumbs_down"] .armw{animation:thumbArmDown .9s ease-in-out infinite alternate}
+@keyframes thumbArmDown{from{transform:rotate(-42deg)}to{transform:rotate(-34deg)}}
+
+/* Mostrar músculos: usa os dois braços próprios flexionados */
 .mx[data-state="flex"] .prop-flex,.mx[data-state="flex"] .bigsmile{display:block}
 .mx[data-state="flex"] .float{animation:hop .7s ease-in-out infinite}
-.mx[data-state="pray"] .prop-pray,.mx[data-state="pray"] .sleepeyes,.mx[data-state="pray"] .smile{display:block}
+.mx[data-state="flex"] .armw{animation:flexArmL .7s ease-in-out infinite alternate}
+.mx[data-state="flex"] .armr{animation:flexArmR .7s ease-in-out infinite alternate}
+@keyframes flexArmL{from{transform:rotate(-12deg)}to{transform:rotate(6deg)}}
+@keyframes flexArmR{from{transform:rotate(-128deg)}to{transform:rotate(-146deg)}}
+
+/* Oração: junta os dois braços próprios no peito */
+.mx[data-state="pray"] .prop-pray,.mx[data-state="pray"] .sleepeyes{display:block}
 .mx[data-state="pray"] .eyes{display:none}
 .mx[data-state="pray"] .float{animation:floatY 4s ease-in-out infinite}
-.mx[data-state="shh"] .prop-shh,.mx[data-state="shh"] .smile{display:block}
+.mx[data-state="pray"] .armw{animation:none;transform:rotate(-50deg) translate(12px,2px)}
+.mx[data-state="pray"] .armr{animation:none;transform:rotate(38deg) translate(-12px,2px)}
+
+/* Silêncio (shh): leva a própria mão esquerda até a boca */
+.mx[data-state="shh"] .prop-shh{display:block}
+.mx[data-state="shh"] .armw{animation:none;transform:rotate(-32deg) translate(16px,-6px)}
+
+/* Reverência */
 .mx[data-state="bow"] .head{animation:bowHead 1.4s ease-in-out infinite alternate}
 .mx[data-state="bow"] .happyeyes,.mx[data-state="bow"] .bigsmile{display:block}
 .mx[data-state="bow"] .eyes{display:none}
+.mx[data-state="bow"] .armw{animation:none;transform:rotate(-68deg) translate(6px,4px)}
+.mx[data-state="bow"] .armr{animation:none;transform:rotate(26deg) translate(-6px,4px)}
 @keyframes bowHead{from{transform:translateY(0) rotate(0)}to{transform:translateY(14px) rotate(14deg)}}
+
+/* Aperto de mão: estende o próprio braço direito à frente e balança */
 .mx[data-state="handshake"] .prop-shake,.mx[data-state="handshake"] .happyeyes,.mx[data-state="handshake"] .bigsmile{display:block}
 .mx[data-state="handshake"] .eyes{display:none}
+.mx[data-state="handshake"] .armr{animation:shakeArmR .45s ease-in-out infinite alternate}
+@keyframes shakeArmR{from{transform:rotate(-34deg)}to{transform:rotate(-52deg)}}
+
+/* Coração com as mãos: aproxima os dois braços próprios no peito */
 .mx[data-state="heart_hands"] .prop-heart,.mx[data-state="heart_hands"] .happyeyes,.mx[data-state="heart_hands"] .bigsmile{display:block}
 .mx[data-state="heart_hands"] .eyes{display:none}
+.mx[data-state="heart_hands"] .armw{animation:none;transform:rotate(-48deg) translate(10px,0)}
+.mx[data-state="heart_hands"] .armr{animation:none;transform:rotate(36deg) translate(-10px,0)}
+
+/* Videogame: segura o controle com as duas mãos */
 .mx[data-state="gaming"] .prop-gamepad,.mx[data-state="gaming"] .gaze{display:block;animation:lookaround .5s ease-in-out infinite}
+.mx[data-state="gaming"] .armw{animation:gameArmL .25s ease-in-out infinite alternate}
+.mx[data-state="gaming"] .armr{animation:gameArmR .25s ease-in-out infinite alternate}
+@keyframes gameArmL{from{transform:rotate(-56deg) translate(6px,0)}to{transform:rotate(-52deg) translate(6px,-2px)}}
+@keyframes gameArmR{from{transform:rotate(28deg) translate(-6px,-2px)}to{transform:rotate(32deg) translate(-6px,0)}}
+
+/* Celular: segura o celular com os braços */
 .mx[data-state="phone"] .prop-phone,.mx[data-state="phone"] .gaze{display:block;animation:lookaround .8s ease-in-out infinite}
+.mx[data-state="phone"] .armw{animation:none;transform:rotate(-52deg) translate(10px,0)}
+.mx[data-state="phone"] .armr{animation:none;transform:rotate(30deg) translate(-8px,0)}
+
+/* Investigar com lupa: braço direito segura a lupa */
 .mx[data-state="investigate"] .prop-loupe,.mx[data-state="investigate"] .gaze{display:block;animation:lookSides 1.2s ease-in-out infinite}
+.mx[data-state="investigate"] .armr{animation:loupeArmR 1.2s ease-in-out infinite alternate}
+@keyframes loupeArmR{from{transform:rotate(-46deg)}to{transform:rotate(-62deg)}}
+
+/* Carregar livros: segura a pilha com os dois braços */
 .mx[data-state="carry_books"] .prop-stack{display:block}
 .mx[data-state="carry_books"] .float{animation:walkStep .7s ease-in-out infinite}
+.mx[data-state="carry_books"] .armw{animation:none;transform:rotate(-58deg) translate(6px,4px)}
+.mx[data-state="carry_books"] .armr{animation:none;transform:rotate(32deg) translate(-6px,4px)}
+
+/* Formado */
 .mx[data-state="graduated"] .prop-cap,.mx[data-state="graduated"] .happyeyes,.mx[data-state="graduated"] .bigsmile,.mx[data-state="graduated"] .partysfx{display:block}
 .mx[data-state="graduated"] .eyes{display:none}
 .mx[data-state="graduated"] .float{animation:hop .55s ease-in-out infinite}
+.mx[data-state="graduated"] .armw{animation:armWaveUp .45s ease-in-out infinite alternate}
+
+/* Óculos escuros */
 .mx[data-state="cool_shades"] .prop-shades,.mx[data-state="cool_shades"] .bigsmile{display:block}
+.mx[data-state="cool_shades"] .armw{animation:none;transform:rotate(-38deg)}
+
+/* Assustado */
 .mx[data-state="scared"] .prop-scared,.mx[data-state="scared"] .sadmouth{display:block}
 .mx[data-state="scared"] .float{animation:shiver .12s linear infinite}
+.mx[data-state="scared"] .armw{animation:none;transform:rotate(-16deg)}
+.mx[data-state="scared"] .armr{animation:none;transform:rotate(-122deg)}
+
+/* Impaciente */
 .mx[data-state="impatient"] .flat,.mx[data-state="impatient"] .head{display:block;animation:impatientTap .35s ease-in-out infinite alternate}
+.mx[data-state="impatient"] .armw{animation:none;transform:rotate(-66deg) translate(6px,2px)}
+.mx[data-state="impatient"] .armr{animation:none;transform:rotate(26deg) translate(-6px,2px)}
 @keyframes impatientTap{from{transform:translateY(0)}to{transform:translateY(-4px)}}
-.mx[data-state="shrug"] .doubtmouth,.mx[data-state="shrug"] .armw,.mx[data-state="shrug"] .armr{display:block;animation:shrugArms .9s ease-in-out infinite alternate}
-@keyframes shrugArms{from{transform:translateY(0) rotate(-18deg)}to{transform:translateY(-8px) rotate(-32deg)}}
-.mx[data-state="salute"] .prop-salute,.mx[data-state="salute"] .smile{display:block}
-.mx[data-state="shy"] .prop-shy,.mx[data-state="shy"] .happyeyes{display:block}
+
+/* Dar de ombros: ergue ambos os braços próprios para os lados */
+.mx[data-state="shrug"] .doubtmouth{display:block}
+.mx[data-state="shrug"] .armw{animation:shrugArmL .9s ease-in-out infinite alternate}
+.mx[data-state="shrug"] .armr{animation:shrugArmR .9s ease-in-out infinite alternate}
+@keyframes shrugArmL{from{transform:rotate(-42deg)}to{transform:rotate(-22deg)}}
+@keyframes shrugArmR{from{transform:rotate(-32deg)}to{transform:rotate(-54deg)}}
+
+/* Continência: usa o próprio braço direito levado à testa */
+.mx[data-state="salute"] .armr{animation:none;transform:rotate(-144deg) translate(-4px,4px)}
+
+/* Tímido: usa os dois próprios braços para cobrir parcialmente o rosto */
+.mx[data-state="shy"] .happyeyes{display:block}
 .mx[data-state="shy"] .eyes{display:none}
+.mx[data-state="shy"] .armw{animation:none;transform:rotate(-16deg) translate(16px,-12px)}
+.mx[data-state="shy"] .armr{animation:none;transform:rotate(-126deg) translate(-14px,-10px)}
+
+/* Confetes */
 .mx[data-state="confetti"] .happyeyes,.mx[data-state="confetti"] .bigsmile,.mx[data-state="confetti"] .partysfx,.mx[data-state="confetti"] .sparks{display:block}
 .mx[data-state="confetti"] .eyes{display:none}
 .mx[data-state="confetti"] .float{animation:hop .48s ease-in-out infinite}
+.mx[data-state="confetti"] .armw{animation:armWaveUp .42s ease-in-out infinite alternate}
+.mx[data-state="confetti"] .armr{animation:cheer .42s ease-in-out infinite alternate}
+
+/* Bateria fraca */
 .mx[data-state="low_battery"] .prop-lowbat,.mx[data-state="low_battery"] .sleepeyes,.mx[data-state="low_battery"] .sadmouth{display:block}
 .mx[data-state="low_battery"] .eyes{display:none}
 .mx[data-state="low_battery"] .float{animation:lowBatDroop 2.2s ease-in-out infinite}
+.mx[data-state="low_battery"] .armw{animation:none;transform:rotate(-98deg)}
+.mx[data-state="low_battery"] .armr{animation:none;transform:rotate(10deg)}
 @keyframes lowBatDroop{0%,100%{transform:translateY(6px) rotate(-8deg)}50%{transform:translateY(14px) rotate(-14deg)}}
+
+/* Recarregar energia */
 .mx[data-state="recharge"] .prop-bolt,.mx[data-state="recharge"] .happyeyes,.mx[data-state="recharge"] .bigsmile,.mx[data-state="recharge"] .sparks{display:block}
 .mx[data-state="recharge"] .eyes{display:none}
 .mx[data-state="recharge"] .float{animation:hop .42s ease-in-out infinite}
-.mx[data-state="sweep"] .prop-broom{display:block;transform-box:fill-box;transform-origin:100px 130px;animation:sweepMove .55s ease-in-out infinite alternate}
-@keyframes sweepMove{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}
-.mx[data-state="paint"] .prop-paint,.mx[data-state="paint"] .armw{display:block;animation:writeMove .4s ease-in-out infinite alternate}
-.mx[data-state="present"] .prop-mic,.mx[data-state="present"] .speakwave,.mx[data-state="present"] .armw{display:block;animation:armbye .6s ease-in-out infinite}
+.mx[data-state="recharge"] .armw{animation:cheerL .4s ease-in-out infinite alternate}
+.mx[data-state="recharge"] .armr{animation:cheer .4s ease-in-out infinite alternate}
+
+/* Varrer o chão: os dois braços próprios seguram e movem o cabo da vassoura sincronizados */
+.mx[data-state="sweep"] .prop-broom{display:block;transform-box:fill-box;transform-origin:112px 118px;animation:sweepMove .55s ease-in-out infinite alternate}
+.mx[data-state="sweep"] .armw{animation:sweepArmL .55s ease-in-out infinite alternate}
+.mx[data-state="sweep"] .armr{animation:sweepArmR .55s ease-in-out infinite alternate}
+@keyframes sweepMove{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+@keyframes sweepArmL{from{transform:rotate(-58deg) translate(8px,-2px)}to{transform:rotate(-42deg) translate(14px,2px)}}
+@keyframes sweepArmR{from{transform:rotate(18deg) translate(-8px,0)}to{transform:rotate(36deg) translate(-2px,4px)}}
+
+/* Pintar: braço esquerdo segura a paleta e braço direito movimenta o pincel */
+.mx[data-state="paint"] .prop-paint{display:block}
+.mx[data-state="paint"] .armw{animation:none;transform:rotate(-54deg) translate(2px,4px)}
+.mx[data-state="paint"] .armr{animation:paintArmR .4s ease-in-out infinite alternate}
+@keyframes paintArmR{from{transform:rotate(-28deg)}to{transform:rotate(-48deg)}}
+
+/* Apresentar: braço direito segura o microfone e braço esquerdo gesticula */
+.mx[data-state="present"] .prop-mic,.mx[data-state="present"] .speakwave{display:block}
+.mx[data-state="present"] .armw{animation:armGestureL .65s ease-in-out infinite alternate}
+.mx[data-state="present"] .armr{animation:none;transform:rotate(-32deg)}
 
 /* Feriados & Guia */
 .cal .d.hol-n{color:#ffc857}
@@ -1102,7 +1287,7 @@ body.idle-frozen .mx .float{
 <script>
 'use strict';
 /* ===================== CORE ===================== */
-const APP_VERSION='6.0.0';
+const APP_VERSION='7.2.0';
 const KEY='nexus_os_v2';
 const CLOUD_CFG_KEY='nexus_os_cloud_cfg_v1';
 const NOTIF_META_KEY='nexus_os_notif_meta_v1';
@@ -1628,30 +1813,27 @@ function propsSet(u,A,G){
     <path d="M100 -16 V-11 M74 6 H79 M121 6 H126 M81 -9 L85 -5 M119 -9 L115 -5" stroke="#ffe066" stroke-width="2.2" stroke-linecap="round"/>
   </g>
   <g class="prop prop-thumb-up" filter="url(#${u}gl)">
-    <rect x="144" y="114" width="22" height="22" rx="6" fill="${A}"/>
-    <path d="M150 114 V98 C150 93 158 93 158 98 V114" fill="${A}"/>
+    <path d="M36 96 V82 C36 77 44 77 44 82 V96 Z" fill="${A}"/>
+    <circle cx="40" cy="74" r="2.2" fill="${G}"/>
   </g>
   <g class="prop prop-thumb-down" filter="url(#${u}gl)">
-    <rect x="144" y="108" width="22" height="22" rx="6" fill="#ff5d8f"/>
-    <path d="M150 130 V146 C150 151 158 151 158 146 V130" fill="#ff5d8f"/>
+    <path d="M22 118 V132 C22 137 30 137 30 132 V118 Z" fill="#ff5d8f"/>
   </g>
   <g class="prop prop-flex" filter="url(#${u}gl)">
-    <path d="M44 146 C22 146 14 126 24 106 C30 96 42 100 40 112 C48 110 54 122 48 134" fill="none" stroke="${A}" stroke-width="8" stroke-linecap="round"/>
-    <path d="M156 146 C178 146 186 126 176 106 C170 96 158 100 160 112 C152 110 146 122 152 134" fill="none" stroke="${A}" stroke-width="8" stroke-linecap="round"/>
+    <path d="M26 94 Q34 86 42 94" fill="none" stroke="${G}" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M158 94 Q166 86 174 94" fill="none" stroke="${G}" stroke-width="2.4" stroke-linecap="round"/>
   </g>
   <g class="prop prop-pray" filter="url(#${u}gl)">
-    <path d="M90 158 L100 124 L110 158 Z" fill="${A}" opacity=".9"/>
-    <path d="M100 124 V158" stroke="#081218" stroke-width="2"/>
+    <path d="M100 112 V120 M92 115 L95 122 M108 115 L105 122" stroke="${G}" stroke-width="2.2" stroke-linecap="round"/>
   </g>
   <g class="prop prop-shh" filter="url(#${u}gl)">
-    <rect x="96" y="88" width="8" height="32" rx="4" fill="${A}"/>
+    <path d="M74 96 Q68 100 74 104 M126 96 Q132 100 126 104" fill="none" stroke="${G}" stroke-width="2" stroke-linecap="round"/>
   </g>
   <g class="prop prop-shake" filter="url(#${u}gl)">
-    <rect x="76" y="142" width="48" height="24" rx="10" fill="${A}"/>
-    <path d="M84 148 H116 M84 155 H116 M84 162 H110" stroke="#081218" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M168 148 Q174 156 168 164 M174 144 Q182 156 174 168" fill="none" stroke="${G}" stroke-width="2.2" stroke-linecap="round"/>
   </g>
   <g class="prop prop-heart" filter="url(#${u}gl)">
-    <path d="M100 168 C82 154 74 142 84 134 C91 129 97 134 100 140 C103 134 109 129 116 134 C126 142 118 154 100 168Z" fill="#ff4d8d" stroke="#fff" stroke-width="1.6"/>
+    <path d="M100 162 C84 149 77 138 86 131 C92 126 97 131 100 136 C103 131 108 126 114 131 C123 138 116 149 100 162Z" fill="#ff4d8d" stroke="#fff" stroke-width="1.6"/>
   </g>
   <g class="prop prop-gamepad" filter="url(#${u}gl)">
     <rect x="64" y="144" width="72" height="30" rx="14" fill="#13222b" stroke="${A}" stroke-width="2.4"/>
@@ -1663,8 +1845,8 @@ function propsSet(u,A,G){
     <rect x="87" y="139" width="26" height="38" rx="3" fill="${A}" opacity=".25"/>
   </g>
   <g class="prop prop-loupe" filter="url(#${u}gl)">
-    <circle cx="122" cy="82" r="22" fill="rgba(255,255,255,.08)" stroke="${A}" stroke-width="3.6"/>
-    <path d="M138 98 L158 118" stroke="${G}" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="124" cy="88" r="21" fill="rgba(255,255,255,.08)" stroke="${A}" stroke-width="3.6"/>
+    <path d="M139 103 L156 126" stroke="${G}" stroke-width="5" stroke-linecap="round"/>
   </g>
   <g class="prop prop-stack" filter="url(#${u}gl)">
     <rect x="62" y="138" width="76" height="12" rx="4" fill="#18303d" stroke="${A}" stroke-width="2"/>
@@ -1683,13 +1865,6 @@ function propsSet(u,A,G){
     <circle cx="78" cy="73" r="11" fill="#fff"/><circle cx="78" cy="73" r="4" fill="#081018"/>
     <circle cx="122" cy="73" r="11" fill="#fff"/><circle cx="122" cy="73" r="4" fill="#081018"/>
   </g>
-  <g class="prop prop-salute" filter="url(#${u}gl)">
-    <path d="M156 130 L144 62 L128 60" fill="none" stroke="${A}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-  </g>
-  <g class="prop prop-shy" filter="url(#${u}gl)">
-    <rect x="58" y="64" width="34" height="32" rx="12" fill="${A}" opacity=".9"/>
-    <rect x="108" y="64" width="34" height="32" rx="12" fill="${A}" opacity=".9"/>
-  </g>
   <g class="prop prop-lowbat" filter="url(#${u}gl)">
     <rect x="82" y="4" width="36" height="16" rx="4" fill="#180a10" stroke="#ff4d6d" stroke-width="2.2"/>
     <rect x="118" y="8" width="4" height="8" rx="1.5" fill="#ff4d6d"/>
@@ -1699,20 +1874,19 @@ function propsSet(u,A,G){
     <polygon points="104,-4 86,20 100,20 94,40 116,14 102,14" fill="#ffe066" stroke="#fff" stroke-width="1.4"/>
   </g>
   <g class="prop prop-broom" filter="url(#${u}gl)">
-    <path d="M126 96 L84 176" stroke="${G}" stroke-width="4.5" stroke-linecap="round"/>
-    <path d="M70 172 L96 182 L90 196 L62 186 Z" fill="#ffd166"/>
+    <path d="M126 106 L82 180" stroke="${G}" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M68 176 L94 186 L88 200 L60 190 Z" fill="#ffd166"/>
   </g>
   <g class="prop prop-paint" filter="url(#${u}gl)">
-    <ellipse cx="74" cy="162" rx="20" ry="13" fill="#1a2632" stroke="${A}" stroke-width="2"/>
-    <circle cx="67" cy="159" r="3" fill="#ff4d6d"/><circle cx="77" cy="156" r="3" fill="#ffd166"/><circle cx="83" cy="164" r="3" fill="${A}"/>
-    <path d="M112 168 L138 142" stroke="${G}" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="64" cy="160" rx="20" ry="13" fill="#1a2632" stroke="${A}" stroke-width="2"/>
+    <circle cx="57" cy="157" r="3" fill="#ff4d6d"/><circle cx="67" cy="154" r="3" fill="#ffd166"/><circle cx="73" cy="162" r="3" fill="${A}"/>
+    <path d="M124 148 L154 118" stroke="${G}" stroke-width="4" stroke-linecap="round"/>
   </g>
   <g class="prop prop-mic" filter="url(#${u}gl)">
-    <rect x="122" y="114" width="12" height="18" rx="6" fill="${A}"/>
-    <path d="M128 132 V156" stroke="#cbd5e1" stroke-width="3.6" stroke-linecap="round"/>
+    <rect x="128" y="108" width="12" height="18" rx="6" fill="${A}"/>
+    <path d="M134 126 V150" stroke="#cbd5e1" stroke-width="3.6" stroke-linecap="round"/>
   </g>`;
 }
-
 function headBase(u,A,c,smile){
   return `<g>
     <path d="M40 68 C31 68 28 84 36 92 C40 96 44 93 45 86 Z" fill="url(#${u}sh)" stroke="#b8c5ce" stroke-width=".8"/>
@@ -2291,7 +2465,7 @@ function addMemory(f){
 function stopSpeak(){
   speaking=false;
   try{if('speechSynthesis' in window)speechSynthesis.cancel()}catch(e){}
-  setState('idle');
+  setState(resolveAmbientState());
 }
 const VOICE_PRESETS=[
   {id:0,name:'Voz 1 · Natural',rate:1.12,pitch:1.00},
@@ -2432,7 +2606,7 @@ function buildBriefing(){
   const nextEv=S.events.filter(e=>e.date>=t).sort((a,b)=>a.date.localeCompare(b.date))[0];
   return `Resumo do dia:\n• Saldo atual: ${brl(inn-out,true)}\n• Lembretes pendentes: ${pendRem}\n• Hábitos hoje: ${habDone}/${S.habits.length}\n• Próximo evento: ${nextEv?(nextEv.title+' em '+fmtDate(nextEv.date)):'nenhum agendado'}.`;
 }
-function buildAIContext(){
+function buildAIContext(userQuery){
   const t=todayStr(),cm=t.slice(0,7);
   const inn=S.tx.filter(x=>x.type==='in').reduce((a,x)=>a+x.amt,0);
   const out=S.tx.filter(x=>x.type==='out').reduce((a,x)=>a+x.amt,0);
@@ -2440,17 +2614,30 @@ function buildAIContext(){
   S.tx.filter(x=>x.type==='out'&&x.date.slice(0,7)===cm).forEach(x=>{catOut[x.cat]=(catOut[x.cat]||0)+x.amt});
   const fixTot=S.fixed.reduce((a,f)=>a+f.amt,0);
   const goalsTxt=S.goals.map(g=>`${g.name}: R$${g.saved.toFixed(2)}/R$${g.target.toFixed(2)}`).join('; ')||'nenhuma';
-  const evsTxt=S.events.filter(e=>e.date>=t).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,8).map(e=>`${fmtDate(e.date)} ${e.time||''} - ${e.title} (${e.cat})`).join('; ')||'nenhum';
-  const remTxt=S.reminders.filter(r=>!r.done).slice(0,8).map(r=>`${r.text} (${fmtDate(r.when)} ${r.when.slice(11,16)})`).join('; ')||'nenhum';
-  const habTxt=S.habits.map(h=>`${h.name} (ofensiva ${streak(h)}d)`).join('; ')||'nenhum';
+  const evsTxt=S.events.filter(e=>e.date>=t).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,10).map(e=>`${fmtDate(e.date)} ${e.time||''} - ${e.title} (${e.cat}${e.prio&&e.prio!=='normal'?', '+e.prio:''})`).join('; ')||'nenhum';
+  const remTxt=S.reminders.filter(r=>!r.done).slice(0,10).map(r=>`${r.text} (${fmtDate(r.when)} ${r.when.slice(11,16)})`).join('; ')||'nenhum';
+  const habTxt=S.habits.map(h=>`${h.name} (ofensiva ${streak(h)}d, hoje:${(h.days||[]).indexOf(t)>=0?'feito':'pendente'})`).join('; ')||'nenhum';
 
   const publicMems=S.brain.filter(m=>!m.secret);
   const coreMems=publicMems.filter(m=>m.pinned||String(m.id).startsWith('sys_mem_'));
-  const userMems=publicMems.filter(m=>!m.pinned&&!String(m.id).startsWith('sys_mem_')).slice(0,12);
-  const coreTxt=coreMems.map(m=>`### ${m.title}\n${m.body}`).join('\n\n');
-  const userTxt=userMems.map(m=>`[${m.cat}] ${m.title}: ${(m.body||'').slice(0,180)}`).join(' | ')||'nenhuma';
+  const nonCore=publicMems.filter(m=>!m.pinned&&!String(m.id).startsWith('sys_mem_'));
+  const qKeys=userQuery?keywords(userQuery):[];
+  const scored=nonCore.map((m,idx)=>{
+    let sc=Math.max(0,12-idx);
+    if(qKeys.length){
+      const hay=norm(m.title+' '+m.body+' '+(m.tags||[]).join(' ')+' '+m.cat);
+      qKeys.forEach(k=>{if(hay.includes(k))sc+=25});
+    }
+    return {m,sc};
+  }).sort((a,b)=>b.sc-a.sc).slice(0,14).map(x=>x.m);
 
-  return `Data de hoje: ${fmtDate(t)}.
+  const coreTxt=coreMems.map(m=>`### ${m.title}
+${m.body}`).join('
+
+');
+  const userTxt=scored.map(m=>`[${m.cat}] ${m.title}: ${(m.body||'').slice(0,220)}`).join(' | ')||'nenhuma';
+
+  return `Data de hoje: ${fmtDate(t)} (${WD[new Date().getDay()]}).
 Finanças: Saldo R$${(inn-out).toFixed(2)} | Entradas R$${inn.toFixed(2)} | Saídas R$${out.toFixed(2)} | Contas fixas mensais R$${fixTot.toFixed(2)} | Gastos do mês por categoria: ${JSON.stringify(catOut)} | Metas: ${goalsTxt}.
 Próximos eventos: ${evsTxt}.
 Lembretes pendentes: ${remTxt}.
@@ -2461,7 +2648,7 @@ Orçamentos: ${JSON.stringify(S.budgets||{})}.
 MEMÓRIAS E DIRETRIZES PERMANENTES DO USUÁRIO:
 ${coreTxt}
 
-OUTRAS MEMÓRIAS DO CÉREBRO:
+MEMÓRIAS RELEVANTES DO CÉREBRO:
 ${userTxt}`;
 }
 /* ===================== TOOLS & IA AVANÇADA (ULTRA-RÁPIDA & CONTROLE TOTAL) ===================== */
@@ -2523,8 +2710,9 @@ const AI_TOOLS=[
       parameters:{
         type:'object',
         properties:{
-          acao:{type:'string',enum:['criar','excluir','abrir_data']},
-          titulo:{type:'string'},
+          acao:{type:'string',enum:['criar','editar','excluir','abrir_data']},
+          titulo:{type:'string',description:'Título atual do evento (ou título a criar)'},
+          novo_titulo:{type:'string',description:'Novo título ao editar um evento'},
           data:{type:'string',description:'Data YYYY-MM-DD (ano padrão 2027)'},
           hora:{type:'string',description:'Hora HH:MM (ex: 14:30)'},
           categoria:{type:'string',enum:['Pessoal','Trabalho','Reunião','Saúde','Financeiro','Outro']},
@@ -2620,12 +2808,12 @@ const AI_TOOLS=[
     type:'function',
     function:{
       name:'controlar_sistema_e_aparencia',
-      description:'Altera configurações do NEXUS OS: trocar mascote (nexus/bibi), renomear mascote, mudar tema neon, ativar/silenciar voz, ocultar/mostrar valores financeiros, ativar modo celular inativo, bloquear app por PIN, sincronizar nuvem, exportar extrato CSV/cérebro ou limpar chat.',
+      description:'Altera configurações do NEXUS OS: trocar mascote (nexus/bibi), renomear mascote, executar animação/gesto no mascote, mudar tema neon, ativar/silenciar voz, ocultar/mostrar valores financeiros, ativar modo celular inativo, bloquear app por PIN, sincronizar nuvem, exportar extrato CSV/cérebro ou limpar chat.',
       parameters:{
         type:'object',
         properties:{
-          acao:{type:'string',enum:['trocar_mascote','definir_mascote_nexus','definir_mascote_bibi','renomear_mascote','mudar_tema','voz_ligar','voz_silenciar','ocultar_valores','mostrar_valores','modo_inativo','bloquear_app','sincronizar_nuvem','exportar_csv','exportar_cerebro_md','exportar_cerebro_jsonl','limpar_chat']},
-          valor:{type:'string',description:'Para mudar_tema: green, rose, blue, purple, amber. Para renomear_mascote: novo nome.'}
+          acao:{type:'string',enum:['trocar_mascote','definir_mascote_nexus','definir_mascote_bibi','renomear_mascote','animar_mascote','mudar_tema','voz_ligar','voz_silenciar','ocultar_valores','mostrar_valores','modo_inativo','bloquear_app','sincronizar_nuvem','exportar_csv','exportar_cerebro_md','exportar_cerebro_jsonl','limpar_chat']},
+          valor:{type:'string',description:'Para mudar_tema: green, rose, blue, purple, amber. Para renomear_mascote: novo nome. Para animar_mascote: id da animação (ex: sweep, dance, flex, hi, bye, clap, celebrate, read_book, pray, salute, heart_hands, thumbs_up, idea, investigate).'}
         },
         required:['acao']
       }
@@ -2714,6 +2902,18 @@ function executeAITool(name,args){
       S.events.push({id:uid(),date:dt,time:args.hora||'09:00',title:args.titulo,cat:args.categoria||'Pessoal',prio:args.prioridade||'normal',recur:args.repeticao||'none'});
       save();calSel=dt;calM=Math.max(0,Math.min(11,parseInt(dt.slice(5,7),10)-1));
       return `Evento "${args.titulo}" agendado para ${fmtDate(dt)} às ${args.hora||'09:00'}.`;
+    }
+    if(ac==='editar'&&args.titulo){
+      const ev=findBestMatch(S.events,x=>x.title,args.titulo);
+      if(!ev)return `Evento "${args.titulo}" não encontrado.`;
+      if(args.novo_titulo)ev.title=args.novo_titulo;
+      if(args.data)ev.date=args.data.slice(0,10);
+      if(args.hora)ev.time=args.hora;
+      if(args.categoria)ev.cat=args.categoria;
+      if(args.prioridade)ev.prio=args.prioridade;
+      if(args.repeticao)ev.recur=args.repeticao;
+      save();
+      return `Evento "${ev.title}" atualizado para ${fmtDate(ev.date)} às ${ev.time}.`;
     }
     if(ac==='excluir'&&args.titulo){
       const ev=findBestMatch(S.events,x=>x.title,args.titulo);
@@ -2807,7 +3007,9 @@ function executeAITool(name,args){
       const q=norm((args.titulo||'')+' '+(args.conteudo||'')).trim();
       const hits=S.brain.filter(m=>!m.secret&&norm(m.title+' '+m.body+' '+(m.tags||[]).join(' ')).includes(q)).slice(0,5);
       if(!hits.length)return 'Nenhuma memória encontrada com esse termo.';
-      return 'Memórias encontradas:\n'+hits.map(m=>`• ${m.title} [${m.cat}]: ${m.body.slice(0,120)}`).join('\n');
+      return 'Memórias encontradas:
+'+hits.map(m=>`• ${m.title} [${m.cat}]: ${m.body.slice(0,120)}`).join('
+');
     }
     if(ac==='apagar'&&args.titulo){
       const m=findBestMatch(S.brain.filter(x=>!x.secret),x=>x.title,args.titulo);
@@ -2843,6 +3045,12 @@ function executeAITool(name,args){
     if(ac==='definir_mascote_nexus'){setMascot('nexus',true);return `Mascote definido para ${nameOf('nexus')}.`}
     if(ac==='definir_mascote_bibi'){setMascot('bibi',true);return `Mascote definido para ${nameOf('bibi')}.`}
     if(ac==='renomear_mascote'&&v){A.setName(S.profile.mascot,v);return `Mascote renomeado para ${v}.`}
+    if(ac==='animar_mascote'&&v){
+      const found=MASCOT_ANIMS.find(a=>a.id===v||norm(a.label).includes(norm(v)));
+      if(!found)return `Animação "${v}" não encontrada.`;
+      A.playAnim(found.id,4500);
+      return `Executando animação "${found.label}" em ${activeName()}.`;
+    }
     if(ac==='mudar_tema'){
       const map={verde:'green',green:'green',rosa:'rose',rose:'rose',azul:'blue',blue:'blue',roxo:'purple',purple:'purple',ambar:'amber',amber:'amber',amarelo:'amber'};
       const th=map[norm(v)]||'green';
@@ -2887,11 +3095,11 @@ function executeAITool(name,args){
 }
 
 /* Cache de contexto leve + Histórico otimizado (6 mensagens) para latência mínima */
-let _ctxCache={t:0,txt:''};
-function getFastAIContext(){
+let _ctxCache={t:0,q:'',txt:''};
+function getFastAIContext(q){
   const now=Date.now();
-  if(now-_ctxCache.t<2500&&_ctxCache.txt)return _ctxCache.txt;
-  _ctxCache={t:now,txt:buildAIContext()};
+  if(now-_ctxCache.t<2500&&_ctxCache.q===q&&_ctxCache.txt)return _ctxCache.txt;
+  _ctxCache={t:now,q:q||'',txt:buildAIContext(q)};
   return _ctxCache.txt;
 }
 function getRecentMessages(sys){
@@ -2928,8 +3136,11 @@ function toGeminiSchema(schema){
 async function askAI(prompt){
   const sys=`Você é ${activeName()}, a inteligência central do ${activeName()} OS (pt-BR). Hoje: ${fmtDate(todayStr())} (${nowLocalISO()}).
 Siga rigorosamente as MEMÓRIAS E DIRETRIZES PERMANENTES DO USUÁRIO abaixo em todas as respostas.
-Você controla 100% do aplicativo via ferramentas: navegar entre abas, finanças (lançamentos, metas, contas fixas, orçamentos, desfazimentos), calendário 2027, foco (pomodoro, cronômetro, hábitos, lembretes, tarefas), cérebro (salvar, buscar, apagar memórias), atalhos e sistema (trocar/renomear mascote, tema neon, voz, ocultar valores, modo inativo, PIN, sync, exportações).
-Execute todas as ferramentas necessárias imediatamente sem pedir confirmação desnecessária. Se não houver ação no app, responda com profundidade técnica, clareza e objetividade conforme o perfil do usuário.\n\nESTADO ATUAL DO APP:\n${getFastAIContext()}`;
+Você controla 100% do aplicativo via ferramentas: navegar entre abas, finanças (lançamentos, metas, contas fixas, orçamentos, desfazimentos), calendário 2027, foco (pomodoro, cronômetro, hábitos, lembretes, tarefas), cérebro (salvar, buscar, apagar memórias), atalhos e sistema (trocar/renomear mascote, animar mascote, tema neon, voz, ocultar valores, modo inativo, PIN, sync, exportações).
+Execute todas as ferramentas necessárias imediatamente sem pedir confirmação desnecessária. Se não houver ação no app, responda com profundidade técnica, clareza e objetividade conforme o perfil do usuário.
+
+ESTADO ATUAL DO APP:
+${getFastAIContext(prompt)}`;
   const msgs=getRecentMessages(sys).concat([{role:'user',content:prompt}]);
 
   /* 1. Groq (LPU ultra-rápida) com Function Calling + retorno de consulta */
@@ -2978,16 +3189,19 @@ Execute todas as ferramentas necessárias imediatamente sem pedir confirmação 
             if(c2)return c2.trim();
           }
           if(choice.content)return choice.content.trim();
-          return results.length===1?results[0]:('Feito!\n• '+results.join('\n• '));
+          return results.length===1?results[0]:('Feito!
+• '+results.join('
+• '));
         }
         if(choice?.content)return choice.content.trim();
       }
     }catch(e){}
   }
 
-  /* 2. Google Gemini 2.0 Flash com Schema normalizado (UPPERCASE) */
+  /* 2. Google Gemini 2.0 Flash com Function Calling em ciclo completo (functionResponse) */
   if(S.keys.gemini){
     try{
+      const geminiUrl='https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+encodeURIComponent(S.keys.gemini);
       const geminiTools=[{
         functionDeclarations:AI_TOOLS.map(t=>({
           name:t.function.name,
@@ -3001,7 +3215,7 @@ Execute todas as ferramentas necessárias imediatamente sem pedir confirmação 
         parts:[{text:m.text}]
       })).concat([{role:'user',parts:[{text:prompt}]}]);
 
-      const r=await fetchWithTimeout('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+encodeURIComponent(S.keys.gemini),{
+      const r=await fetchWithTimeout(geminiUrl,{
         method:'POST',
         headers:{'Content-Type':'application/json'},
         body:JSON.stringify({
@@ -3013,15 +3227,38 @@ Execute todas as ferramentas necessárias imediatamente sem pedir confirmação 
       },15000);
       if(r.ok){
         const d=await r.json();
-        const parts=d.candidates?.[0]?.content?.parts||[];
+        const modelContent=d.candidates?.[0]?.content;
+        const parts=modelContent?.parts||[];
         const calls=parts.filter(p=>p.functionCall);
         if(calls.length){
-          const results=calls.map(c=>executeAITool(c.functionCall.name,c.functionCall.args));
+          const results=[];
+          const fnResponses=[];
+          for(const c of calls){
+            const out=executeAITool(c.functionCall.name,c.functionCall.args);
+            results.push(out);
+            fnResponses.push({functionResponse:{name:c.functionCall.name,response:{result:String(out)}}});
+          }
           _ctxCache.t=0;
           if(curTab!=='chat')render();
+          const r2=await fetchWithTimeout(geminiUrl,{
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({
+              systemInstruction:{parts:[{text:sys}]},
+              contents:contents.concat([modelContent,{role:'user',parts:fnResponses}]),
+              generationConfig:{temperature:0.25,maxOutputTokens:1400}
+            })
+          },15000);
+          if(r2.ok){
+            const d2=await r2.json();
+            const tx2=d2.candidates?.[0]?.content?.parts?.find(p=>p.text)?.text;
+            if(tx2)return tx2.trim();
+          }
           const txtPart=parts.find(p=>p.text)?.text;
           if(txtPart)return txtPart.trim();
-          return results.length===1?results[0]:('Feito!\n• '+results.join('\n• '));
+          return results.length===1?results[0]:('Feito!
+• '+results.join('
+• '));
         }
         const tx=parts.find(p=>p.text)?.text;
         if(tx)return tx.trim();
@@ -3031,7 +3268,9 @@ Execute todas as ferramentas necessárias imediatamente sem pedir confirmação 
 
   /* 3. Fallback Gratuito Sem Chave com instrução de ação estruturada */
   try{
-    const freeSys=sys+`\n\nSe não houver suporte nativo a tools neste endpoint e o usuário pedir uma ação no app, inclua no início da resposta uma linha no formato:
+    const freeSys=sys+`
+
+Se não houver suporte nativo a tools neste endpoint e o usuário pedir uma ação no app, inclua no início da resposta uma linha no formato:
 @@CMD:{"tool":"nome_da_tool","args":{...}}@@
 seguida da resposta curta.`;
     const freeMsgs=[{role:'system',content:freeSys}].concat(msgs.slice(1));
@@ -3055,7 +3294,9 @@ seguida da resposta curta.`;
         _ctxCache.t=0;
         if(curTab!=='chat')render();
         tx=tx.replace(/@@CMD:(\{[\s\S]*?\})@@/g,'').trim();
-        return tx||(resList.length===1?resList[0]:('Feito!\n• '+resList.join('\n• ')));
+        return tx||(resList.length===1?resList[0]:('Feito!
+• '+resList.join('
+• ')));
       }
       if(tx)return tx.trim();
     }
@@ -3067,7 +3308,11 @@ seguida da resposta curta.`;
 /* Motor Local Instantâneo (<1ms) — Executa comandos comuns na hora sem esperar rede */
 function tryInstantLocalCommand(text,n){
   if(/^(ajuda|comandos|o que voce faz|funcoes)/.test(n)){
-    return 'Controlo todo o app na hora! Exemplos:\n• Navegar: "abre carteira", "ir para calendário", "abre cérebro"\n• Finanças: "gastei 42 no mercado", "recebi 250 de pix", "criar meta Viagem 3000", "deposita 100 na meta Viagem", "desfazer último lançamento"\n• Agenda & Foco: "iniciar pomodoro", "pausar timer", "modo descanso", "tarefa comprar café", "criar hábito ler 15 min"\n• Sistema: "trocar mascote", "tema azul/rosa/roxo/verde/âmbar", "ocultar valores", "modo inativo", "sincronizar", "exportar csv"';
+    return 'Controlo todo o app na hora! Exemplos:
+• Navegar: "abre carteira", "ir para calendário", "abre cérebro"
+• Finanças: "gastei 42 no mercado", "recebi 250 de pix", "criar meta Viagem 3000", "deposita 100 na meta Viagem", "desfazer último lançamento"
+• Agenda & Foco: "iniciar pomodoro", "pausar timer", "modo descanso", "tarefa comprar café", "criar hábito ler 15 min"
+• Mascote & Sistema: "trocar mascote", "varrer", "dançar", "bater palmas", "tema azul/rosa/roxo/verde/âmbar", "ocultar valores", "modo inativo", "sincronizar", "exportar csv"';
   }
   /* Navegação instantânea */
   const navMap=[
@@ -3202,13 +3447,13 @@ async function ask(raw){
   pushChat('bot',reply);
 
   let ctxMood=null;
-  if(/^(oi|ola|bom dia|boa tarde|boa noite|e ai)\b/.test(n))ctxMood='hi';
-  else if(/\b(tchau|ate mais|ate logo|falou|adeus)\b/.test(n))ctxMood='bye';
-  else if(/\b(parabens|obrigado|obrigada|valeu|massa|top)\b/.test(n))ctxMood='clap';
-  else if(/\b(triste|chorar|choro|ruim|perdi)\b/.test(n))ctxMood='cry';
-  else if(/\b(raiva|bravo|odio|irritado)\b/.test(n))ctxMood='angry';
-  else if(/\b(dormir|sono|soneca)\b/.test(n))ctxMood='sleeping';
-  else if(/\?|\b(duvida|como|por que|porque)\b/.test(n))ctxMood='doubt';
+  if(/^(oi|ola|bom dia|boa tarde|boa noite|e ai)/.test(n))ctxMood='hi';
+  else if(/(tchau|ate mais|ate logo|falou|adeus)/.test(n))ctxMood='bye';
+  else if(/(parabens|obrigado|obrigada|valeu|massa|top)/.test(n))ctxMood='clap';
+  else if(/(triste|chorar|choro|ruim|perdi)/.test(n))ctxMood='cry';
+  else if(/(raiva|bravo|odio|irritado)/.test(n))ctxMood='angry';
+  else if(/(dormir|sono|soneca)/.test(n))ctxMood='sleeping';
+  else if(/\?|(duvida|como|por que|porque)/.test(n))ctxMood='doubt';
 
   say(reply,true);
   if(ctxMood&&!speaking){
