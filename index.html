@@ -1,160 +1,268 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
-<title>NEXUS OS</title>
-<meta name="description" content="NEXUS OS: assistente pessoal com finanças, agenda 2027, cérebro em grafo e mascotes animados.">
-<meta name="theme-color" content="#040507">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="NEXUS OS">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="manifest" href="./manifest.json">
-<link rel="apple-touch-icon" href="./apple-touch-icon.png">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
-<link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
-<link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
-<link rel="icon" type="image/svg+xml" href="./icon.svg">
-<link rel="stylesheet" href="./style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXUS OS</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./style.css" />
 </head>
-<body data-theme="green">
-<div class="orb o1"></div><div class="orb o2"></div>
-<div id="app">
-  <aside id="drawer" class="glass" aria-label="Menu lateral"></aside>
-  <div id="scrim"></div>
-  <div class="main">
-    <header id="top" class="glass">
-      <button id="menu-btn" class="icon-btn" aria-label="Abrir menu"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg></button>
-      <div class="brand"><b data-name>NEXUS</b> OS<small data-name>NEXUS</small></div>
-      <button class="icon-btn sm" onclick="openGlobalSearch()" title="Busca global (finanças, agenda e cérebro)" aria-label="Busca global"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
-      <button class="btn sm" onclick="enterIdleMode()" title="Modo Celular Inativo (congela o app e economiza CPU)">
-        <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
-        <span class="idle-btn-lbl">Inativo</span>
-      </button>
-      <button class="btn install js-install" onclick="installApp()">BAIXAR APP</button>
-    </header>
-    <main id="tabs">
-      <section id="tab-chat" class="tab active"></section>
-      <section id="tab-wallet" class="tab"></section>
-      <section id="tab-calendar" class="tab"></section>
-      <section id="tab-brain" class="tab"></section>
-      <section id="tab-focus" class="tab"></section>
-      <section id="tab-shortcuts" class="tab"></section>
-      <section id="tab-guide" class="tab"></section>
-      <section id="tab-settings" class="tab"></section>
-    </main>
-  </div>
-  <nav id="bnav" class="glass" aria-label="Navegação principal"></nav>
-</div>
+<body data-theme="dark">
+  <div id="app" class="nexus-app">
+    <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
 
-<!-- Janelinha Flutuante do Mascote -->
-<div id="fw" aria-label="Atalho flutuante do mascote">
-  <div class="fw-body glass">
-    <div class="fw-mx" data-mx="active"></div>
-    <span id="fw-badge" class="fw-badge">25:00</span>
-  </div>
-</div>
-<div id="fwp" class="glass hidden" aria-label="Painel rápido do mascote">
-  <div class="between">
-    <b class="h-title" data-name style="color:var(--neon)">NEXUS</b>
-    <div class="row" style="gap:6px">
-      <button id="fw-anim-btn" class="icon-btn sm" onclick="A.toggleFwAnims()" title="Trocar animação" aria-label="Trocar animação"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="2"/><path d="M7 11l4-2 3 3 4-3"/><path d="M11 9v5l-3 5"/><path d="M14 14l3 5"/></svg></button>
-      <button class="icon-btn sm" onclick="A.switchMascot()" title="Trocar mascote" aria-label="Trocar mascote"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg></button>
-      <button id="fw-sz-btn" class="icon-btn sm" onclick="A.toggleFwSize()" title="Aumentar ou diminuir" aria-label="Aumentar ou diminuir"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></button>
-      <button class="icon-btn sm" onclick="enterIdleMode()" title="Celular Inativo" aria-label="Celular Inativo"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></button>
-      <button class="icon-btn sm" onclick="A.closeFwPanel()" title="Fechar painel" aria-label="Fechar painel"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    </div>
-  </div>
-  <div id="fwp-anims" class="fwp-anims hidden" aria-label="Animações disponíveis do mascote"></div>
-  <div id="fwp-say">Toque no microfone ou digite um comando rápido.</div>
-  <form class="chat-in" onsubmit="return A.fwSend(event)">
-    <button type="button" class="icon-btn sm js-mic" onclick="listen()" aria-label="Falar por áudio"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
-    <input id="fwp-in" class="in" style="min-height:40px;font-size:13.5px" placeholder="Mensagem rápida..." autocomplete="off" oninput="if(!speaking)setMood('typing',1500)" onfocus="if(!speaking)setMood('typing',1500)">
-    <button class="icon-btn sm primary" aria-label="Enviar"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg></button>
-  </form>
-</div>
-
-<!-- Tela AMOLED de Celular Inativo (StandBy Launcher) -->
-<div id="idle-screen" class="hidden" onclick="exitIdleMode()" role="button" tabindex="0" aria-label="Tela de celular inativo, toque para sair">
-  <div class="idle-top">
-    <span class="idle-live"><i></i> Modo Inativo</span>
-    <span id="idle-date" class="mono"></span>
-  </div>
-  <div class="idle-card">
-    <div class="idle-hero">
-      <div id="idle-mx" class="idle-mx" data-mx="active"></div>
-      <div id="idle-name" class="idle-name">NEXUS</div>
-    </div>
-    <div class="idle-panel">
-      <div id="idle-rotator" class="idle-rotator">
-        <div id="idle-rot-lbl" class="idle-rot-lbl">Horário atual</div>
-        <div id="idle-rot-val" class="idle-rot-val">00:00</div>
+    <aside id="drawer" class="drawer" aria-label="Menu lateral">
+      <div class="drawer-header">
+        <span class="brand-title">NEXUS OS</span>
+        <button type="button" id="closeDrawerBtn" class="icon-btn" aria-label="Fechar menu">✕</button>
       </div>
-      <div class="idle-info-row">
-        <div id="idle-next-pill" class="idle-sync-pill hidden"></div>
-        <div id="idle-sync-pill" class="idle-sync-pill">CPU pausada · aguardando evento</div>
-      </div>
+
+      <nav class="drawer-nav">
+        <!-- Item Perfil posicionado acima de Assistente no topo do menu lateral -->
+        <button type="button" class="nav-item nav-profile-top" data-view="profile" aria-label="Abrir Perfil">
+          <span class="nav-avatar-wrap" id="drawerProfileAvatar"></span>
+          <span class="nav-label-group">
+            <strong id="drawerDisplayName">Perfil</strong>
+            <small id="drawerPreferredAddress">Como o Nexus chama você</small>
+          </span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="assistant" aria-label="Abrir Assistente">
+          <span class="nav-icon" id="assistantNavBadge" aria-hidden="true">✦</span>
+          <span class="nav-label-group">
+            <strong>Assistente</strong>
+            <small id="assistantNavSubtitle">Mascote e respostas</small>
+          </span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="workspace" aria-label="Abrir Workspace">
+          <span class="nav-icon" aria-hidden="true">❖</span>
+          <span class="nav-label-group">
+            <strong>Workspace</strong>
+            <small>Notas, grafo e foco</small>
+          </span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="settings" aria-label="Abrir Configurações">
+          <span class="nav-icon" aria-hidden="true">⚙</span>
+          <span class="nav-label-group">
+            <strong>Configurações</strong>
+            <small>TTS, voz, sistema e Google</small>
+          </span>
+        </button>
+      </nav>
+    </aside>
+
+    <div class="main-shell">
+      <header class="topbar">
+        <button type="button" id="openDrawerBtn" class="icon-btn" aria-label="Abrir menu lateral">☰</button>
+        <h1 id="activeViewTitle" class="topbar-title">Perfil</h1>
+        <div class="topbar-actions">
+          <span id="syncStatusBadge" class="status-pill">Local</span>
+        </div>
+      </header>
+
+      <main class="view-container">
+        <!-- VIEW 1: PERFIL -->
+        <section id="view-profile" class="view active" aria-labelledby="activeViewTitle">
+          <div class="card profile-hero-card">
+            <div class="profile-preview-box" id="profilePreviewBox"></div>
+            <div class="profile-meta-summary">
+              <h2 id="profileSummaryName">Usuário</h2>
+              <p id="profileSummaryAddress">Tratamento: —</p>
+              <p id="profileSummaryGoogle" class="muted">Conta Google: não conectada</p>
+            </div>
+          </div>
+
+          <form id="profileForm" class="card stack-gap">
+            <h3>Identidade e Tratamento</h3>
+            <label class="field">
+              <span>Nome de exibição</span>
+              <input type="text" id="displayNameInput" placeholder="Usa o nome da conta Google automaticamente se vazio" />
+            </label>
+
+            <label class="field">
+              <span>Como o Nexus deve chamar você (apelido ou tratamento)</span>
+              <input type="text" id="preferredAddressInput" placeholder="Ex.: Luan, Moisés, Chefe, Dr. Silva" />
+            </label>
+
+            <h3>Foto de Perfil e Mascote</h3>
+            <div class="field-row">
+              <label class="field">
+                <span>Origem do avatar</span>
+                <select id="avatarModeSelect">
+                  <option value="auto">Automático (Foto Google → Mascote/Padrão)</option>
+                  <option value="custom">Foto personalizada</option>
+                  <option value="mascot">Mascote animado</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>Upload de foto</span>
+                <input type="file" id="avatarFileInput" accept="image/*" />
+              </label>
+            </div>
+
+            <label class="checkbox-row">
+              <input type="checkbox" id="mascotAsDefaultAssistantInput" checked />
+              <span>Usar mascote animado como padrão visual do assistente</span>
+            </label>
+
+            <h3>Aparência e Sincronização</h3>
+            <div class="field-row">
+              <label class="field">
+                <span>Tema</span>
+                <select id="themeSelect">
+                  <option value="dark">Escuro</option>
+                  <option value="light">Claro</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>Paleta de acentos</span>
+                <input type="color" id="accentColorInput" value="#3b82f6" />
+              </label>
+            </div>
+
+            <div class="actions-row">
+              <button type="submit" class="btn-primary">Salvar Perfil</button>
+              <button type="button" id="syncNowBtn" class="btn-secondary">Sincronizar agora</button>
+              <button type="button" id="clearCustomAvatarBtn" class="btn-ghost">Remover foto própria</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- VIEW 2: ASSISTENTE -->
+        <section id="view-assistant" class="view" hidden>
+          <div class="card assistant-header-card">
+            <div id="assistantMascotStage" class="mascot-stage"></div>
+            <div>
+              <h2>Assistente NEXUS</h2>
+              <p id="assistantGreetingPreview" class="muted"></p>
+            </div>
+          </div>
+
+          <div class="card stack-gap">
+            <label class="field">
+              <span>Mensagem para testar saudação ou leitura em voz alta (TTS)</span>
+              <textarea id="assistantTestInput" rows="3">Olá {{tratamento}}, o sistema NEXUS OS está pronto para sua sessão.</textarea>
+            </label>
+            <div class="actions-row">
+              <button type="button" id="assistantSpeakBtn" class="btn-primary">Ler em voz alta</button>
+              <button type="button" id="assistantStopSpeakBtn" class="btn-secondary">Parar leitura</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: WORKSPACE -->
+        <section id="view-workspace" class="view" hidden>
+          <div class="card stack-gap">
+            <h2>Grafo & Notas Rápidas</h2>
+            <p class="muted">Canvas interativo do workspace com suporte a ponteiro e foco.</p>
+            <canvas id="nexusGraphCanvas" width="720" height="280" class="graph-canvas"></canvas>
+          </div>
+        </section>
+
+        <!-- VIEW 4: CONFIGURAÇÕES (SEPARADAS DO PERFIL) -->
+        <section id="view-settings" class="view" hidden>
+          <div class="settings-tabs" role="tablist" aria-label="Seções de Configurações">
+            <button type="button" role="tab" class="tab-btn active" data-settings-tab="tts" aria-selected="true">TTS e Voz</button>
+            <button type="button" role="tab" class="tab-btn" data-settings-tab="ops" aria-selected="false">Operacional</button>
+            <button type="button" role="tab" class="tab-btn" data-settings-tab="google" aria-selected="false">Conta Google</button>
+          </div>
+
+          <!-- Aba TTS e Voz do Assistente -->
+          <div id="settings-panel-tts" class="card stack-gap settings-panel active" role="tabpanel">
+            <h3>Text-to-Speech (TTS)</h3>
+            <label class="checkbox-row">
+              <input type="checkbox" id="ttsEnabledInput" />
+              <span>Ativar leitura em voz alta (TTS)</span>
+            </label>
+
+            <label class="field">
+              <span>Idioma / Voz disponível no navegador</span>
+              <select id="ttsVoiceSelect"></select>
+            </label>
+
+            <label class="field">
+              <span>Estilo / Personalidade da voz</span>
+              <select id="ttsStylePresetSelect">
+                <option value="system">Voz padrão do sistema</option>
+                <option value="focused">Foco (ritmo objetivo)</option>
+                <option value="calm">Calmo (ritmo suave)</option>
+                <option value="expressive">Conversacional</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Velocidade: <strong id="ttsRateLabel">1.00x</strong></span>
+              <input type="range" id="ttsRateInput" min="0.5" max="2" step="0.05" value="1" />
+            </label>
+
+            <label class="field">
+              <span>Tom: <strong id="ttsPitchLabel">1.00</strong></span>
+              <input type="range" id="ttsPitchInput" min="0.5" max="2" step="0.05" value="1" />
+            </label>
+
+            <label class="field">
+              <span>Volume: <strong id="ttsVolumeLabel">100%</strong></span>
+              <input type="range" id="ttsVolumeInput" min="0" max="1" step="0.05" value="1" />
+            </label>
+
+            <div class="actions-row">
+              <button type="button" id="ttsPreviewBtn" class="btn-primary">Prévia de voz</button>
+              <button type="button" id="ttsStopBtn" class="btn-secondary">Silenciar</button>
+            </div>
+          </div>
+
+          <!-- Aba Preferências Técnicas / Operacionais -->
+          <div id="settings-panel-ops" class="card stack-gap settings-panel" role="tabpanel" hidden>
+            <h3>Preferências Técnicas e Operacionais</h3>
+            <label class="checkbox-row">
+              <input type="checkbox" id="opEnterToSendInput" checked />
+              <span>Enviar comandos/mensagens com Enter</span>
+            </label>
+
+            <label class="checkbox-row">
+              <input type="checkbox" id="opLocalTelemetryInput" checked />
+              <span>Manter telemetria e métricas locais no dispositivo</span>
+            </label>
+
+            <label class="field">
+              <span>Modo de sincronização</span>
+              <select id="opSyncModeSelect">
+                <option value="auto">Automática (Local + Supabase quando conectado)</option>
+                <option value="local-first">Local primeiro (sincroniza em ações/botão)</option>
+              </select>
+            </label>
+
+            <div class="actions-row">
+              <button type="button" id="opClearCacheBtn" class="btn-secondary">Limpar cache offline</button>
+              <button type="button" id="opResetPrefsBtn" class="btn-ghost">Restaurar padrões técnicos</button>
+            </div>
+          </div>
+
+          <!-- Aba Conta Google (Autenticação e Sessão Delegadas ao Google) -->
+          <div id="settings-panel-google" class="card stack-gap settings-panel" role="tabpanel" hidden>
+            <h3>Conta Google</h3>
+            <div class="google-account-box">
+              <img id="googleAvatarImg" alt="Foto da conta Google" width="52" height="52" />
+              <div>
+                <strong id="googleNameText">Não conectado</strong>
+                <div id="googleEmailText" class="muted">Nenhuma conta Google ativa</div>
+              </div>
+            </div>
+
+            <div class="actions-row">
+              <button type="button" id="googleConnectBtn" class="btn-primary">Conectar / Trocar de conta Google</button>
+              <button type="button" id="googleSignOutBtn" class="btn-danger">Sair da conta</button>
+            </div>
+          </div>
+        </section>
+      </main>
     </div>
   </div>
-  <div>
-    <div class="idle-dock" onclick="event.stopPropagation()">
-      <button class="prim" onclick="exitIdleMode()">Despertar</button>
-      <button onclick="exitIdleMode();go('chat');setTimeout(listen,180)">Falar</button>
-      <button onclick="exitIdleMode();go('focus')">Foco</button>
-      <button onclick="exitIdleMode();go('wallet')">Carteira</button>
-    </div>
-    <div class="idle-hint">Ou toque em qualquer lugar da tela</div>
-  </div>
-</div>
 
-<!-- Tela de bloqueio por PIN -->
-
-<!-- Tela de Login com Google -->
-<div id="google-auth-screen" class="hidden" aria-label="Login com Google">
-  <div class="gauth-card glass">
-    <div class="idle-mx" style="width:112px;height:112px" data-mx="active"></div>
-    <h2 class="h-title" style="margin:10px 0 4px">Entrar no <span data-name>NEXUS</span> OS</h2>
-    <p class="muted" style="margin:0 0 18px;font-size:13.5px;line-height:1.45">Conecte sua conta Google para manter todas as suas configurações, finanças, agenda e memórias salvas automaticamente.</p>
-    <div id="gauth-btn-slot" class="gauth-btn-slot"></div>
-    <button type="button" class="btn primary full gauth-fallback" id="gauth-quick-btn" onclick="A.loginWithGooglePrompt()">
-      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 21.4 7.4 24 12 24z"/></svg>
-      <span>Continuar com Google</span>
-    </button>
-    <div id="gauth-cid-box" class="gauth-cid-box hidden">
-      <label class="lb" style="text-align:left;margin-top:12px">Google OAuth Client ID (opcional para autenticação Google OAuth)</label>
-      <input id="gauth-cid-in" class="in" placeholder="123456789-xxxx.apps.googleusercontent.com" autocomplete="off">
-      <div class="row" style="margin-top:8px;gap:8px">
-        <button type="button" class="btn grow" onclick="A.saveGoogleClientId('gauth-cid-in')">Salvar Client ID</button>
-        <button type="button" class="btn primary grow" onclick="A.openGoogleManualModal()">Entrar com e-mail Google</button>
-      </div>
-    </div>
-    <p class="muted" id="gauth-status" style="margin:12px 0 0;font-size:12px">Sessão persistente no navegador e sincronizada com a nuvem.</p>
-  </div>
-</div>
-
-<div id="lock-screen" class="hidden" aria-label="Bloqueio por PIN">
-  <div class="idle-mx" style="width:120px;height:120px" data-mx="active"></div>
-  <h2 class="h-title" style="margin-top:8px">App Bloqueado</h2>
-  <p class="muted" id="lock-msg" style="margin:4px 0 0">Digite seu PIN de 4 dígitos</p>
-  <div class="lock-dots" id="lock-dots"><i></i><i></i><i></i><i></i></div>
-  <div class="lock-pad">
-    <button onclick="A.pinKey('1')">1</button><button onclick="A.pinKey('2')">2</button><button onclick="A.pinKey('3')">3</button>
-    <button onclick="A.pinKey('4')">4</button><button onclick="A.pinKey('5')">5</button><button onclick="A.pinKey('6')">6</button>
-    <button onclick="A.pinKey('7')">7</button><button onclick="A.pinKey('8')">8</button><button onclick="A.pinKey('9')">9</button>
-    <button style="font-size:13px" onclick="A.pinClear()">Limpar</button><button onclick="A.pinKey('0')">0</button><button style="font-size:16px" onclick="A.pinBack()">⌫</button>
-  </div>
-</div>
-
-<div id="modal-root"></div>
-<div id="toast" class="glass"></div>
-
-<script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="./script.js"></script>
+  <script src="./script.js"></script>
 </body>
 </html>

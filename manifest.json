@@ -1,50 +1,10 @@
 {
   "name": "NEXUS OS",
-  "short_name": "NEXUS",
-  "description": "NEXUS OS: assistente pessoal com finanças, agenda 2027, cérebro em grafo e mascotes animados.",
+  "short_name": "NEXUS OS",
   "start_url": "./index.html",
-  "scope": "./",
   "display": "standalone",
-  "orientation": "any",
-  "background_color": "#040507",
-  "theme_color": "#040507",
+  "background_color": "#0b0f17",
+  "theme_color": "#3b82f6",
   "lang": "pt-BR",
-  "icons": [
-    {
-      "src": "./apple-touch-icon.png",
-      "sizes": "180x180",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    }
-  ]
+  "icons": []
 }
