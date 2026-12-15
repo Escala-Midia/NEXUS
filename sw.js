@@ -1,15 +1,16 @@
-const CACHE_NAME = 'nexus-os-v7.4.0';
+const CACHE_NAME = 'nexus-os-v7.5.0';
 const ASSETS = [
   './',
   './index.html',
-  './css/style.css',
-  './js/script.js',
+  './style.css',
+  './script.js',
   './manifest.json',
-  './assets/icon-192.png',
-  './assets/icon-512.png',
-  './assets/icon.svg',
-  './assets/midia.webp',
-  './assets/ebd.webp'
+  './icon-192.png',
+  './icon-512.png',
+  './apple-touch-icon.png',
+  './icon.svg',
+  './midia.webp',
+  './ebd.webp'
 ];
 
 self.addEventListener('install', e => {

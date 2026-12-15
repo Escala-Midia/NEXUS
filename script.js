@@ -2551,8 +2551,8 @@ const DEFAULT_SC=[
 {id:'d-gemini',name:'Gemini',url:'https://gemini.google.com',color:'#8ab4f8',g:'gemini',def:true},
 {id:'d-spotify',name:'Spotify',url:'https://open.spotify.com',color:'#1db954',g:'spotify',def:true},
 {id:'d-tiktok',name:'TikTok',url:'https://www.tiktok.com',color:'#25f4ee',g:'tiktok',def:true},
-{id:'d-midia',name:'Plataforma da Mídia',url:'https://escala-midia.github.io/Site-M-dia-Regional-13/',color:'#7c3aed',img:'./assets/midia.webp',def:true},
-{id:'d-ebd',name:'Site EBD',url:'https://escala-midia.github.io/Site-Escola-B-blica-Dominical/',color:'#1e3a8a',img:'./assets/ebd.webp',def:true},
+{id:'d-midia',name:'Plataforma da Mídia',url:'https://escala-midia.github.io/Site-M-dia-Regional-13/',color:'#7c3aed',img:'./midia.webp',def:true},
+{id:'d-ebd',name:'Site EBD',url:'https://escala-midia.github.io/Site-Escola-B-blica-Dominical/',color:'#1e3a8a',img:'./ebd.webp',def:true},
 {id:'d-luano',name:'LUANO',url:'https://escala-midia.github.io/Site-de-controle/',color:'#00FF66',g:'globe',def:true}
 ];
 
@@ -3883,7 +3883,7 @@ function updateInstallButtons(){
 }
 A.downloadSelfHTML=async function(){
   try{
-    const [cssRes,jsRes]=await Promise.all([fetch('./css/style.css'),fetch('./js/script.js')]);
+    const [cssRes,jsRes]=await Promise.all([fetch('./style.css'),fetch('./script.js')]);
     if(cssRes.ok&&jsRes.ok){
       const [cssTxt,jsTxt]=await Promise.all([cssRes.text(),jsRes.text()]);
       const doc=document.documentElement.cloneNode(true);
