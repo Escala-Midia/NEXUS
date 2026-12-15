@@ -1,6 +1,6 @@
 'use strict';
 /* ===================== CORE ===================== */
-const APP_VERSION='7.4.0';
+const APP_VERSION='7.6.0';
 const KEY='nexus_os_v2';
 const CLOUD_CFG_KEY='nexus_os_cloud_cfg_v1';
 const NOTIF_META_KEY='nexus_os_notif_meta_v1';
@@ -4070,7 +4070,8 @@ window.addEventListener('keydown',e=>{
 (function init(){
   try{
   if('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
-    navigator.serviceWorker.register('./sw.js').then(reg=>{
+    navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
+      try{reg.update()}catch(_){}
       reg.addEventListener('updatefound',()=>{
         const nw=reg.installing;if(!nw)return;
         nw.addEventListener('statechange',()=>{
