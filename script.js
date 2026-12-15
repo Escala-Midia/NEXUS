@@ -2145,9 +2145,7 @@ function tryInstantLocalCommand(text,n){
   if(/^(?:resumo|briefing)(?: do dia)?\??$/.test(n))return buildBriefing();
   if(/^(?:quais (?:sao )?(?:as )?minhas )?(?:metas|cofrinhos)\??$/.test(n)){
     if(!S.goals.length)return 'Você ainda não criou nenhuma meta na Carteira.';
-    return 'Suas metas:
-'+S.goals.map(g=>`• ${g.name}: ${brl(g.saved,true)} / ${brl(g.target,true)} (${g.target>0?Math.round(g.saved/g.target*100):0}%)`).join('
-');
+    return 'Suas metas:\n'+S.goals.map(g=>`• ${g.name}: ${brl(g.saved,true)} / ${brl(g.target,true)} (${g.target>0?Math.round(g.saved/g.target*100):0}%)`).join('\n');
   }
 
   /* Finanças instantâneas */
