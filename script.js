@@ -3,6 +3,49 @@
 const APP_VERSION='7.6.1';
 const KEY='nexus_os_v2';
 const CLOUD_CFG_KEY='nexus_os_cloud_cfg_v1';
+const GOOGLE_AUTH_KEY='nexus_os_google_auth_v1';
+const GOOGLE_VAULT_PREFIX='nexus_os_gvault_v1_';
+const DEFAULT_GOOGLE_CLIENT_ID='';
+function getGoogleClientId(){
+  try{
+    const s=JSON.parse(localStorage.getItem(GOOGLE_AUTH_KEY)||'{}');
+    return (s.clientId||S?.keys?.googleClientId||DEFAULT_GOOGLE_CLIENT_ID||'').trim();
+  }catch(_){return DEFAULT_GOOGLE_CLIENT_ID}
+}
+function saveGoogleSessionMeta(meta){
+  try{
+    const prev=JSON.parse(localStorage.getItem(GOOGLE_AUTH_KEY)||'{}');
+    localStorage.setItem(GOOGLE_AUTH_KEY,JSON.stringify(Object.assign({},prev,meta||{})));
+  }catch(_){}
+}
+function getGoogleSessionMeta(){
+  try{return JSON.parse(localStorage.getItem(GOOGLE_AUTH_KEY)||'{}')}catch(_){return {}}
+}
+function parseJwtPayload(token){
+  try{
+    const part=String(token||'').split('.')[1];
+    if(!part)return null;
+    const b64=part.replace(/-/g,'+').replace(/_/g,'/');
+    const json=decodeURIComponent(atob(b64).split('').map(c=>'%'+('00'+c.charCodeAt(0).toString(16)).slice(-2)).join(''));
+    return JSON.parse(json);
+  }catch(_){return null}
+}
+function saveAccountVault(email,stateObj){
+  if(!email)return;
+  try{
+    const k=GOOGLE_VAULT_PREFIX+email.toLowerCase().trim();
+    localStorage.setItem(k,JSON.stringify(stateObj));
+  }catch(_){}
+}
+function loadAccountVault(email){
+  if(!email)return null;
+  try{
+    const k=GOOGLE_VAULT_PREFIX+email.toLowerCase().trim();
+    const raw=localStorage.getItem(k);
+    return raw?JSON.parse(raw):null;
+  }catch(_){return null}
+}
+
 const NOTIF_META_KEY='nexus_os_notif_meta_v1';
 const DEFAULT_CLOUD={sbUrl:'',sbKey:''};
 function getGlobalCloudCfg(){
@@ -119,13 +162,13 @@ function ensureDefaultMemories(brainList){
 function DEF(){
   return {
     v:2,seenWelcome:false,
-    profile:{name:'',email:'',hash:'',ckey:'',mascot:'nexus'},
+    profile:{name:'',email:'',picture:'',provider:'',googleSub:'',hash:'',ckey:'',mascot:'nexus'},
     names:{nexus:'NEXUS',bibi:'BIBI'},
     theme:'green',muted:false,hide:false,alarmTone:'chime',voiceSlot:0,
     tx:[],goals:[],fixed:[],budgets:{},events:[],reminders:[],habits:[],todos:[],
     brain:ensureDefaultMemories([]),
     shortcuts:[],pin:'',appPin:'',appLock:false,
-    keys:{groq:'',gemini:'',sbUrl:getGlobalCloudCfg().sbUrl,sbKey:getGlobalCloudCfg().sbKey},
+    keys:{groq:'',gemini:'',googleClientId:getGoogleClientId(),sbUrl:getGlobalCloudCfg().sbUrl,sbKey:getGlobalCloudCfg().sbKey},
     loginStreak:{count:0,lastDate:'',best:0},
     widget:{x:null,y:null,small:false},
     animCfg:{mode:'auto',manualAnim:'read_book',durationSec:15},
@@ -151,6 +194,21 @@ function loadState(){
       });
     }
   }catch(e){}
+  const meta=getGoogleSessionMeta();
+  if(meta&&meta.signedIn&&meta.email){
+    const v=loadAccountVault(meta.email);
+    if(v){
+      const d=DEF();
+      return Object.assign(d,v,{
+        names:Object.assign(d.names,v.names||{}),
+        keys:Object.assign(d.keys,v.keys||{}),
+        profile:Object.assign(d.profile,v.profile||{},{email:meta.email,name:v.profile?.name||meta.name||'',picture:v.profile?.picture||meta.picture||'',provider:'google'}),
+        widget:Object.assign(d.widget,v.widget||{}),
+        animCfg:Object.assign(d.animCfg,v.animCfg||{}),
+        brain:ensureDefaultMemories(v.brain)
+      });
+    }
+  }
   return DEF();
 }
 let S=loadState();
@@ -185,7 +243,22 @@ let _persistT=null;
 let _quotaWarned=false;
 function persistNow(){
   clearTimeout(_persistT);_persistT=null;
-  try{localStorage.setItem(KEY,JSON.stringify(S));return}catch(e){
+  try{
+    localStorage.setItem(KEY,JSON.stringify(S));
+    if(S&&S.profile&&S.profile.email){
+      saveAccountVault(S.profile.email,S);
+      saveGoogleSessionMeta({
+        signedIn:true,
+        email:S.profile.email,
+        name:S.profile.name||'',
+        picture:S.profile.picture||'',
+        googleSub:S.profile.googleSub||'',
+        ckey:S.profile.ckey||'',
+        clientId:S.keys?.googleClientId||getGoogleClientId()
+      });
+    }
+    return;
+  }catch(e){
     const quota=e&&(e.name==='QuotaExceededError'||e.name==='NS_ERROR_DOM_QUOTA_REACHED'||e.code===22||e.code===1014);
     if(!quota)return;
     for(const keep of [30,10,0]){
@@ -2548,9 +2621,213 @@ A.submitAccount=async function(mode){
   if(cloudOn()){await pushCloud(true)}
   render();toast(mode==='create'?'Conta criada e sincronizada!':'Conta conectada!');
 };
+
+/* ===================== LOGIN COM GOOGLE (CONTA PERSISTENTE) ===================== */
+let _gisInitialized=false;
+function isGoogleSignedIn(){
+  return !!(S&&S.profile&&S.profile.email&&S.profile.ckey);
+}
+function showGoogleAuthGate(){
+  const gate=document.getElementById('google-auth-screen');
+  if(!gate)return;
+  gate.classList.remove('hidden');
+  renderMascots();
+  initGoogleIdentityServices();
+}
+function hideGoogleAuthGate(){
+  const gate=document.getElementById('google-auth-screen');
+  if(gate)gate.classList.add('hidden');
+}
+function initGoogleIdentityServices(){
+  const cid=(S.keys?.googleClientId||getGoogleClientId()||'').trim();
+  const slot=document.getElementById('gauth-btn-slot');
+  const cidBox=document.getElementById('gauth-cid-box');
+  const cidIn=document.getElementById('gauth-cid-in');
+  if(cidIn&&cid)cidIn.value=cid;
+  if(cid&&window.google&&google.accounts&&google.accounts.id){
+    try{
+      if(!_gisInitialized){
+        google.accounts.id.initialize({
+          client_id:cid,
+          callback:handleGoogleCredentialResponse,
+          auto_select:true,
+          cancel_on_tap_outside:false
+        });
+        _gisInitialized=true;
+      }
+      if(slot){
+        slot.innerHTML='';
+        google.accounts.id.renderButton(slot,{
+          theme:'filled_black',
+          size:'large',
+          shape:'pill',
+          text:'continue_with',
+          width:280,
+          logo_alignment:'left'
+        });
+      }
+      if(cidBox)cidBox.classList.add('hidden');
+      const fb=document.getElementById('gauth-quick-btn');
+      if(fb)fb.style.display='none';
+    }catch(_){}
+  }else{
+    if(slot)slot.innerHTML='';
+    const fb=document.getElementById('gauth-quick-btn');
+    if(fb)fb.style.display='flex';
+  }
+}
+async function handleGoogleCredentialResponse(response){
+  const payload=parseJwtPayload(response&&response.credential);
+  if(!payload||!payload.email){
+    toast('Não foi possível validar a conta Google');
+    return;
+  }
+  await completeGoogleSignIn({
+    email:payload.email,
+    name:payload.name||payload.given_name||payload.email.split('@')[0],
+    picture:payload.picture||'',
+    sub:payload.sub||''
+  });
+}
+async function completeGoogleSignIn(info){
+  const email=String(info.email||'').trim().toLowerCase();
+  if(!email){toast('Informe um e-mail Google válido');return}
+  const name=(info.name||email.split('@')[0]).trim();
+  const picture=(info.picture||'').trim();
+  const sub=(info.sub||'').trim();
+  const gc=getGlobalCloudCfg();
+  if(gc.sbUrl&&!S.keys.sbUrl)S.keys.sbUrl=gc.sbUrl;
+  if(gc.sbKey&&!S.keys.sbKey)S.keys.sbKey=gc.sbKey;
+  const hash=await sha256('google|'+email);
+  const ckey='nx_g_'+hash.slice(0,24);
+
+  const localVault=loadAccountVault(email);
+  if(localVault){
+    const localKeys=Object.assign({},S.keys);
+    S=Object.assign(DEF(),localVault,{
+      keys:Object.assign(localKeys,localVault.keys||{}),
+      profile:Object.assign({},localVault.profile,{
+        name:localVault.profile?.name||name,
+        email,
+        picture:picture||localVault.profile?.picture||'',
+        provider:'google',
+        googleSub:sub||localVault.profile?.googleSub||'',
+        hash,
+        ckey
+      }),
+      brain:ensureDefaultMemories(localVault.brain)
+    });
+  }else{
+    S.profile.name=name;
+    S.profile.email=email;
+    S.profile.picture=picture;
+    S.profile.provider='google';
+    S.profile.googleSub=sub;
+    S.profile.hash=hash;
+    S.profile.ckey=ckey;
+  }
+
+  if(cloudOn()){
+    try{
+      const url=S.keys.sbUrl.replace(/\/$/,'')+'/rest/v1/nexus_sync?ckey=eq.'+encodeURIComponent(ckey)+'&select=payload';
+      const res=await fetchWithTimeout(url,{headers:{'apikey':S.keys.sbKey,'Authorization':'Bearer '+S.keys.sbKey}},8000);
+      if(res.ok){
+        const rows=await res.json();
+        if(rows&&rows[0]&&rows[0].payload){
+          const remote=rows[0].payload;
+          if((remote.updated||0)>=(S.updated||0)){
+            const localKeys=Object.assign({},S.keys);
+            S=Object.assign(DEF(),remote,{
+              keys:localKeys,
+              profile:Object.assign({},remote.profile,{
+                name:remote.profile?.name||name,
+                email,
+                picture:picture||remote.profile?.picture||'',
+                provider:'google',
+                googleSub:sub||remote.profile?.googleSub||'',
+                hash,
+                ckey
+              }),
+              brain:ensureDefaultMemories(remote.brain)
+            });
+          }
+        }
+      }
+    }catch(_){}
+  }
+
+  persistNow();
+  saveAccountVault(email,S);
+  saveGoogleSessionMeta({signedIn:true,email,name:S.profile.name,picture:S.profile.picture,googleSub:sub,ckey,clientId:S.keys.googleClientId||getGoogleClientId()});
+  if(cloudOn()){await pushCloud(true)}
+
+  hideGoogleAuthGate();
+  closeSheet();
+  applyTheme();
+  applyNames();
+  renderDrawer();
+  renderBnav();
+  render();
+  renderMascots(true);
+  toast('Conectado com Google: '+S.profile.name);
+}
+A.saveGoogleClientId=function(inputId){
+  const v=val(inputId||'gauth-cid-in').trim();
+  S.keys.googleClientId=v;
+  saveGoogleSessionMeta({clientId:v});
+  _gisInitialized=false;
+  save();
+  initGoogleIdentityServices();
+  if(curTab==='settings')renderSettings();
+  toast(v?'Google Client ID salvo!':'Client ID removido');
+};
+A.loginWithGooglePrompt=function(){
+  const cid=(S.keys?.googleClientId||getGoogleClientId()||'').trim();
+  if(cid&&window.google&&google.accounts&&google.accounts.id){
+    initGoogleIdentityServices();
+    try{
+      google.accounts.id.prompt(notification=>{
+        if(notification.isNotDisplayed()||notification.isSkippedMoment()){
+          A.openGoogleManualModal();
+        }
+      });
+      return;
+    }catch(_){}
+  }
+  const cidBox=document.getElementById('gauth-cid-box');
+  if(cidBox&&cidBox.classList.contains('hidden')){
+    cidBox.classList.remove('hidden');
+  }
+  A.openGoogleManualModal();
+};
+A.openGoogleManualModal=function(){
+  const meta=getGoogleSessionMeta();
+  sheet(`<h3>${ic('user',18)} Entrar com Conta Google</h3>
+  <p class="muted" style="margin-top:0;font-size:13px">Sua conta Google fica salva neste aparelho e vinculada à nuvem para manter todas as suas configurações e dados.</p>
+  <label class="lb">Seu e-mail Google</label>
+  <input id="g-manual-email" class="in" type="email" placeholder="seunome@gmail.com" value="${esc(meta.email||'')}">
+  <label class="lb" style="margin-top:10px">Seu nome</label>
+  <input id="g-manual-name" class="in" placeholder="Como quer ser chamado" value="${esc(meta.name||'')}">
+  <button class="btn primary full" style="margin-top:14px" onclick="A.submitGoogleManual()">Continuar com Google</button>`);
+};
+A.submitGoogleManual=async function(){
+  const email=val('g-manual-email').trim().toLowerCase();
+  const name=val('g-manual-name').trim()||(email?email.split('@')[0]:'');
+  if(!email||!email.includes('@')){toast('Digite um e-mail Google válido');return}
+  await completeGoogleSignIn({email,name,picture:'',sub:''});
+};
+
 A.logout=function(){
-  S.profile.name='';S.profile.email='';S.profile.hash='';S.profile.ckey='';
-  save();renderDrawer();render();toast('Desconectado deste aparelho');
+  if(S.profile&&S.profile.email){
+    persistNow();
+    saveAccountVault(S.profile.email,S);
+  }
+  if(window.google&&google.accounts&&google.accounts.id){
+    try{google.accounts.id.disableAutoSelect()}catch(_){}
+  }
+  saveGoogleSessionMeta({signedIn:false});
+  S.profile.name='';S.profile.email='';S.profile.picture='';S.profile.provider='';S.profile.googleSub='';S.profile.hash='';S.profile.ckey='';
+  persistNow();renderDrawer();render();showGoogleAuthGate();toast('Conta Google desconectada');
 };
 A.genCode=function(){
   const clean=Object.assign({},S,{keys:{groq:'',gemini:'',sbUrl:S.keys.sbUrl,sbKey:S.keys.sbKey}});
@@ -3695,10 +3972,16 @@ function renderSettings(){
      </div>
      <p class="muted" style="font-size:12px;margin:8px 0 0">${S.animCfg?.mode==='manual'?'Executando animação manual pelo tempo definido; ao terminar, volta sozinho para o modo automático.':'Modo automático ativo: o mascote reage sozinho ao horário, clima de Caruaru, feriados e ações.'}</p>
    </div></section>
-  <section class="glass pad"><div class="sec-t">${ic('user',16)} Conta e perfil</div>
-   ${p.email?`<p style="margin:0 0 4px"><b>${esc(p.name)}</b></p><p class="muted" style="margin:0 0 12px">${esc(p.email)}</p><button class="btn danger full" onclick="A.logout()">Sair deste aparelho</button>`
-   :`<p class="muted" style="margin-top:0">Crie um perfil para personalizar e sincronizar seus dados.</p><div class="row"><button class="btn primary grow" onclick="A.openAccount('create')">Criar conta</button><button class="btn grow" onclick="A.openAccount('login')">Entrar</button></div>`}
-   <div class="row wrap" style="margin-top:12px"><button class="btn grow" onclick="A.genCode()">${ic('share',16)} Gerar código</button><button class="btn grow" onclick="A.openRestore()">${ic('upload',16)} Restaurar</button></div></section>
+  <section class="glass pad"><div class="sec-t">${ic('user',16)} Conta Google e perfil</div>
+    ${p.email?`<div class="g-prof-card">
+      ${p.picture?`<img class="g-prof-av" src="${esc(p.picture)}" alt="" referrerpolicy="no-referrer">`:`<div class="g-prof-av">${esc((p.name||p.email||'G')[0].toUpperCase())}</div>`}
+      <div class="grow" style="min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.name)}</b><small class="muted" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.email)}</small><small style="color:var(--neon);font-size:11px">Conta Google salva e ativa</small></div>
+    </div>
+    <div class="row wrap" style="gap:8px"><button class="btn grow" onclick="A.loginWithGooglePrompt()">Trocar conta Google</button><button class="btn danger grow" onclick="A.logout()">Sair</button></div>`
+    :`<p class="muted" style="margin-top:0">Entre com sua conta Google para salvar todas as suas configurações e dados automaticamente.</p><button class="btn primary full" onclick="A.loginWithGooglePrompt()">Entrar com Google</button>`}
+    <label class="lb" style="margin-top:12px">Google OAuth Client ID (opcional)</label>
+    <div class="row" style="gap:8px"><input id="set-gcid-in" class="in" placeholder="123456789-xxxx.apps.googleusercontent.com" value="${esc(k.googleClientId||getGoogleClientId())}"><button class="btn" onclick="A.saveGoogleClientId('set-gcid-in')">Salvar</button></div>
+    <div class="row wrap" style="margin-top:12px"><button class="btn grow" onclick="A.genCode()">${ic('share',16)} Gerar código</button><button class="btn grow" onclick="A.openRestore()">${ic('upload',16)} Restaurar</button></div></section>
   <section class="glass pad"><div class="sec-t">${ic('lock',16)} Segurança e Aplicativo</div>
    <div class="between" style="margin-bottom:10px"><span>Bloqueio do app por PIN (4 dígitos)</span><button class="tog ${S.appLock?'on':''}" onclick="A.toggleAppLock()" aria-label="Alternar bloqueio PIN"></button></div>
    <div class="pinrow" style="margin-bottom:12px"><input id="app-pin-in" class="in mono" type="password" inputmode="numeric" maxlength="4" placeholder="${S.appPin?'Alterar PIN (4 dígitos)':'Definir PIN (4 dígitos)'}"><button class="btn" onclick="A.saveAppPin()">Salvar PIN</button></div>
@@ -3915,7 +4198,7 @@ function exitIdleMode(){
 function renderDrawer(){
   const d=$('#drawer');if(!d)return;
   const p=S.profile;
-  d.innerHTML=`<div class="d-prof"><div class="d-mx" data-mx="active"></div><div class="grow"><b>${esc(p.name||activeName())}</b><small class="muted" style="display:block">${esc(p.email||'Perfil local')}</small></div></div>
+  d.innerHTML=`<div class="d-prof">${p.picture?`<img class="d-prof-av" src="${esc(p.picture)}" alt="" referrerpolicy="no-referrer">`:`<div class="d-mx" data-mx="active"></div>`}<div class="grow" style="min-width:0"><b>${esc(p.name||activeName())}</b><small class="muted" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.email||'Entrar com Google')}</small></div></div>
   ${TABS.map(t=>`<button class="d-item ${curTab===t.id?'active':''}" data-go="${t.id}" onclick="go('${t.id}')">${ic(t.icon,18)} <span>${t.label}</span></button>`).join('')}
   <div class="d-sep"></div>
   <button class="d-item" onclick="A.switchMascot()">${ic('swap',18)} <span>Trocar mascote</span></button>
@@ -4185,7 +4468,12 @@ window.addEventListener('keydown',e=>{
   $('#menu-btn').onclick=openDrawer;
   $('#scrim').onclick=closeDrawer;
   go('chat');
-  if(S.appLock&&S.appPin)lockApp();
+  if(!isGoogleSignedIn()){
+    showGoogleAuthGate();
+  }else{
+    hideGoogleAuthGate();
+    if(S.appLock&&S.appPin)lockApp();
+  }
   initFloatingWidget();
   updateInstallButtons();
   startReminderLoop();
@@ -4207,3 +4495,5 @@ window.addEventListener('keydown',e=>{
     }catch(_){}
   }
 })();
+
+window.addEventListener('load',()=>{if(!isGoogleSignedIn())initGoogleIdentityServices()});

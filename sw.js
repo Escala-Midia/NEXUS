@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nexus-os-v7.6.1';
+const CACHE_NAME = 'nexus-os-v7.6.2';
 const ASSETS = [
   './',
   './index.html',
