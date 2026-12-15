@@ -696,7 +696,7 @@ label.lb{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:
 .mx[data-state="hot"] .hotsfx{display:block}
 .mx[data-state="hot"] .armw{animation:fanArm .38s ease-in-out infinite alternate}
 @keyframes fanArm{from{transform:rotate(-34deg)}to{transform:rotate(-10deg)}}
-.mx[data-state="hot"] .fan{transform-box:fill-box;transform-origin:24px 104px;animation:fanWave .38s ease-in-out infinite alternate}
+.mx[data-state="hot"] .fan{transform-box:view-box;transform-origin:22px 105px;animation:fanWave .38s ease-in-out infinite alternate}
 @keyframes fanWave{from{transform:rotate(-20deg)}to{transform:rotate(22deg)}}
 .mx .sweat{animation:tearDrop 1.3s ease-in infinite}
 
@@ -915,10 +915,12 @@ label.lb{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:
 
 /* Óculos escuros */
 .mx[data-state="cool_shades"] .prop-shades,.mx[data-state="cool_shades"] .bigsmile{display:block}
+.mx[data-state="cool_shades"] .glasses{opacity:0}
 .mx[data-state="cool_shades"] .armw{animation:none;transform:rotate(-38deg)}
 
 /* Assustado */
 .mx[data-state="scared"] .prop-scared,.mx[data-state="scared"] .sadmouth{display:block}
+.mx[data-state="scared"] .eyes{display:none}
 .mx[data-state="scared"] .float{animation:shiver .12s linear infinite}
 .mx[data-state="scared"] .armw{animation:none;transform:rotate(-16deg)}
 .mx[data-state="scared"] .armr{animation:none;transform:rotate(-122deg)}
@@ -968,7 +970,7 @@ label.lb{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:
 .mx[data-state="recharge"] .armr{animation:cheer .4s ease-in-out infinite alternate}
 
 /* Varrer o chão: os dois braços próprios seguram e movem o cabo da vassoura sincronizados */
-.mx[data-state="sweep"] .prop-broom{display:block;transform-box:fill-box;transform-origin:112px 118px;animation:sweepMove .55s ease-in-out infinite alternate}
+.mx[data-state="sweep"] .prop-broom{display:block;transform-box:view-box;transform-origin:112px 118px;animation:sweepMove .55s ease-in-out infinite alternate}
 .mx[data-state="sweep"] .armw{animation:sweepArmL .55s ease-in-out infinite alternate}
 .mx[data-state="sweep"] .armr{animation:sweepArmR .55s ease-in-out infinite alternate}
 @keyframes sweepMove{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
@@ -1025,6 +1027,7 @@ body.idle-frozen .mx .shimmer,
 body.idle-frozen .mx .quiff,
 body.idle-frozen .mx .curl,
 body.idle-frozen .mx .armw,
+body.idle-frozen .mx .armr,
 body.idle-frozen .mx .head{
   animation:none!important;
 }
@@ -1062,6 +1065,8 @@ body.idle-frozen .mx .float{
   gap:14px;
   max-width:360px;
   width:100%;
+  transition:transform 2.4s ease-in-out;
+  will-change:transform;
 }
 .idle-mx{
   width:184px;
@@ -1069,7 +1074,8 @@ body.idle-frozen .mx .float{
   aspect-ratio:1/1;
   border-radius:50%;
   padding:8px;
-  background:radial-gradient(circle,rgba(var(--neon-rgb),.10),transparent 70%);
+  border:1px solid rgba(var(--neon-rgb),.22);
+  background:radial-gradient(circle,rgba(var(--neon-rgb),.11),transparent 72%);
   filter:drop-shadow(0 0 26px rgba(var(--neon-rgb),.24));
 }
 .idle-name{
@@ -1242,7 +1248,7 @@ body.idle-frozen .mx .float{
   </div>
   <div class="idle-card">
     <div class="idle-hero">
-      <div id="idle-mx" class="idle-mx"></div>
+      <div id="idle-mx" class="idle-mx" data-mx="active"></div>
       <div id="idle-name" class="idle-name">NEXUS</div>
     </div>
     <div class="idle-panel">
@@ -1287,7 +1293,7 @@ body.idle-frozen .mx .float{
 <script>
 'use strict';
 /* ===================== CORE ===================== */
-const APP_VERSION='7.2.2';
+const APP_VERSION='7.4.0';
 const KEY='nexus_os_v2';
 const CLOUD_CFG_KEY='nexus_os_cloud_cfg_v1';
 const NOTIF_META_KEY='nexus_os_notif_meta_v1';
@@ -2125,7 +2131,15 @@ function setState(st){
 function setMood(st,ms){
   clearTimeout(moodT);
   setState(st);
-  if(ms)moodT=setTimeout(function(){if(!speaking)setState(resolveAmbientState())},ms);
+  if(ms)moodT=setTimeout(function(){
+    if(S.animCfg&&S.animCfg.mode==='manual'&&manualAnimEndAt!==Infinity&&Date.now()>=manualAnimEndAt-60){
+      S.animCfg.mode='auto';
+      manualAnimEndAt=0;
+      save();
+      if(curTab==='settings')renderSettings();
+    }
+    if(!speaking)setState(resolveAmbientState());
+  },ms);
 }
 function curiousLook(){
   curiousUntil=Date.now()+1900;
@@ -2435,9 +2449,43 @@ function parseMoney(s){
   const v=parseFloat(intp+'.'+decp);
   return isNaN(v)?null:{v:v,raw:m[0]};
 }
-function daysTo(dateStr,timeStr){
-  const target=new Date(dateStr+'T'+(timeStr||'00:00')).getTime();
-  return Math.max(0,Math.ceil((target-Date.now())/86400000));
+function daysTo(dateStr){
+  const p=String(dateStr||'').slice(0,10).split('-').map(Number);
+  if(p.length<3||!p[0])return 0;
+  const now=new Date();
+  const todayMidnight=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
+  const targetMidnight=new Date(p[0],p[1]-1,p[2]).getTime();
+  return Math.max(0,Math.round((targetMidnight-todayMidnight)/86400000));
+}
+function nextEventOccurrence(ev,refDate){
+  const ref=refDate||new Date();
+  const refStr=todayStr(ref);
+  if(!ev||!ev.date)return null;
+  if(!ev.recur||ev.recur==='none'){
+    return ev.date>=refStr?ev.date:null;
+  }
+  if(ev.date>=refStr)return ev.date;
+  const start=new Date(ev.date+'T12:00:00');
+  if(isNaN(start.getTime()))return null;
+  if(ev.recur==='daily')return refStr;
+  if(ev.recur==='weekly'){
+    const cur=new Date(ref.getFullYear(),ref.getMonth(),ref.getDate(),12,0,0);
+    const diff=(start.getDay()-cur.getDay()+7)%7;
+    cur.setDate(cur.getDate()+diff);
+    return todayStr(cur);
+  }
+  if(ev.recur==='monthly'){
+    const targetDay=start.getDate();
+    for(let add=0;add<=12;add++){
+      const cand=new Date(ref.getFullYear(),ref.getMonth()+add,targetDay,12,0,0);
+      if(cand.getFullYear()>2027)break;
+      if(cand.getDate()===targetDay){
+        const cs=todayStr(cand);
+        if(cs>=refStr&&cs>=ev.date)return cs;
+      }
+    }
+  }
+  return null;
 }
 function addTx(type,amt,cat,desc,extra){
   const t=Object.assign({id:uid(),type:type,amt:Number(amt),cat:cat||'Outros',desc:desc||'',date:new Date().toISOString()},extra||{});
@@ -2603,8 +2651,8 @@ function buildBriefing(){
   const pendRem=S.reminders.filter(r=>!r.done).length;
   const t=todayStr();
   const habDone=S.habits.filter(h=>h.days.indexOf(t)>=0).length;
-  const nextEv=S.events.filter(e=>e.date>=t).sort((a,b)=>a.date.localeCompare(b.date))[0];
-  return `Resumo do dia:\n• Saldo atual: ${brl(inn-out,true)}\n• Lembretes pendentes: ${pendRem}\n• Hábitos hoje: ${habDone}/${S.habits.length}\n• Próximo evento: ${nextEv?(nextEv.title+' em '+fmtDate(nextEv.date)):'nenhum agendado'}.`;
+  const nextEv=S.events.map(e=>({e,nextDate:nextEventOccurrence(e)})).filter(x=>x.nextDate).sort((a,b)=>(a.nextDate+(a.e.time||'')).localeCompare(b.nextDate+(b.e.time||'')))[0];
+  return `Resumo do dia:\n• Saldo atual: ${brl(inn-out,true)}\n• Lembretes pendentes: ${pendRem}\n• Hábitos hoje: ${habDone}/${S.habits.length}\n• Próximo evento: ${nextEv?(nextEv.e.title+' em '+fmtDate(nextEv.nextDate)):'nenhum agendado'}.`;
 }
 function buildAIContext(userQuery){
   const t=todayStr(),cm=t.slice(0,7);
@@ -2614,7 +2662,7 @@ function buildAIContext(userQuery){
   S.tx.filter(x=>x.type==='out'&&x.date.slice(0,7)===cm).forEach(x=>{catOut[x.cat]=(catOut[x.cat]||0)+x.amt});
   const fixTot=S.fixed.reduce((a,f)=>a+f.amt,0);
   const goalsTxt=S.goals.map(g=>`${g.name}: R$${g.saved.toFixed(2)}/R$${g.target.toFixed(2)}`).join('; ')||'nenhuma';
-  const evsTxt=S.events.filter(e=>e.date>=t).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,10).map(e=>`${fmtDate(e.date)} ${e.time||''} - ${e.title} (${e.cat}${e.prio&&e.prio!=='normal'?', '+e.prio:''})`).join('; ')||'nenhum';
+  const evsTxt=S.events.map(e=>Object.assign({},e,{nextDate:nextEventOccurrence(e)})).filter(e=>e.nextDate).sort((a,b)=>(a.nextDate+(a.time||'')).localeCompare(b.nextDate+(b.time||''))).slice(0,10).map(e=>`${fmtDate(e.nextDate)} ${e.time||''} - ${e.title} (${e.cat}${e.prio&&e.prio!=='normal'?', '+e.prio:''})`).join('; ')||'nenhum';
   const remTxt=S.reminders.filter(r=>!r.done).slice(0,10).map(r=>`${r.text} (${fmtDate(r.when)} ${r.when.slice(11,16)})`).join('; ')||'nenhum';
   const habTxt=S.habits.map(h=>`${h.name} (ofensiva ${streak(h)}d, hoje:${(h.days||[]).indexOf(t)>=0?'feito':'pendente'})`).join('; ')||'nenhum';
 
@@ -2686,16 +2734,36 @@ const AI_TOOLS=[
     type:'function',
     function:{
       name:'gerenciar_financas_avancado',
-      description:'Gerencia metas/cofrinhos (criar, depositar, excluir), contas fixas/assinaturas (criar, pagar, excluir), orçamentos mensais por categoria ou excluir último lançamento.',
+      description:'Gerencia metas/cofrinhos (criar, depositar, resgatar, excluir), contas fixas/assinaturas (criar, pagar, excluir), orçamentos mensais por categoria ou excluir último lançamento.',
       parameters:{
         type:'object',
         properties:{
-          acao:{type:'string',enum:['criar_meta','depositar_meta','excluir_meta','criar_conta_fixa','pagar_conta_fixa','excluir_conta_fixa','definir_orcamento','remover_orcamento','desfazer_ultimo_lancamento']},
+          acao:{type:'string',enum:['criar_meta','depositar_meta','resgatar_meta','excluir_meta','criar_conta_fixa','pagar_conta_fixa','excluir_conta_fixa','definir_orcamento','remover_orcamento','desfazer_ultimo_lancamento']},
           nome:{type:'string',description:'Nome da meta, conta fixa ou categoria de orçamento'},
           valor:{type:'number',description:'Valor em reais'},
           dia:{type:'number',description:'Dia do vencimento (1 a 31) para conta fixa'}
         },
         required:['acao']
+      }
+    }
+  },
+  {
+    type:'function',
+    function:{
+      name:'calcular_preco_venda',
+      description:'Calcula o preço ideal de venda, taxas, lucro líquido real e margem/markup de um produto, podendo testar um preço final ajustado manualmente e preencher a calculadora da Carteira.',
+      parameters:{
+        type:'object',
+        properties:{
+          custo:{type:'number',description:'Custo unitário do produto em reais'},
+          custo_extra:{type:'number',description:'Custo extra opcional (embalagem/frete) em reais'},
+          lucro_desejado_pct:{type:'number',description:'Percentual de lucro desejado sobre o custo (ex: 40)'},
+          taxa_pct:{type:'number',description:'Taxa percentual do cartão ou marketplace (ex: 14)'},
+          taxa_fixa:{type:'number',description:'Taxa fixa por pedido em reais (ex: 4)'},
+          desconto_pct:{type:'number',description:'Desconto promocional em % (padrão 0)'},
+          preco_manual:{type:'number',description:'Preço final ajustado manualmente em reais para simular lucro real'}
+        },
+        required:['custo']
       }
     }
   },
@@ -2850,6 +2918,15 @@ function executeAITool(name,args){
       if(g.saved>=g.target)setMood('clap',2600);
       return `Depositado ${brl(vl,true)} na meta "${g.name}" (${brl(g.saved,true)} / ${brl(g.target,true)}).`;
     }
+    if(ac==='resgatar_meta'&&nm&&vl>0){
+      const g=findBestMatch(S.goals,x=>x.name,nm);
+      if(!g)return `Meta "${nm}" não encontrada.`;
+      if(g.saved<=0)return `A meta "${g.name}" está zerada.`;
+      const amt=Math.min(g.saved,vl);
+      g.saved=Math.max(0,g.saved-amt);
+      addTx('in',amt,'Investimento','Resgate meta: '+g.name,{goalId:g.id});
+      return `Resgatado ${brl(amt,true)} da meta "${g.name}" (${brl(g.saved,true)} / ${brl(g.target,true)}).`;
+    }
     if(ac==='excluir_meta'&&nm){
       const g=findBestMatch(S.goals,x=>x.name,nm);
       if(!g)return `Meta "${nm}" não encontrada.`;
@@ -2891,6 +2968,37 @@ function executeAITool(name,args){
       A.delTx(last.id);
       return `Último lançamento removido: ${last.desc||last.cat} (${brl(last.amt,true)}).`;
     }
+  }
+  if(name==='calcular_preco_venda'){
+    const custo=Number(args.custo)||0;
+    const extra=Number(args.custo_extra)||0;
+    const mg=args.lucro_desejado_pct!=null?Number(args.lucro_desejado_pct):40;
+    const fee=args.taxa_pct!=null?Number(args.taxa_pct):5;
+    const fixedFee=Number(args.taxa_fixa)||0;
+    const disc=Number(args.desconto_pct)||0;
+    const manual=Number(args.preco_manual)||0;
+    const baseCost=custo+extra;
+    const factor=(1-disc/100)*(1-fee/100);
+    if(!(baseCost>0)||factor<=0)return 'Parâmetros inválidos para cálculo de preço.';
+    const suggested=(baseCost*(1+mg/100)+fixedFee)/factor;
+    const sale=manual>0?manual:suggested;
+    const afterDisc=sale*(1-disc/100);
+    const feeAmt=afterDisc*(fee/100)+fixedFee;
+    const netRec=afterDisc-feeAmt;
+    const profit=netRec-baseCost;
+    const marginPct=afterDisc>0?(profit/afterDisc*100):0;
+    const markupPct=baseCost>0?(profit/baseCost*100):0;
+    _calcState.cost=custo?String(custo).replace('.',','):'';
+    _calcState.extra=extra?String(extra).replace('.',','):'';
+    _calcState.margin=String(mg).replace('.',',');
+    _calcState.fee=String(fee).replace('.',',');
+    _calcState.fixedFee=fixedFee?String(fixedFee).replace('.',','):'';
+    _calcState.disc=String(disc).replace('.',',');
+    _calcState.customPrice=manual>0?String(manual).replace('.',','):'';
+    _calcState.finalPrice=afterDisc;
+    _calcState.netRec=netRec;
+    if(curTab==='wallet'){renderWallet()}
+    return `Preço sugerido: ${brl(suggested,true)}${manual>0?' | Preço ajustado: '+brl(manual,true):''} | Líquido a receber: ${brl(netRec,true)} | Lucro líquido real: ${profit>=0?'+':''}${brl(profit,true)} (${marginPct.toFixed(1)}% margem, ${markupPct.toFixed(1)}% markup).`;
   }
   if(name==='gerenciar_calendario'){
     const ac=args.acao;
@@ -3191,10 +3299,12 @@ ${getFastAIContext(prompt)}`;
     }catch(e){}
   }
 
-  /* 2. Google Gemini 2.0 Flash com Function Calling em ciclo completo (functionResponse) */
+  /* 2. Google Gemini Flash com Function Calling em ciclo completo (functionResponse) */
   if(S.keys.gemini){
+    const geminiModels=['gemini-2.5-flash','gemini-2.0-flash'];
+    for(const gModel of geminiModels){
     try{
-      const geminiUrl='https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+encodeURIComponent(S.keys.gemini);
+      const geminiUrl='https://generativelanguage.googleapis.com/v1beta/models/'+gModel+':generateContent?key='+encodeURIComponent(S.keys.gemini);
       const geminiTools=[{
         functionDeclarations:AI_TOOLS.map(t=>({
           name:t.function.name,
@@ -3255,6 +3365,7 @@ ${getFastAIContext(prompt)}`;
         if(tx)return tx.trim();
       }
     }catch(e){}
+    }
   }
 
   /* 3. Fallback Gratuito Sem Chave com instrução de ação estruturada */
@@ -3325,6 +3436,12 @@ function tryInstantLocalCommand(text,n){
     return `Saldo atual: ${brl(inn-out,true)} (Entradas: ${brl(inn,true)} · Saídas: ${brl(out,true)}).`;
   }
   if(/^(?:resumo|briefing)(?: do dia)?\??$/.test(n))return buildBriefing();
+  if(/^(?:quais (?:sao )?(?:as )?minhas )?(?:metas|cofrinhos)\??$/.test(n)){
+    if(!S.goals.length)return 'Você ainda não criou nenhuma meta na Carteira.';
+    return 'Suas metas:
+'+S.goals.map(g=>`• ${g.name}: ${brl(g.saved,true)} / ${brl(g.target,true)} (${g.target>0?Math.round(g.saved/g.target*100):0}%)`).join('
+');
+  }
 
   /* Finanças instantâneas */
   if(/^(?:desfazer|apagar|remover)\s+(?:o\s+)?ultimo\s+lancamento$/.test(n)){
@@ -3378,6 +3495,13 @@ function tryInstantLocalCommand(text,n){
   if(/^sincronizar(?:\s+nuvem|\s+agora)?$/.test(n))return executeAITool('controlar_sistema_e_aparencia',{acao:'sincronizar_nuvem'});
   if(/^exportar\s+csv$/.test(n))return executeAITool('controlar_sistema_e_aparencia',{acao:'exportar_csv'});
   if(/^limpar\s+chat$/.test(n))return executeAITool('controlar_sistema_e_aparencia',{acao:'limpar_chat'});
+
+  /* Gestos e animações diretas do mascote (<1ms) */
+  const cleanAnimCmd=n.replace(/^(?:animar|fazer|faca|faz|executar|modo)\s+/,'').trim();
+  if(cleanAnimCmd.split(/\s+/).length<=3){
+    const animHit=MASCOT_ANIMS.find(a=>norm(a.label)===cleanAnimCmd||(cleanAnimCmd.length>=4&&norm(a.label).includes(cleanAnimCmd)));
+    if(animHit)return executeAITool('controlar_sistema_e_aparencia',{acao:'animar_mascote',valor:animHit.id});
+  }
 
   /* Abrir atalho direto */
   if(/^(?:abrir|abre)\s+/.test(n)){
@@ -3479,13 +3603,17 @@ const SQL_SETUP=`create table if not exists nexus_sync (
 alter table nexus_sync enable row level security;
 create policy "nexus_rw" on nexus_sync for all using (true) with check (true);`;
 
+const SYNC_DIRTY_KEY='nexus_os_sync_dirty_v1';
 let syncIv=null,pushT=null;
 const SYNC_INTERVAL_MS=60000; /* Mínimo de 60 segundos para checagem em segundo plano */
 
+function isSyncDirty(){try{return localStorage.getItem(SYNC_DIRTY_KEY)==='1'}catch(_){return false}}
+function setSyncDirty(v){try{if(v)localStorage.setItem(SYNC_DIRTY_KEY,'1');else localStorage.removeItem(SYNC_DIRTY_KEY)}catch(_){}}
 function cloudOn(){return !!(S.keys.sbUrl&&S.keys.sbKey&&S.profile.ckey)}
 function schedulePush(){
   clearTimeout(pushT);
   if(!cloudOn())return;
+  setSyncDirty(true);
   /* Prioriza sincronização imediata por evento ao alterar qualquer dado */
   pushT=setTimeout(()=>pushCloud(true),600);
 }
@@ -3493,7 +3621,7 @@ async function pushCloud(silent){
   if(!cloudOn())return false;
   try{
     const clean=Object.assign({},S,{keys:{groq:'',gemini:'',sbUrl:S.keys.sbUrl,sbKey:S.keys.sbKey},chat:[]});
-    const res=await fetch(S.keys.sbUrl.replace(/\/$/,'')+'/rest/v1/nexus_sync',{
+    const res=await fetchWithTimeout(S.keys.sbUrl.replace(/\/$/,'')+'/rest/v1/nexus_sync',{
       method:'POST',
       headers:{
         'Content-Type':'application/json',
@@ -3502,22 +3630,28 @@ async function pushCloud(silent){
         'Prefer':'resolution=merge-duplicates'
       },
       body:JSON.stringify({ckey:S.profile.ckey,payload:clean,updated_at:new Date().toISOString()})
-    });
+    },10000);
     if(!res.ok)throw new Error('HTTP '+res.status);
+    setSyncDirty(false);
     if(!silent)toast('Sincronizado com a nuvem');
     return true;
   }catch(e){
+    setSyncDirty(true);
     if(!silent)toast('Falha ao enviar para nuvem');
     return false;
   }
 }
 async function pullCloud(silent){
   if(!cloudOn())return false;
+  if(isSyncDirty()){
+    const pushed=await pushCloud(true);
+    if(!pushed)return false;
+  }
   try{
     const url=S.keys.sbUrl.replace(/\/$/,'')+'/rest/v1/nexus_sync?ckey=eq.'+encodeURIComponent(S.profile.ckey)+'&select=payload';
-    const res=await fetch(url,{
+    const res=await fetchWithTimeout(url,{
       headers:{'apikey':S.keys.sbKey,'Authorization':'Bearer '+S.keys.sbKey}
-    });
+    },10000);
     if(!res.ok)throw new Error('HTTP '+res.status);
     const rows=await res.json();
     if(rows&&rows[0]&&rows[0].payload){
@@ -3546,6 +3680,12 @@ function startSyncLoop(){
     pullCloud(true);
   },SYNC_INTERVAL_MS);
 }
+window.addEventListener('online',()=>{
+  if(cloudOn()){
+    if(isSyncDirty())pushCloud(true);
+    else pullCloud(true);
+  }
+});
 if(bc){
   bc.onmessage=e=>{
     if(e.data&&e.data.type==='state_updated'&&(e.data.updated||0)>(S.updated||0)){
@@ -3713,9 +3853,8 @@ function setMascot(kind,silent){
   const k=mascotKind(kind);
   S.profile.mascot=k;
   if(!S.theme||S.theme==='green'||S.theme==='rose')S.theme=k==='bibi'?'rose':'green';
-  applyTheme();applyNames();save();renderDrawer();renderMascots();
-  const idleMx=$('#idle-mx'),idleNm=$('#idle-name');
-  if(idleMx&&isIdleMode)idleMx.innerHTML=mascotSVG(k,'idle_'+(++uidN)+'_');
+  applyTheme();applyNames();save();renderDrawer();renderMascots(true);
+  const idleNm=$('#idle-name');
   if(idleNm&&isIdleMode)idleNm.textContent=activeName().toUpperCase();
   if(!silent){render();say('Olá! Agora quem fala é '+nameOf(k)+'.',true)}
 }
@@ -3889,29 +4028,87 @@ A.exportCSV=function(){
   dl('extrato-carteira-'+todayStr()+'.csv','\uFEFF'+rows.join('\n'),'text/csv;charset=utf-8');
   toast('Extrato CSV exportado');
 };
-let _lastCalcSale=0;
-A.calcMargin=function(){
-  const cost=num(val('mc-cost'))||0,mg=num(val('mc-margin'))||0,fee=num(val('mc-fee'))||0,disc=num(val('mc-disc'))||0;
+const _calcState={cost:'',extra:'',margin:'40',fee:'5',fixedFee:'',disc:'0',customPrice:'',netRec:0,finalPrice:0};
+A.calcMargin=function(fromCustom){
+  const cost=num(val('mc-cost'))||0;
+  const extra=num(val('mc-extra'))||0;
+  const mg=num(val('mc-margin'))||0;
+  const fee=num(val('mc-fee'))||0;
+  const fixedFee=num(val('mc-fixed-fee'))||0;
+  const disc=num(val('mc-disc'))||0;
+
+  _calcState.cost=val('mc-cost');
+  _calcState.extra=val('mc-extra');
+  _calcState.margin=val('mc-margin');
+  _calcState.fee=val('mc-fee');
+  _calcState.fixedFee=val('mc-fixed-fee');
+  _calcState.disc=val('mc-disc');
+  if(fromCustom)_calcState.customPrice=val('mc-custom');
+  else{
+    _calcState.customPrice='';
+    const cpEl=$('#mc-custom');if(cpEl)cpEl.value='';
+  }
+
   const out=$('#mc-out');if(!out)return;
-  if(!(cost>0)){_lastCalcSale=0;out.innerHTML='Preencha o custo para calcular o preço ideal de venda.';return}
+  const baseCost=cost+extra;
+  if(!(baseCost>0)){
+    _calcState.netRec=0;_calcState.finalPrice=0;
+    out.innerHTML='Preencha o custo para calcular o preço ideal de venda.';
+    return;
+  }
   const factor=(1-disc/100)*(1-fee/100);
-  if(factor<=0){_lastCalcSale=0;out.innerHTML='Taxa e desconto inválidos.';return}
-  const targetNet=cost*(1+mg/100);
-  const salePrice=targetNet/factor;
+  if(factor<=0){
+    _calcState.netRec=0;_calcState.finalPrice=0;
+    out.innerHTML='Taxa e desconto inválidos (soma não pode atingir 100%).';
+    return;
+  }
+
+  const targetNet=baseCost*(1+mg/100)+fixedFee;
+  const suggestedPrice=targetNet/factor;
+  const manualPrice=num(val('mc-custom'));
+  const hasCustom=manualPrice>0;
+  const salePrice=hasCustom?manualPrice:suggestedPrice;
+
   const afterDisc=salePrice*(1-disc/100);
-  const netRec=afterDisc*(1-fee/100);
-  const profit=netRec-cost;
-  const realPct=netRec>0?(profit/netRec*100):0;
-  _lastCalcSale=afterDisc;
-  out.innerHTML=`<div class="between"><span>Preço de venda sugerido:</span><b class="mono" style="font-size:1.05rem">${brl(salePrice,true)}</b></div>
-  <div class="between" style="margin-top:4px"><span>Com desconto (${disc}%):</span><b class="mono">${brl(afterDisc,true)}</b></div>
-  <div class="between" style="margin-top:4px"><span>Líquido após taxa (${fee}%):</span><b class="mono" style="color:var(--pos-bright)">${brl(netRec,true)}</b></div>
-  <div class="between" style="margin-top:4px"><span>Lucro líquido:</span><b class="mono" style="color:var(--pos-bright)">+${brl(profit,true)} (${realPct.toFixed(1)}%)</b></div>`;
+  const feeAmt=afterDisc*(fee/100)+fixedFee;
+  const netRec=afterDisc-feeAmt;
+  const profit=netRec-baseCost;
+  const marginOnSale=afterDisc>0?(profit/afterDisc*100):0;
+  const markupOnCost=baseCost>0?(profit/baseCost*100):0;
+
+  _calcState.finalPrice=afterDisc;
+  _calcState.netRec=netRec;
+
+  const profitColor=profit>=0?'var(--pos-bright)':'var(--neg-bright,#ff5c7a)';
+  out.innerHTML=`
+    <div class="between"><span>Preço sugerido (${mg}% sobre custo):</span><b class="mono">${brl(suggestedPrice,true)}</b></div>
+    ${hasCustom?`<div class="between" style="margin-top:4px"><span>Preço ajustado manual:</span><b class="mono" style="color:var(--neon)">${brl(salePrice,true)}</b></div>`:''}
+    ${disc>0?`<div class="between" style="margin-top:4px"><span>Preço com desconto (${disc}%):</span><b class="mono">${brl(afterDisc,true)}</b></div>`:''}
+    <div class="between" style="margin-top:4px"><span>Taxas descontadas (${fee}%${fixedFee>0?' + '+brl(fixedFee,true):''}):</span><b class="mono">-${brl(feeAmt,true)}</b></div>
+    <div class="between" style="margin-top:4px"><span>Líquido a receber:</span><b class="mono">${brl(netRec,true)}</b></div>
+    <div class="between" style="margin-top:6px;padding-top:6px;border-top:1px solid var(--line)">
+      <span>Lucro líquido real:</span>
+      <b class="mono" style="color:${profitColor}">${profit>=0?'+':''}${brl(profit,true)} (${marginOnSale.toFixed(1)}% margem · ${markupOnCost.toFixed(1)}% markup)</b>
+    </div>`;
+};
+A.applySuggestedRound=function(ending){
+  const cost=num(val('mc-cost'))||0,extra=num(val('mc-extra'))||0,mg=num(val('mc-margin'))||0,fee=num(val('mc-fee'))||0,fixedFee=num(val('mc-fixed-fee'))||0,disc=num(val('mc-disc'))||0;
+  const baseCost=cost+extra,factor=(1-disc/100)*(1-fee/100);
+  if(!(baseCost>0)||factor<=0){toast('Informe um custo válido primeiro');return}
+  const suggested=(baseCost*(1+mg/100)+fixedFee)/factor;
+  const rounded=Math.floor(suggested)+ending;
+  const finalVal=rounded<suggested?rounded+1:rounded;
+  const cp=$('#mc-custom');
+  if(cp){cp.value=finalVal.toFixed(2).replace('.',',');A.calcMargin(true)}
 };
 A.launchCalcSale=function(){
-  if(!(_lastCalcSale>0)){toast('Calcule uma venda primeiro');return}
-  addTx('in',Number(_lastCalcSale.toFixed(2)),'Vendas','Venda calculada');
-  renderWallet();toast('Venda lançada na Carteira!');
+  if(!(_calcState.netRec>0)){toast('Calcule uma venda com lucro positivo primeiro');return}
+  const bruto=Number(_calcState.finalPrice.toFixed(2));
+  const liquido=Number(_calcState.netRec.toFixed(2));
+  const desc=bruto!==liquido?`Venda calculada (bruto ${brl(bruto,true)})`:'Venda calculada';
+  addTx('in',liquido,'Vendas',desc);
+  renderWallet();
+  toast(`Venda líquida de ${brl(liquido,true)} lançada na Carteira!`);
 };
 function renderWallet(){
   const inn=S.tx.filter(t=>t.type==='in').reduce((a,t)=>a+t.amt,0),out=S.tx.filter(t=>t.type==='out').reduce((a,t)=>a+t.amt,0);
@@ -3936,7 +4133,7 @@ function renderWallet(){
     return `<div class="goal"><div class="between"><b>${esc(g.name)}</b><button class="icon-btn sm" onclick="A.delGoal('${g.id}')" aria-label="Remover">${ic('trash',16)}</button></div>
     <div class="pbar"><i style="width:${p}%"></i></div>
     <div class="between"><span class="mono">${brl(g.saved)} / ${brl(g.target)}</span><b class="mono" style="color:var(--pos-bright)">${p}%</b></div>
-    <div class="row" style="margin-top:10px"><input id="gd-${g.id}" class="in" inputmode="decimal" placeholder="Valor"><button class="btn sm" onclick="A.depositGoal('${g.id}')">Depositar</button></div></div>`}).join('')||'<p class="muted">Crie um cofrinho para acompanhar uma meta.</p>';
+    <div class="row" style="margin-top:10px"><input id="gd-${g.id}" class="in" inputmode="decimal" placeholder="Valor"><button class="btn sm" onclick="A.depositGoal('${g.id}')">Depositar</button>${g.saved>0?`<button class="btn sm" onclick="A.withdrawGoal('${g.id}')">Resgatar</button>`:''}</div></div>`}).join('')||'<p class="muted">Crie um cofrinho para acompanhar uma meta.</p>';
 
   $('#tab-wallet').innerHTML=`
   <section class="glass pad">
@@ -3972,15 +4169,25 @@ function renderWallet(){
     <p class="muted" style="margin:-4px 0 10px">Total mensal: <b class="mono">${brl(fixTotal)}</b></p>${fixedHtml}
     <div class="row" style="margin-top:10px"><input id="f-name" class="in" placeholder="Nome"><input id="f-amt" class="in mono" inputmode="decimal" placeholder="R$" style="max-width:90px"><input id="f-day" class="in mono" inputmode="numeric" placeholder="Dia" style="max-width:70px"></div>
     <button class="btn full" style="margin-top:10px" onclick="A.addFixed()">${ic('plus',16)} Adicionar conta fixa</button></section>
-   <section class="glass pad"><div class="sec-t">${ic('target',16)} Calculadora de Vendas e Margem</div>
+   <section class="glass pad"><div class="sec-t">${ic('target',16)} Calculadora de Preço e Margem</div>
     <div class="grid2s" style="margin:0">
-      <div><label class="lb">Custo (R$)</label><input id="mc-cost" class="in mono" inputmode="decimal" placeholder="50,00" oninput="A.calcMargin()"></div>
-      <div><label class="lb">Lucro desejado (%)</label><input id="mc-margin" class="in mono" inputmode="decimal" value="40" oninput="A.calcMargin()"></div>
-      <div><label class="lb">Taxa cartão/app (%)</label><input id="mc-fee" class="in mono" inputmode="decimal" value="5" oninput="A.calcMargin()"></div>
-      <div><label class="lb">Desconto (%)</label><input id="mc-disc" class="in mono" inputmode="decimal" value="0" oninput="A.calcMargin()"></div>
+      <div><label class="lb">Custo produto (R$)</label><input id="mc-cost" class="in mono" inputmode="decimal" placeholder="50,00" value="${esc(_calcState.cost)}" oninput="A.calcMargin(false)"></div>
+      <div><label class="lb">Custo extra/emb. (R$)</label><input id="mc-extra" class="in mono" inputmode="decimal" placeholder="0,00" value="${esc(_calcState.extra)}" oninput="A.calcMargin(false)"></div>
+      <div><label class="lb">Lucro desejado (%)</label><input id="mc-margin" class="in mono" inputmode="decimal" value="${esc(_calcState.margin)}" oninput="A.calcMargin(false)"></div>
+      <div><label class="lb">Taxa cartão/app (%)</label><input id="mc-fee" class="in mono" inputmode="decimal" value="${esc(_calcState.fee)}" oninput="A.calcMargin(false)"></div>
+      <div><label class="lb">Taxa fixa pedido (R$)</label><input id="mc-fixed-fee" class="in mono" inputmode="decimal" placeholder="0,00" value="${esc(_calcState.fixedFee)}" oninput="A.calcMargin(false)"></div>
+      <div><label class="lb">Desconto (%)</label><input id="mc-disc" class="in mono" inputmode="decimal" value="${esc(_calcState.disc)}" oninput="A.calcMargin(false)"></div>
+    </div>
+    <div style="margin-top:10px">
+      <label class="lb">Ajustar preço final manualmente (R$)</label>
+      <div class="row">
+        <input id="mc-custom" class="in mono" inputmode="decimal" placeholder="Opcional (ex.: 79,90)" value="${esc(_calcState.customPrice)}" oninput="A.calcMargin(true)">
+        <button type="button" class="btn sm" onclick="A.applySuggestedRound(0.90)">,90</button>
+        <button type="button" class="btn sm" onclick="A.applySuggestedRound(0.99)">,99</button>
+      </div>
     </div>
     <div id="mc-out" class="flow-box" style="margin-top:12px">Preencha o custo para calcular o preço ideal de venda.</div>
-    <button class="btn full" style="margin-top:8px" onclick="A.launchCalcSale()">${ic('plus',16)} Lançar venda na Carteira</button>
+    <button class="btn full" style="margin-top:8px" onclick="A.launchCalcSale()">${ic('plus',16)} Lançar líquido na Carteira</button>
    </section>
    <section class="glass pad"><div class="between" style="margin-bottom:14px"><div class="sec-t" style="margin:0">${ic('file',16)} Histórico</div><button class="btn sm" onclick="A.exportCSV()">${ic('download',15)} Exportar CSV</button></div>
     <div class="grid2s" style="margin:0 0 10px">
@@ -3990,6 +4197,7 @@ function renderWallet(){
     </div>
     <div id="wallet-tx-list">${walletTxHTML()}</div></section>
   </div>`;
+  if(num(_calcState.cost)>0)A.calcMargin(!!_calcState.customPrice);
 }
 function num(v){const m=parseMoney(String(v));return m?m.v:NaN}
 A.quickAdd=function(v){addTx('in',v,'Pix','Lançamento rápido');render()};
@@ -4005,6 +4213,16 @@ A.depositGoal=function(id){
   const g=S.goals.find(x=>x.id===id);if(!g)return;
   g.saved+=v;addTx('out',v,'Investimento','Meta: '+g.name,{goalId:g.id});
   if(g.saved>=g.target){setMood('clap',2600);say('Meta "'+g.name+'" alcançada! Parabéns!',true)}
+  render();
+};
+A.withdrawGoal=function(id){
+  const v=num(val('gd-'+id));if(!(v>0)){toast('Informe o valor');return}
+  const g=S.goals.find(x=>x.id===id);if(!g)return;
+  if(g.saved<=0){toast('Cofrinho já está zerado');return}
+  const amt=Math.min(g.saved,v);
+  g.saved=Math.max(0,g.saved-amt);
+  addTx('in',amt,'Investimento','Resgate meta: '+g.name,{goalId:g.id});
+  toast('Resgatado '+brl(amt,true)+' para a Carteira');
   render();
 };
 A.addFixed=function(){
@@ -4051,7 +4269,7 @@ function renderCalendar(){
   const sd=calSel.split('-'),sdate=new Date(+sd[0],+sd[1]-1,+sd[2]);
   const dayEvs=eventsOn(calSel).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
   const hol=HOL[sd[1]+'-'+sd[2]];
-  const up=S.events.filter(e=>new Date(e.date+'T'+(e.time||'00:00')).getTime()>=Date.now()).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))).slice(0,5);
+  const up=S.events.map(e=>Object.assign({},e,{nextDate:nextEventOccurrence(e)})).filter(e=>e.nextDate).sort((a,b)=>(a.nextDate+(a.time||'')).localeCompare(b.nextDate+(b.time||''))).slice(0,5);
   const recLbl={daily:'Diário',weekly:'Semanal',monthly:'Mensal'};
   $('#tab-calendar').innerHTML=`<div class="grid2">
   <section class="glass pad">
@@ -4090,7 +4308,7 @@ function renderCalendar(){
     <button class="btn primary full" style="margin-top:12px" onclick="A.addEvent()">${ic('plus',16)} Adicionar evento</button></div>
    </section>
    <section class="glass pad"><div class="sec-t">${ic('timer',16)} Próximos eventos</div>
-    ${up.map(e=>`<div class="li"><div class="grow"><b>${esc(e.title)}</b><small>${fmtDate(e.date)} ${esc(e.time||'')}</small></div><span class="badge ${daysTo(e.date,e.time)<=7?'warn':''} mono">${daysTo(e.date,e.time)===0?'Hoje':daysTo(e.date,e.time)+'d'}</span></div>`).join('')||'<p class="muted">Sem eventos futuros.</p>'}
+    ${up.map(e=>{const dt=e.nextDate||e.date;const dLeft=daysTo(dt);const dLbl=dLeft===0?'Hoje':(dLeft===1?'Amanhã':dLeft+'d');return `<div class="li"><div class="grow"><b>${esc(e.title)}</b><small>${fmtDate(dt)} ${esc(e.time||'')}</small></div><span class="badge ${dLeft<=7?'warn':''} mono">${dLbl}</span></div>`;}).join('')||'<p class="muted">Sem eventos futuros.</p>'}
    </section>
   </div></div>`;
   let sx=null;const g=$('#cal-grid');
@@ -4799,7 +5017,10 @@ A.runGS=function(raw){
 };
 
 /* ===================== MODO CELULAR INATIVO ===================== */
-let idleStart=0,idleIv=null,idleRotIv=null,idleShowClock=true;
+let idleStart=0,idleIv=null,idleRotIv=null,idleShiftIv=null,idleShowClock=true;
+let _lastIdleLbl='',_lastIdleVal='';
+const OLED_SHIFTS=[[0,0],[3,-2],[-3,2],[2,3],[-2,-3]];
+let _oledShiftIdx=0;
 
 function fmtIdleElapsed(ms){
   const sec=Math.max(0,Math.floor(ms/1000));
@@ -4807,19 +5028,30 @@ function fmtIdleElapsed(ms){
   if(h>0)return pad(h)+'h '+pad(m)+'m '+pad(s)+'s';
   return pad(m)+'m '+pad(s)+'s';
 }
-function updateIdleDisplay(flip){
+function applyOledPixelShift(){
   if(!isIdleMode)return;
+  const card=$('#idle-screen .idle-card');
+  if(!card)return;
+  _oledShiftIdx=(_oledShiftIdx+1)%OLED_SHIFTS.length;
+  const [dx,dy]=OLED_SHIFTS[_oledShiftIdx];
+  card.style.transform=`translate3d(${dx}px,${dy}px,0)`;
+}
+function updateIdleDisplay(flip){
+  if(!isIdleMode||document.hidden)return;
   const rot=$('#idle-rotator'),lbl=$('#idle-rot-lbl'),valEl=$('#idle-rot-val');
   if(!rot||!lbl||!valEl)return;
   const applyText=()=>{
+    let nextLbl='',nextVal='';
     if(idleShowClock){
       const d=new Date();
-      lbl.textContent='Horário atual';
-      valEl.textContent=pad(d.getHours())+':'+pad(d.getMinutes());
+      nextLbl='Horário atual';
+      nextVal=pad(d.getHours())+':'+pad(d.getMinutes());
     }else{
-      lbl.textContent='Tempo inativo';
-      valEl.textContent=fmtIdleElapsed(Date.now()-idleStart);
+      nextLbl='Tempo inativo';
+      nextVal=fmtIdleElapsed(Date.now()-idleStart);
     }
+    if(nextLbl!==_lastIdleLbl){lbl.textContent=nextLbl;_lastIdleLbl=nextLbl}
+    if(nextVal!==_lastIdleVal){valEl.textContent=nextVal;_lastIdleVal=nextVal}
   };
   if(flip){
     rot.classList.add('fade');
@@ -4827,6 +5059,22 @@ function updateIdleDisplay(flip){
   }else{
     applyText();
   }
+}
+function startIdleLoops(){
+  clearInterval(idleIv);
+  clearInterval(idleRotIv);
+  clearInterval(idleShiftIv);
+  if(!isIdleMode||document.hidden)return;
+  /* Atualiza somente quando o texto muda e reveza entre horário atual e tempo inativo a cada 4s */
+  idleIv=setInterval(()=>updateIdleDisplay(false),1000);
+  idleRotIv=setInterval(()=>{idleShowClock=!idleShowClock;updateIdleDisplay(true)},4000);
+  /* Deslocamento sutil a cada 45s para proteção anti-burn-in em telas AMOLED */
+  idleShiftIv=setInterval(applyOledPixelShift,45000);
+}
+function stopIdleLoops(){
+  clearInterval(idleIv);idleIv=null;
+  clearInterval(idleRotIv);idleRotIv=null;
+  clearInterval(idleShiftIv);idleShiftIv=null;
 }
 function updateIdleDevicePing(msg){
   const el=$('#idle-sync-pill');
@@ -4837,6 +5085,7 @@ function enterIdleMode(){
   isIdleMode=true;
   idleStart=Date.now();
   idleShowClock=true;
+  _lastIdleLbl='';_lastIdleVal='';_oledShiftIdx=0;
   closeDrawer();
   closeSheet();
   A.closeFwPanel();
@@ -4845,35 +5094,33 @@ function enterIdleMode(){
   document.body.classList.add('idle-frozen');
   const scr=$('#idle-screen');
   if(scr)scr.classList.remove('hidden');
-  const mxEl=$('#idle-mx'),nmEl=$('#idle-name');
-  if(mxEl)mxEl.innerHTML=mascotSVG(S.profile.mascot,'idle_');
+  const card=$('#idle-screen .idle-card');
+  if(card)card.style.transform='translate3d(0,0,0)';
+  const nmEl=$('#idle-name');
   if(nmEl)nmEl.textContent=activeName().toUpperCase();
+  renderMascots();
   const dNow=new Date();
   const idDate=$('#idle-date');if(idDate)idDate.textContent=WDS[dNow.getDay()]+', '+dNow.getDate()+' '+MONTHS[dNow.getMonth()].slice(0,3);
   const nxtPill=$('#idle-next-pill');
   if(nxtPill){
-    const tds=todayStr(dNow);
-    const ev=S.events.filter(e=>e.date>=tds).sort((a,b)=>a.date.localeCompare(b.date))[0];
+    const ev=S.events.map(e=>Object.assign({},e,{nextDate:nextEventOccurrence(e,dNow)})).filter(e=>e.nextDate).sort((a,b)=>(a.nextDate+(a.time||'')).localeCompare(b.nextDate+(b.time||'')))[0];
     if(P.run){nxtPill.textContent='Foco: '+fmtT(P.mode==='stopwatch'?P.sw:P.left);nxtPill.classList.remove('hidden')}
-    else if(ev){nxtPill.textContent='Agenda: '+ev.title.slice(0,22)+' ('+fmtDate(ev.date).slice(0,5)+')';nxtPill.classList.remove('hidden')}
+    else if(ev){nxtPill.textContent='Agenda: '+ev.title.slice(0,22)+' ('+fmtDate(ev.nextDate).slice(0,5)+')';nxtPill.classList.remove('hidden')}
     else nxtPill.classList.add('hidden');
   }
   updateIdleDevicePing(cloudOn()?'Sync 60s ativo':'Economia máxima de CPU');
   updateIdleDisplay(false);
-  clearInterval(idleIv);
-  clearInterval(idleRotIv);
-  /* Atualiza o valor a cada 1s e reveza entre horário atual e tempo inativo a cada 4s */
-  idleIv=setInterval(()=>updateIdleDisplay(false),1000);
-  idleRotIv=setInterval(()=>{idleShowClock=!idleShowClock;updateIdleDisplay(true)},4000);
+  startIdleLoops();
 }
 function exitIdleMode(){
   if(!isIdleMode)return;
   isIdleMode=false;
-  clearInterval(idleIv);idleIv=null;
-  clearInterval(idleRotIv);idleRotIv=null;
+  stopIdleLoops();
   document.body.classList.remove('idle-frozen');
   const scr=$('#idle-screen');
   if(scr)scr.classList.add('hidden');
+  applyAmbientState();
+  renderMascots();
   if(curTab==='brain'&&brainMode==='graph'&&!document.hidden)startGraph();
   if(cloudOn())pullCloud(true);
   toast('Modo ativo restaurado');
@@ -4940,9 +5187,11 @@ function installApp(){
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){
     stopGraph();
+    if(isIdleMode)stopIdleLoops();
   }else{
     if(P.run)pomoTick();
-    if(!isIdleMode&&curTab==='brain'&&brainMode==='graph')startGraph();
+    if(isIdleMode){updateIdleDisplay(false);startIdleLoops()}
+    else if(curTab==='brain'&&brainMode==='graph')startGraph();
     if(cloudOn())pullCloud(true);
   }
 });
@@ -5092,7 +5341,9 @@ A.pinKey=async function(d){
   }
 };
 window.addEventListener('keydown',e=>{
-  if(isIdleMode&&(e.key==='Escape'||e.key===' '||e.key==='Enter')){e.preventDefault();exitIdleMode()}
+  if(!isIdleMode)return;
+  if(e.target&&e.target.closest&&e.target.closest('.idle-dock')&&e.key!=='Escape')return;
+  if(e.key==='Escape'||e.key===' '||e.key==='Enter'){e.preventDefault();exitIdleMode()}
 });
 
 (function init(){

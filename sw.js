@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nexus-os-v7.2.2';
+const CACHE_NAME = 'nexus-os-v7.4.0';
 const ASSETS = ['./', './index.html'];
 
 self.addEventListener('install', e => {
@@ -23,9 +23,25 @@ self.addEventListener('fetch', e => {
   if (
     u.hostname.includes('supabase.co') ||
     u.hostname.includes('groq.com') ||
-    u.hostname.includes('googleapis.com') ||
+    u.hostname.includes('googleapis.com') && !u.hostname.includes('fonts.googleapis.com') ||
+    u.hostname.includes('pollinations.ai') ||
     u.hostname.includes('open-meteo.com')
   ) return;
+
+  if (u.hostname.includes('fonts.googleapis.com') || u.hostname.includes('fonts.gstatic.com')) {
+    e.respondWith(
+      caches.open(CACHE_NAME).then(cache =>
+        cache.match(e.request).then(cached => {
+          const net = fetch(e.request).then(res => {
+            if (res && res.ok) cache.put(e.request, res.clone());
+            return res;
+          }).catch(() => cached);
+          return cached || net;
+        })
+      )
+    );
+    return;
+  }
 
   if (e.request.mode === 'navigate') {
     e.respondWith(
@@ -37,7 +53,7 @@ self.addEventListener('fetch', e => {
           }
           return res;
         })
-        .catch(() => caches.match('./index.html'))
+        .catch(() => caches.match('./index.html').then(r => r || caches.match('./')))
     );
   }
 });
