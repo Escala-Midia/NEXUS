@@ -1,6 +1,6 @@
 'use strict';
 /* ===================== CORE ===================== */
-const APP_VERSION='7.6.0';
+const APP_VERSION='7.6.1';
 const KEY='nexus_os_v2';
 const CLOUD_CFG_KEY='nexus_os_cloud_cfg_v1';
 const NOTIF_META_KEY='nexus_os_notif_meta_v1';
@@ -182,9 +182,32 @@ async function sha256(t){
 
 const bc=('BroadcastChannel' in window)?new BroadcastChannel('nexus_os_sync'):null;
 let _persistT=null;
+let _quotaWarned=false;
 function persistNow(){
   clearTimeout(_persistT);_persistT=null;
-  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  try{localStorage.setItem(KEY,JSON.stringify(S));return}catch(e){
+    const quota=e&&(e.name==='QuotaExceededError'||e.name==='NS_ERROR_DOM_QUOTA_REACHED'||e.code===22||e.code===1014);
+    if(!quota)return;
+    for(const keep of [30,10,0]){
+      try{
+        if(Array.isArray(S.chat)&&S.chat.length>keep)S.chat=keep?S.chat.slice(-keep):[];
+        localStorage.setItem(KEY,JSON.stringify(S));
+        if(!_quotaWarned){_quotaWarned=true;try{toast('Armazenamento cheio: histórico antigo do chat foi compactado')}catch(_){}}
+        return;
+      }catch(_){}
+    }
+    if(!_quotaWarned){_quotaWarned=true;try{toast('Armazenamento do aparelho cheio. Exporte um backup e libere espaço.',5000)}catch(_){}}
+  }
+}
+function updateLoginStreak(){
+  const td=todayStr();
+  const ls=S.loginStreak=Object.assign({count:0,lastDate:'',best:0},S.loginStreak||{});
+  if(ls.lastDate===td)return;
+  const y=new Date();y.setDate(y.getDate()-1);
+  ls.count=ls.lastDate===todayStr(y)?(ls.count||0)+1:1;
+  ls.best=Math.max(ls.best||0,ls.count);
+  ls.lastDate=td;
+  persist();
 }
 function persist(){
   clearTimeout(_persistT);
@@ -2217,12 +2240,38 @@ function tryInstantLocalCommand(text,n){
   }
 
   /* Calculadora matemática instantânea */
+function safeCalc(src){
+  const s=String(src).replace(/\s+/g,'');let i=0;
+  function num(){
+    const m=/^\d+(?:\.\d+)?|^\.\d+/.exec(s.slice(i));
+    if(!m)throw new Error('num');i+=m[0].length;return parseFloat(m[0]);
+  }
+  function atom(){
+    if(s[i]==='('){i++;const v=add();if(s[i]!==')')throw new Error('par');i++;return v}
+    if(s[i]==='-'){i++;return -atom()}
+    if(s[i]==='+'){i++;return atom()}
+    return num();
+  }
+  function mul(){
+    let v=atom();
+    while(s[i]==='*'||s[i]==='/'){const o=s[i++];const r=atom();v=o==='*'?v*r:v/r}
+    return v;
+  }
+  function add(){
+    let v=mul();
+    while(s[i]==='+'||s[i]==='-'){const o=s[i++];const r=mul();v=o==='+'?v+r:v-r}
+    return v;
+  }
+  const out=add();
+  if(i!==s.length)throw new Error('end');
+  return out;
+}
   const mathM=n.replace(/,/g,'.').match(/^(?:quanto\s+(?:e|da|fica)\s+|calcule\s+)?([0-9.\s+\-*/()%]+)\??$/);
   if(mathM&&/[+\-*/]/.test(mathM[1])&&/\d/.test(mathM[1])){
     try{
       const expr=mathM[1].replace(/(\d+(?:\.\d+)?)%/g,'($1/100)');
       if(/^[0-9.\s+\-*/()]+$/.test(expr)){
-        const valRes=Function('"use strict";return ('+expr+')')();
+        const valRes=safeCalc(expr);
         if(typeof valRes==='number'&&isFinite(valRes))return 'Resultado: '+Number(valRes.toFixed(4)).toLocaleString('pt-BR');
       }
     }catch(_){}
@@ -2462,12 +2511,20 @@ A.submitAccount=async function(mode){
   if(gc.sbKey&&!S.keys.sbKey)S.keys.sbKey=gc.sbKey;
   const hash=await sha256(email+'|'+pass);
   const ckey='nx_'+hash.slice(0,24);
+  const prevProfile=Object.assign({},S.profile);
   S.profile.name=name;S.profile.email=email;S.profile.hash=hash;S.profile.ckey=ckey;
   if(cloudOn()){
+    let lookupOk=false;
     try{
       const url=S.keys.sbUrl.replace(/\/$/,'')+'/rest/v1/nexus_sync?ckey=eq.'+encodeURIComponent(ckey)+'&select=payload';
       const res=await fetch(url,{headers:{'apikey':S.keys.sbKey,'Authorization':'Bearer '+S.keys.sbKey}});
       const rows=res.ok?await res.json():[];
+      lookupOk=res.ok;
+      if(mode!=='create'&&lookupOk&&!(rows&&rows[0]&&rows[0].payload)){
+        S.profile=prevProfile;
+        toast('Conta não encontrada. Verifique e-mail e senha ou crie uma conta.',4500);
+        return;
+      }
       if(rows&&rows[0]&&rows[0].payload){
         const remote=rows[0].payload;
         const localKeys=Object.assign({},S.keys);
@@ -2481,6 +2538,11 @@ A.submitAccount=async function(mode){
         return;
       }
     }catch(_){}
+    if(mode!=='create'&&!lookupOk){
+      S.profile=prevProfile;
+      toast('Não foi possível verificar a conta agora. Tente novamente.',4500);
+      return;
+    }
   }
   save();closeSheet();renderDrawer();
   if(cloudOn()){await pushCloud(true)}
@@ -3696,29 +3758,47 @@ function openGlobalSearch(){
   <div id="gs-res" class="gs-res"><p class="muted" style="margin:6px 0">Digite pelo menos 2 caracteres para pesquisar em tudo.</p></div>`,
   ()=>{const i=$('#gs-in');if(i)setTimeout(()=>i.focus(),60)});
 }
-A.openGSUrl=function(el){const u=el&&el.dataset?el.dataset.url:'';if(u)window.open(u,'_blank','noopener');closeSheet()};
+A.gsClick=function(el){
+  if(!el||!el.dataset)return;
+  const d=el.dataset,t=d.type;
+  if(t==='url'){
+    let u=d.url||'';
+    try{const p=new URL(u,location.href);if(!/^https?:$/.test(p.protocol))u='';else u=p.href}catch(_){u=''}
+    if(u)window.open(u,'_blank','noopener');
+    closeSheet();return;
+  }
+  if(t==='mem'){openMemory(d.id);return}
+  if(t==='wallet'){closeSheet();go('wallet');return}
+  if(t==='focus'){closeSheet();go('focus');return}
+  if(t==='cal'){
+    const dt=/^\d{4}-\d{2}-\d{2}$/.test(d.date||'')?d.date:'';
+    if(dt){calM=Math.max(0,parseInt(dt.slice(5,7),10)-1);calSel=dt}
+    closeSheet();go('calendar');
+  }
+};
 A.runGS=function(raw){
   if(!speaking&&raw.trim())setMood('searching',1600);
   const box=$('#gs-res');if(!box)return;
+  if(!box._gsBound){box._gsBound=true;box.addEventListener('click',e=>{const b=e.target.closest('.gs-item');if(b&&box.contains(b))A.gsClick(b)})}
   const q=norm(raw.trim());
   if(q.length<2){box.innerHTML='<p class="muted" style="margin:6px 0">Digite pelo menos 2 caracteres para pesquisar em tudo.</p>';return}
   const items=[];
   S.brain.filter(m=>!m.secret&&norm(m.title+' '+m.body+' '+m.cat+' '+(m.tags||[]).join(' ')).includes(q)).slice(0,6).forEach(m=>{
-    items.push({icon:'brain',title:m.title,sub:'Cérebro · '+m.cat,act:`openMemory('${m.id}')`});
+    items.push({icon:'brain',title:m.title,sub:'Cérebro · '+m.cat,type:'mem',id:m.id});
   });
   S.tx.filter(t=>norm((t.desc||'')+' '+t.cat+' '+t.amt).includes(q)).slice(0,6).forEach(t=>{
-    items.push({icon:'wallet',title:(t.desc||t.cat)+' ('+(t.type==='in'?'+':'-')+brl(t.amt)+')',sub:'Carteira · '+fmtDate(t.date),act:`closeSheet();go('wallet')`});
+    items.push({icon:'wallet',title:(t.desc||t.cat)+' ('+(t.type==='in'?'+':'-')+brl(t.amt)+')',sub:'Carteira · '+fmtDate(t.date),type:'wallet'});
   });
   S.events.filter(e=>norm(e.title+' '+e.cat).includes(q)).slice(0,6).forEach(e=>{
-    items.push({icon:'calendar',title:e.title,sub:'Agenda · '+fmtDate(e.date)+' '+(e.time||''),act:`calM=${Math.max(0,parseInt(e.date.slice(5,7),10)-1)};calSel='${e.date}';closeSheet();go('calendar')`});
+    items.push({icon:'calendar',title:e.title,sub:'Agenda · '+fmtDate(e.date)+' '+(e.time||''),type:'cal',date:e.date});
   });
   S.reminders.filter(r=>norm(r.text).includes(q)).slice(0,4).forEach(r=>{
-    items.push({icon:'bell',title:r.text,sub:'Lembrete · '+fmtDate(r.when),act:`closeSheet();go('focus')`});
+    items.push({icon:'bell',title:r.text,sub:'Lembrete · '+fmtDate(r.when),type:'focus'});
   });
   DEFAULT_SC.concat(S.shortcuts).filter(s=>norm(s.name).includes(q)).slice(0,4).forEach(s=>{
-    items.push({icon:'grid',title:s.name,sub:'Atalho · '+s.url,url:s.url,act:`A.openGSUrl(this)`});
+    items.push({icon:'grid',title:s.name,sub:'Atalho · '+s.url,type:'url',url:s.url});
   });
-  box.innerHTML=items.map(it=>`<button class="gs-item" ${it.url?`data-url="${esc(it.url)}"`:''} onclick="${it.act}">${ic(it.icon,18)}<span class="grow"><b>${esc(it.title)}</b><small class="muted" style="display:block">${esc(it.sub)}</small></span></button>`).join('')||'<p class="muted" style="margin:6px 0">Nenhum resultado encontrado.</p>';
+  box.innerHTML=items.map(it=>`<button class="gs-item" data-type="${esc(it.type)}"${it.id!=null?` data-id="${esc(String(it.id))}"`:''}${it.date?` data-date="${esc(String(it.date))}"`:''}${it.url?` data-url="${esc(String(it.url))}"`:''}>${ic(it.icon,18)}<span class="grow"><b>${esc(it.title)}</b><small class="muted" style="display:block">${esc(it.sub)}</small></span></button>`).join('')||'<p class="muted" style="margin:6px 0">Nenhum resultado encontrado.</p>';
 };
 
 /* ===================== MODO CELULAR INATIVO ===================== */
@@ -3851,6 +3931,7 @@ function renderBnav(){
 let deferredPrompt=null;
 function setupPWA(){
   try{
+    if(document.querySelector('link[rel="manifest"]')&&document.querySelector('link[rel="apple-touch-icon"]'))return;
     const cv=document.createElement('canvas');cv.width=192;cv.height=192;
     const ctx=cv.getContext('2d');
     if(ctx){
@@ -3881,21 +3962,23 @@ function updateInstallButtons(){
 }
 A.downloadSelfHTML=async function(){
   try{
-    const [cssRes,jsRes]=await Promise.all([fetch('./style.css'),fetch('./script.js')]);
-    if(cssRes.ok&&jsRes.ok){
-      const [cssTxt,jsTxt]=await Promise.all([cssRes.text(),jsRes.text()]);
-      const doc=document.documentElement.cloneNode(true);
+    const [htmlRes,cssRes,jsRes]=await Promise.all([
+      fetch('./index.html',{cache:'no-store'}),fetch('./style.css',{cache:'no-store'}),fetch('./script.js',{cache:'no-store'})
+    ]);
+    if(htmlRes.ok&&cssRes.ok&&jsRes.ok){
+      const [htmlTxt,cssTxt,jsTxt]=await Promise.all([htmlRes.text(),cssRes.text(),jsRes.text()]);
+      const doc=new DOMParser().parseFromString(htmlTxt,'text/html');
       const cssLink=doc.querySelector('link[href*="style.css"]');
-      if(cssLink){const st=document.createElement('style');st.textContent=cssTxt;cssLink.replaceWith(st)}
+      if(cssLink){const st=doc.createElement('style');st.textContent=cssTxt;cssLink.replaceWith(st)}
       const jsScr=doc.querySelector('script[src*="script.js"]');
-      if(jsScr){const sc=document.createElement('script');sc.textContent=jsTxt;jsScr.replaceWith(sc)}
-      dl('nexus-os.html','<!DOCTYPE html>\n'+doc.outerHTML,'text/html;charset=utf-8');
+      if(jsScr){const sc=doc.createElement('script');sc.textContent=jsTxt.replace(/<\/script/gi,'<\\/script');jsScr.replaceWith(sc)}
+      doc.querySelectorAll('link[rel="manifest"]').forEach(l=>l.remove());
+      dl('nexus-os.html','<!DOCTYPE html>\n'+doc.documentElement.outerHTML,'text/html;charset=utf-8');
       toast('Arquivo HTML offline baixado!');
       return;
     }
   }catch(_){}
-  dl('nexus-os.html','<!DOCTYPE html>\n'+document.documentElement.outerHTML,'text/html;charset=utf-8');
-  toast('Arquivo HTML baixado!');
+  toast('Não foi possível gerar o arquivo offline agora. Conecte-se e tente de novo.',4000);
 };
 function installApp(){
   if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.finally(()=>{deferredPrompt=null;updateInstallButtons()});return}
@@ -4070,6 +4153,12 @@ window.addEventListener('keydown',e=>{
 (function init(){
   try{
   if('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
+    const hadCtl=!!navigator.serviceWorker.controller;let reloaded=false;
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{
+      if(!hadCtl||reloaded)return;reloaded=true;
+      try{persistNow()}catch(_){}
+      location.reload();
+    });
     navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
       try{reg.update()}catch(_){}
       reg.addEventListener('updatefound',()=>{
@@ -4085,6 +4174,7 @@ window.addEventListener('keydown',e=>{
     }).catch(()=>{});
   }
   checkUpdateNotification();
+  updateLoginStreak();
   applyTheme();
   setupPWA();
   initCal();

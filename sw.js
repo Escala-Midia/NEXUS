@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nexus-os-v7.6.0';
+const CACHE_NAME = 'nexus-os-v7.6.1';
 const ASSETS = [
   './',
   './index.html',
@@ -96,6 +96,19 @@ self.addEventListener('fetch', e => {
         '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NEXUS OS</title></head><body style="background:#040507;color:#e8f1ec;font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:24px;text-align:center"><div><h2 style="color:#00FF66;margin:0 0 8px">NEXUS OS</h2><p style="opacity:.8;margin:0 0 16px">Sem conexão no momento. Conecte-se à internet e toque para recarregar.</p><button onclick="location.reload()" style="background:#00FF66;color:#040507;border:0;padding:12px 20px;border-radius:12px;font-weight:700;font-size:15px">Recarregar</button></div></body></html>',
         { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
       );
+    })());
+    return;
+  }
+
+  if (u.origin === self.location.origin && /\.(?:js|css|json|html)$/i.test(u.pathname)) {
+    e.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      try {
+        const res = await fetch(new Request(e.request, { cache: 'no-store' }));
+        if (res && res.ok) { cache.put(e.request, res.clone()).catch(() => {}); return res; }
+      } catch (_) {}
+      return (await cache.match(e.request, { ignoreSearch: true }))
+        || new Response('', { status: 504, statusText: 'Offline' });
     })());
     return;
   }
