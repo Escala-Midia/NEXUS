@@ -5,9 +5,9 @@ const ASSETS = [
   './css/style.css',
   './js/script.js',
   './manifest.json',
-  './assets/icon.svg',
   './assets/icon-192.png',
   './assets/icon-512.png',
+  './assets/icon.svg',
   './assets/midia.webp',
   './assets/ebd.webp'
 ];
@@ -34,7 +34,7 @@ self.addEventListener('fetch', e => {
   if (
     u.hostname.includes('supabase.co') ||
     u.hostname.includes('groq.com') ||
-    u.hostname.includes('googleapis.com') && !u.hostname.includes('fonts.googleapis.com') ||
+    (u.hostname.includes('googleapis.com') && !u.hostname.includes('fonts.googleapis.com')) ||
     u.hostname.includes('pollinations.ai') ||
     u.hostname.includes('open-meteo.com')
   ) return;
