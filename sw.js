@@ -1,5 +1,16 @@
 const CACHE_NAME = 'nexus-os-v7.4.0';
-const ASSETS = ['./', './index.html'];
+const ASSETS = [
+  './',
+  './index.html',
+  './css/style.css',
+  './js/script.js',
+  './manifest.json',
+  './assets/icon.svg',
+  './assets/icon-192.png',
+  './assets/icon-512.png',
+  './assets/midia.webp',
+  './assets/ebd.webp'
+];
 
 self.addEventListener('install', e => {
   e.waitUntil(
@@ -54,6 +65,21 @@ self.addEventListener('fetch', e => {
           return res;
         })
         .catch(() => caches.match('./index.html').then(r => r || caches.match('./')))
+    );
+    return;
+  }
+
+  if (u.origin === self.location.origin) {
+    e.respondWith(
+      caches.open(CACHE_NAME).then(cache =>
+        cache.match(e.request).then(cached => {
+          const net = fetch(e.request).then(res => {
+            if (res && res.ok) cache.put(e.request, res.clone());
+            return res;
+          }).catch(() => cached);
+          return cached || net;
+        })
+      )
     );
   }
 });
