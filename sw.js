@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nexus-os-v7.6.3';
+const CACHE_NAME = 'nexus-os-v7.6.4';
 const ASSETS = [
   './',
   './index.html',
@@ -51,7 +51,8 @@ self.addEventListener('fetch', e => {
     u.hostname.includes('groq.com') ||
     (u.hostname.includes('googleapis.com') && !u.hostname.includes('fonts.googleapis.com')) ||
     u.hostname.includes('pollinations.ai') ||
-    u.hostname.includes('open-meteo.com')
+    u.hostname.includes('open-meteo.com') ||
+    u.hostname.includes('elevenlabs.io')
   ) return;
 
   if (u.hostname.includes('fonts.googleapis.com') || u.hostname.includes('fonts.gstatic.com')) {

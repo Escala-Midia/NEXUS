@@ -1,6 +1,6 @@
 'use strict';
 /* ===================== CORE ===================== */
-const APP_VERSION='7.6.3';
+const APP_VERSION='7.6.4';
 const KEY='nexus_os_v2';
 const CLOUD_CFG_KEY='nexus_os_cloud_cfg_v1';
 const GOOGLE_AUTH_KEY='nexus_os_google_auth_v1';
@@ -168,7 +168,7 @@ function DEF(){
     tx:[],goals:[],fixed:[],budgets:{},events:[],reminders:[],habits:[],todos:[],
     brain:ensureDefaultMemories([]),
     shortcuts:[],pin:'',appPin:'',appLock:false,
-    keys:{groq:'',gemini:'',googleClientId:getGoogleClientId(),sbUrl:getGlobalCloudCfg().sbUrl,sbKey:getGlobalCloudCfg().sbKey},
+    keys:{groq:'',gemini:'',elevenlabs:'sk_bcc15a2006bb673acb17203aba60aa51bda7bd73adddc527',elevenlabsVoiceId:'CwhRBWXzGAHq8TQ4Fs17',googleClientId:getGoogleClientId(),sbUrl:getGlobalCloudCfg().sbUrl,sbKey:getGlobalCloudCfg().sbKey},
     loginStreak:{count:0,lastDate:'',best:0},
     widget:{x:null,y:null,small:false},
     animCfg:{mode:'auto',manualAnim:'read_book',durationSec:15},
@@ -1314,8 +1314,22 @@ function addMemory(f){
   save();
   return m;
 }
+let _elAudio=null,_elAudioUrl=null,_elAbort=null;
+function stopElevenLabsAudio(){
+  if(_elAbort){try{_elAbort.abort()}catch(_){}_elAbort=null}
+  if(_elAudio){
+    try{_elAudio.pause();_elAudio.src=''}catch(_){}
+    _elAudio=null;
+  }
+  if(_elAudioUrl){
+    try{URL.revokeObjectURL(_elAudioUrl)}catch(_){}
+    _elAudioUrl=null;
+  }
+}
 function stopSpeak(){
   speaking=false;
+  clearTimeout(_speakWatch);
+  stopElevenLabsAudio();
   try{if('speechSynthesis' in window)speechSynthesis.cancel()}catch(e){}
   setState(resolveAmbientState());
 }
@@ -1375,33 +1389,89 @@ A.testVoice=function(){
   say('Olá! Eu sou '+activeName()+'.',true);
 };
 let _speakWatch=null;
+function speakBrowserFallback(cleanSpeech){
+  if(!('speechSynthesis' in window)){speaking=false;setMood('speaking',1800);return}
+  try{
+    clearTimeout(_speakWatch);
+    const wasBusy=speechSynthesis.speaking||speechSynthesis.pending;
+    if(wasBusy)speechSynthesis.cancel();
+    const finishSpeak=()=>{clearTimeout(_speakWatch);speaking=false;if(curState==='speaking')setState(resolveAmbientState())};
+    const speakNow=()=>{
+      const u=new SpeechSynthesisUtterance(cleanSpeech);
+      const {voice,preset}=pickVoiceForSlot(S.voiceSlot||0);
+      if(voice)u.voice=voice;
+      u.lang=(voice&&voice.lang)||'pt-BR';
+      const mascotOffset=S.profile.mascot==='bibi'?0.05:0;
+      u.pitch=Math.max(0.7,Math.min(1.4,preset.pitch+mascotOffset));
+      u.rate=preset.rate;
+      speaking=true;
+      setState('speaking');
+      u.onend=finishSpeak;
+      u.onerror=finishSpeak;
+      _speakWatch=setTimeout(finishSpeak,Math.max(3200,cleanSpeech.length*95));
+      speechSynthesis.speak(u);
+    };
+    if(wasBusy)setTimeout(speakNow,45);else speakNow();
+  }catch(e){speaking=false;setMood('speaking',1800)}
+}
+async function speakElevenLabs(cleanSpeech,apiKey,voiceId){
+  stopElevenLabsAudio();
+  try{if('speechSynthesis' in window)speechSynthesis.cancel()}catch(_){}
+  const ctrl=new AbortController();
+  _elAbort=ctrl;
+  const finishSpeak=()=>{
+    clearTimeout(_speakWatch);
+    stopElevenLabsAudio();
+    speaking=false;
+    if(curState==='speaking')setState(resolveAmbientState());
+  };
+  speaking=true;
+  setState('speaking');
+  _speakWatch=setTimeout(finishSpeak,Math.max(8000,cleanSpeech.length*130));
+  try{
+    const url='https://api.elevenlabs.io/v1/text-to-speech/'+encodeURIComponent(voiceId)+'?output_format=mp3_44100_128';
+    const res=await fetch(url,{
+      method:'POST',
+      signal:ctrl.signal,
+      headers:{
+        'Content-Type':'application/json',
+        'Accept':'audio/mpeg',
+        'xi-api-key':apiKey
+      },
+      body:JSON.stringify({
+        text:cleanSpeech,
+        model_id:'eleven_multilingual_v2',
+        voice_settings:{stability:0.5,similarity_boost:0.75,style:0.0,use_speaker_boost:true}
+      })
+    });
+    if(!res.ok)throw new Error('ElevenLabs HTTP '+res.status);
+    const blob=await res.blob();
+    if(ctrl.signal.aborted||S.muted){finishSpeak();return}
+    const objUrl=URL.createObjectURL(blob);
+    _elAudioUrl=objUrl;
+    const audio=new Audio(objUrl);
+    _elAudio=audio;
+    audio.onended=finishSpeak;
+    audio.onerror=()=>{stopElevenLabsAudio();speakBrowserFallback(cleanSpeech)};
+    await audio.play();
+  }catch(e){
+    if(ctrl.signal.aborted)return;
+    stopElevenLabsAudio();
+    speakBrowserFallback(cleanSpeech);
+  }
+}
 function say(text,speakIt){
   const fwSay=$('#fwp-say');if(fwSay)fwSay.textContent=text;
-  if(!S.muted&&speakIt!==false&&'speechSynthesis' in window){
-    try{
-      clearTimeout(_speakWatch);
-      const cleanSpeech=String(text||'').replace(/[*#`•_]+/g,' ').replace(/\s+/g,' ').trim();
-      if(!cleanSpeech)return;
-      const wasBusy=speechSynthesis.speaking||speechSynthesis.pending;
-      if(wasBusy)speechSynthesis.cancel();
-      const finishSpeak=()=>{clearTimeout(_speakWatch);speaking=false;if(curState==='speaking')setState(resolveAmbientState())};
-      const speakNow=()=>{
-        const u=new SpeechSynthesisUtterance(cleanSpeech);
-        const {voice,preset}=pickVoiceForSlot(S.voiceSlot||0);
-        if(voice)u.voice=voice;
-        u.lang=(voice&&voice.lang)||'pt-BR';
-        const mascotOffset=S.profile.mascot==='bibi'?0.05:0;
-        u.pitch=Math.max(0.7,Math.min(1.4,preset.pitch+mascotOffset));
-        u.rate=preset.rate;
-        speaking=true;
-        setState('speaking');
-        u.onend=finishSpeak;
-        u.onerror=finishSpeak;
-        _speakWatch=setTimeout(finishSpeak,Math.max(3200,cleanSpeech.length*95));
-        speechSynthesis.speak(u);
-      };
-      if(wasBusy)setTimeout(speakNow,45);else speakNow();
-    }catch(e){speaking=false;setMood('speaking',1800)}
+  if(!S.muted&&speakIt!==false){
+    const cleanSpeech=String(text||'').replace(/[*#`•_]+/g,' ').replace(/\s+/g,' ').trim();
+    if(!cleanSpeech)return;
+    const elKey=(S.keys&&S.keys.elevenlabs||'').trim();
+    const elVoice=(S.keys&&S.keys.elevenlabsVoiceId||'').trim();
+    if(elKey&&elVoice){
+      speakElevenLabs(cleanSpeech,elKey,elVoice);
+      return;
+    }
+    speakBrowserFallback(cleanSpeech);
   }
 }
 function listen(){
@@ -2448,7 +2518,7 @@ function schedulePush(){
 async function pushCloud(silent){
   if(!cloudOn())return false;
   try{
-    const clean=Object.assign({},S,{keys:{groq:'',gemini:'',sbUrl:S.keys.sbUrl,sbKey:S.keys.sbKey},chat:[]});
+    const clean=Object.assign({},S,{keys:{groq:'',gemini:'',elevenlabs:'',elevenlabsVoiceId:S.keys.elevenlabsVoiceId||'',sbUrl:S.keys.sbUrl,sbKey:S.keys.sbKey},chat:[]});
     const res=await fetchWithTimeout(S.keys.sbUrl.replace(/\/$/,'')+'/rest/v1/nexus_sync',{
       method:'POST',
       headers:{
@@ -2541,14 +2611,24 @@ window.addEventListener('storage',e=>{
 A.saveKeys=function(){
   const u=val('sb-url').trim(),k=val('sb-key').trim();
   const g=val('k-groq').trim(),gm=val('k-gemini').trim();
+  const el=val('k-elevenlabs').trim(),elv=val('k-elevenlabs-vid').trim();
   if(u!==undefined&&document.getElementById('sb-url'))S.keys.sbUrl=u;
   if(k!==undefined&&document.getElementById('sb-key'))S.keys.sbKey=k;
   saveGlobalCloudCfg(S.keys.sbUrl,S.keys.sbKey);
   if(document.getElementById('k-groq'))S.keys.groq=g;
   if(document.getElementById('k-gemini'))S.keys.gemini=gm;
+  if(document.getElementById('k-elevenlabs'))S.keys.elevenlabs=el;
+  if(document.getElementById('k-elevenlabs-vid'))S.keys.elevenlabsVoiceId=elv;
   save();
   toast('Configurações salvas');
   if(curTab==='settings')renderSettings();
+};
+A.testElevenLabs=async function(){
+  const el=(S.keys&&S.keys.elevenlabs||'').trim();
+  const elv=(S.keys&&S.keys.elevenlabsVoiceId||'').trim();
+  if(!el||!elv){toast('Informe a API Key e o Código da Voz ElevenLabs');return}
+  toast('Testando voz ElevenLabs...');
+  say('Olá! Voz oficial da ElevenLabs integrada com sucesso.',true);
 };
 A.testCloud=async function(){
   if(!S.keys.sbUrl||!S.keys.sbKey){toast('Informe URL e Anon Key');return}
@@ -2837,7 +2917,7 @@ A.logout=function(){
   persistNow();renderDrawer();render();showGoogleAuthGate();toast('Conta Google desconectada');
 };
 A.genCode=function(){
-  const clean=Object.assign({},S,{keys:{groq:'',gemini:'',sbUrl:S.keys.sbUrl,sbKey:S.keys.sbKey}});
+  const clean=Object.assign({},S,{keys:{groq:'',gemini:'',elevenlabs:'',elevenlabsVoiceId:S.keys.elevenlabsVoiceId||'',sbUrl:S.keys.sbUrl,sbKey:S.keys.sbKey}});
   const code=btoa(unescape(encodeURIComponent(JSON.stringify(clean))));
   sheet(`<h3>Código de Sincronização</h3><p class="muted">Use este código ou arquivo .nexus para restaurar seus dados em outro aparelho.</p>
   <div class="code" id="sync-code-box">${esc(code)}</div>
@@ -4010,7 +4090,9 @@ function renderSettings(){
   <section class="glass pad"><div class="sec-t">${ic('brain',16)} Inteligência (chaves gratuitas)</div>
    <label class="lb">Groq API Key (começa com gsk_, em console.groq.com)</label><input id="k-groq" class="in" type="password" value="${esc(k.groq)}">
    <label class="lb" style="margin-top:10px">Google Gemini API Key (começa com AIza, em aistudio.google.com)</label><input id="k-gemini" class="in" type="password" value="${esc(k.gemini)}">
-   <div class="row wrap" style="margin-top:12px"><button class="btn primary grow" onclick="A.saveKeys()">Salvar chaves</button><button class="btn grow" onclick="A.testKeys()">Testar chaves</button></div>
+   <label class="lb" style="margin-top:10px">ElevenLabs API Key (voz oficial)</label><input id="k-elevenlabs" class="in" type="password" value="${esc(k.elevenlabs||'')}">
+   <label class="lb" style="margin-top:10px">ElevenLabs Código da Voz (Voice ID)</label><input id="k-elevenlabs-vid" class="in mono" value="${esc(k.elevenlabsVoiceId||'')}">
+   <div class="row wrap" style="margin-top:12px"><button class="btn primary grow" onclick="A.saveKeys()">Salvar chaves</button><button class="btn grow" onclick="A.testKeys()">Testar IA</button><button class="btn grow" onclick="A.testElevenLabs()">Testar Voz</button></div>
    <p class="muted" style="font-size:12px">As chaves ficam somente neste aparelho e não são sincronizadas. Sem chaves, o assistente usa IA gratuita automática e regras offline.</p></section>
   </div></div>`;
   updateInstallButtons();
