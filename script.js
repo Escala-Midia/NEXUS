@@ -1,11 +1,11 @@
 'use strict';
 /* ===================== CORE ===================== */
-const APP_VERSION='7.6.1';
+const APP_VERSION='7.6.3';
 const KEY='nexus_os_v2';
 const CLOUD_CFG_KEY='nexus_os_cloud_cfg_v1';
 const GOOGLE_AUTH_KEY='nexus_os_google_auth_v1';
 const GOOGLE_VAULT_PREFIX='nexus_os_gvault_v1_';
-const DEFAULT_GOOGLE_CLIENT_ID='';
+const DEFAULT_GOOGLE_CLIENT_ID='93389292119-v4ka8g8a1orrvki9h4qr959t4cj0mcp8.apps.googleusercontent.com';
 function getGoogleClientId(){
   try{
     const s=JSON.parse(localStorage.getItem(GOOGLE_AUTH_KEY)||'{}');
@@ -184,6 +184,7 @@ function loadState(){
       const rk=r.keys||{};const gc=getGlobalCloudCfg();
       if(!rk.sbUrl&&gc.sbUrl)rk.sbUrl=gc.sbUrl;if(!rk.sbKey&&gc.sbKey)rk.sbKey=gc.sbKey;
       if(!rk.sbUrl)delete rk.sbUrl;if(!rk.sbKey)delete rk.sbKey;
+      if(!rk.googleClientId)rk.googleClientId=getGoogleClientId();
       return Object.assign(d,r,{
         names:Object.assign(d.names,r.names||{}),
         keys:Object.assign(d.keys,rk),
@@ -2674,6 +2675,12 @@ function initGoogleIdentityServices(){
     if(slot)slot.innerHTML='';
     const fb=document.getElementById('gauth-quick-btn');
     if(fb)fb.style.display='flex';
+    if(cid&&!(window.google&&google.accounts&&google.accounts.id)){
+      clearTimeout(initGoogleIdentityServices._t);
+      initGoogleIdentityServices._t=setTimeout(()=>{
+        if(!isGoogleSignedIn())initGoogleIdentityServices();
+      },450);
+    }
   }
 }
 async function handleGoogleCredentialResponse(response){
