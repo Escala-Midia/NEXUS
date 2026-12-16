@@ -33,6 +33,10 @@
       <button id="menu-btn" class="icon-btn" aria-label="Abrir menu"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg></button>
       <div class="brand"><b data-name>NEXUS</b> OS<small data-name>NEXUS</small></div>
       <button class="icon-btn sm" onclick="openGlobalSearch()" title="Busca global (finanças, agenda e cérebro)" aria-label="Busca global"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+      <button id="perf-mode-btn" class="btn sm perf-toggle-btn" onclick="A.togglePerformanceMode()" title="Alternar entre Modo Normal e Modo Desempenho">
+        <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>
+        <span class="perf-btn-lbl">Desempenho</span>
+      </button>
       <button class="btn sm" onclick="enterIdleMode()" title="Modo Celular Inativo (congela o app e economiza CPU)">
         <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
         <span class="idle-btn-lbl">Inativo</span>
@@ -78,6 +82,167 @@
     <input id="fwp-in" class="in" style="min-height:40px;font-size:13.5px" placeholder="Mensagem rápida..." autocomplete="off" oninput="if(!speaking)setMood('typing',1500)" onfocus="if(!speaking)setMood('typing',1500)">
     <button class="icon-btn sm primary" aria-label="Enviar"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg></button>
   </form>
+</div>
+
+<!-- Tela Modo Desempenho Neural -->
+<div id="perf-screen" class="hidden" aria-label="Modo Desempenho">
+  <div class="perf-bg-circuit" aria-hidden="true"></div>
+  <header class="perf-top">
+    <button type="button" class="icon-btn sm" onclick="openDrawer()" aria-label="Abrir menu">
+      <svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+    </button>
+    <div class="perf-brand">
+      <b data-name>NEXUS</b>
+      <span class="perf-badge">DESEMPENHO</span>
+    </div>
+    <div class="row" style="gap:8px;margin-left:auto">
+      <button type="button" class="btn perf-switch-btn" onclick="A.togglePerformanceMode()">
+        <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>
+        <span>Mudar Modo</span>
+      </button>
+      <div id="perf-avatar" class="perf-avatar" onclick="go('settings');A.setPerformanceMode(false)" title="Perfil"></div>
+    </div>
+  </header>
+
+  <div class="perf-header-info">
+    <div class="perf-title">MODO DESEMPENHO ATIVO</div>
+    <div class="perf-subtitle">Processamento Neural de High Performance &bull; IA Integrada</div>
+    <div class="perf-pill" id="perf-top-pill">Latência: <span id="perf-lat-top">8ms</span> &bull; IA Ultra &bull; Otimizado</div>
+  </div>
+
+  <div class="perf-stage" id="perf-stage">
+    <div class="perf-sonar s1"></div>
+    <div class="perf-sonar s2"></div>
+    <div class="perf-sonar s3"></div>
+    <div class="perf-brain-wrap" id="perf-brain-wrap" onclick="listen()" title="Toque para falar">
+      <svg class="perf-brain-svg" viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <radialGradient id="pbCoreGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="var(--neon)" stop-opacity="0.38"/>
+            <stop offset="55%" stop-color="var(--neon)" stop-opacity="0.10"/>
+            <stop offset="100%" stop-color="var(--neon)" stop-opacity="0"/>
+          </radialGradient>
+          <filter id="pbGlow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="2.6" result="blur"/>
+            <feMerge>
+              <feMergeNode in="blur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+        </defs>
+        <circle cx="130" cy="130" r="112" fill="url(#pbCoreGlow)" class="pb-aura"/>
+        <!-- Hemisfério Esquerdo -->
+        <g class="pb-hemi pb-left" filter="url(#pbGlow)" stroke="var(--neon)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M124 44 C104 42, 86 50, 76 64 C62 68, 52 82, 54 98 C44 108, 42 126, 50 140 C44 156, 52 176, 68 184 C76 202, 96 214, 118 212 L124 206 Z" stroke-width="2.6" fill="rgba(var(--neon-rgb),0.06)"/>
+          <!-- Trilhas de circuito esquerdo -->
+          <path d="M124 62 H104 L92 74 H74" stroke-width="1.8"/>
+          <path d="M124 82 H96 L84 94 H62" stroke-width="1.8"/>
+          <path d="M124 104 H88 L74 118 H54" stroke-width="1.8"/>
+          <path d="M124 126 H92 L78 140 H56" stroke-width="1.8"/>
+          <path d="M124 148 H98 L82 164 H64" stroke-width="1.8"/>
+          <path d="M124 170 H102 L90 182 H76" stroke-width="1.8"/>
+          <path d="M124 190 H106 L96 200" stroke-width="1.8"/>
+          <path d="M104 62 V82 M88 104 V126 M98 148 V170 M74 74 V94 M68 118 V140" stroke-width="1.4" opacity="0.85"/>
+          <!-- Nós sinápticos esquerdos -->
+          <circle cx="104" cy="62" r="2.6" fill="#fff"/>
+          <circle cx="74" cy="74" r="2.4" fill="var(--neon)"/>
+          <circle cx="96" cy="82" r="2.6" fill="#fff"/>
+          <circle cx="62" cy="94" r="2.4" fill="var(--neon)"/>
+          <circle cx="88" cy="104" r="2.8" fill="#fff"/>
+          <circle cx="54" cy="118" r="2.4" fill="var(--neon)"/>
+          <circle cx="92" cy="126" r="2.8" fill="#fff"/>
+          <circle cx="56" cy="140" r="2.4" fill="var(--neon)"/>
+          <circle cx="98" cy="148" r="2.8" fill="#fff"/>
+          <circle cx="64" cy="164" r="2.4" fill="var(--neon)"/>
+          <circle cx="102" cy="170" r="2.6" fill="#fff"/>
+          <circle cx="76" cy="182" r="2.4" fill="var(--neon)"/>
+          <circle cx="96" cy="200" r="2.4" fill="#fff"/>
+        </g>
+        <!-- Hemisfério Direito -->
+        <g class="pb-hemi pb-right" filter="url(#pbGlow)" stroke="var(--neon)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M136 44 C156 42, 174 50, 184 64 C198 68, 208 82, 206 98 C216 108, 218 126, 210 140 C216 156, 208 176, 192 184 C184 202, 164 214, 142 212 L136 206 Z" stroke-width="2.6" fill="rgba(var(--neon-rgb),0.06)"/>
+          <!-- Trilhas de circuito direito -->
+          <path d="M136 62 H156 L168 74 H186" stroke-width="1.8"/>
+          <path d="M136 82 H164 L176 94 H198" stroke-width="1.8"/>
+          <path d="M136 104 H172 L186 118 H206" stroke-width="1.8"/>
+          <path d="M136 126 H168 L182 140 H204" stroke-width="1.8"/>
+          <path d="M136 148 H162 L178 164 H196" stroke-width="1.8"/>
+          <path d="M136 170 H158 L170 182 H184" stroke-width="1.8"/>
+          <path d="M136 190 H154 L164 200" stroke-width="1.8"/>
+          <path d="M156 62 V82 M172 104 V126 M162 148 V170 M186 74 V94 M192 118 V140" stroke-width="1.4" opacity="0.85"/>
+          <!-- Nós sinápticos direitos -->
+          <circle cx="156" cy="62" r="2.6" fill="#fff"/>
+          <circle cx="186" cy="74" r="2.4" fill="var(--neon)"/>
+          <circle cx="164" cy="82" r="2.6" fill="#fff"/>
+          <circle cx="198" cy="94" r="2.4" fill="var(--neon)"/>
+          <circle cx="172" cy="104" r="2.8" fill="#fff"/>
+          <circle cx="206" cy="118" r="2.4" fill="var(--neon)"/>
+          <circle cx="168" cy="126" r="2.8" fill="#fff"/>
+          <circle cx="204" cy="140" r="2.4" fill="var(--neon)"/>
+          <circle cx="162" cy="148" r="2.8" fill="#fff"/>
+          <circle cx="196" cy="164" r="2.4" fill="var(--neon)"/>
+          <circle cx="158" cy="170" r="2.6" fill="#fff"/>
+          <circle cx="184" cy="182" r="2.4" fill="var(--neon)"/>
+          <circle cx="164" cy="200" r="2.4" fill="#fff"/>
+        </g>
+        <!-- Fenda Central Sináptica -->
+        <line x1="130" y1="44" x2="130" y2="212" stroke="var(--neon)" stroke-width="2.2" stroke-dasharray="4 3" filter="url(#pbGlow)"/>
+        <circle cx="130" cy="94" r="3.4" fill="#fff" filter="url(#pbGlow)"/>
+        <circle cx="130" cy="130" r="4.2" fill="#fff" filter="url(#pbGlow)"/>
+        <circle cx="130" cy="166" r="3.4" fill="#fff" filter="url(#pbGlow)"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="perf-feedback">
+    <div class="perf-status-text" id="perf-status-text">Pronto... Fale ou digite algo</div>
+    <div class="perf-reply-preview" id="perf-reply-preview"></div>
+    <div class="perf-wave" id="perf-wave" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+  </div>
+
+  <div class="perf-metrics">
+    <div><span>Latência:</span><b id="perf-lat-card">8ms</b></div>
+    <div><span>Resposta</span><b>Instantânea</b></div>
+    <div><span>IA</span><b>Otimizada</b></div>
+    <div><span>Processamento</span><b>Local + Nuvem</b></div>
+  </div>
+
+  <form class="perf-input-bar" onsubmit="return A.perfSend(event)">
+    <button type="button" class="icon-btn sm js-mic perf-mic-btn" onclick="listen()" aria-label="Falar por áudio">
+      <svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+    </button>
+    <input id="perf-in" class="perf-in" placeholder="Digite uma mensagem ou fale com o Nexus..." autocomplete="off">
+    <button type="submit" class="perf-send-btn" aria-label="Enviar">
+      <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
+  </form>
+
+  <nav class="perf-bnav" aria-label="Navegação rápida">
+    <button type="button" onclick="A.setPerformanceMode(false);go('chat')">
+      <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span>Painel</span>
+    </button>
+    <button type="button" onclick="A.setPerformanceMode(false)">
+      <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+      <span>Modo Normal</span>
+    </button>
+    <button type="button" class="active">
+      <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>
+      <span>Desempenho</span>
+    </button>
+    <button type="button" onclick="A.setPerformanceMode(false);go('brain')">
+      <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="2.5"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+      <span>Cérebro</span>
+    </button>
+    <button type="button" onclick="A.setPerformanceMode(false);go('settings')">
+      <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+      <span>Config</span>
+    </button>
+  </nav>
 </div>
 
 <!-- Tela AMOLED de Celular Inativo (StandBy Launcher) -->
