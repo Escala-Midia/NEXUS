@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nexus-os-v7.7.0';
+const CACHE_NAME = 'nexus-os-v7.8.0';
 const ASSETS = [
   './',
   './index.html',
@@ -10,7 +10,13 @@ const ASSETS = [
   './icon-512.png',
   './icon.svg',
   './midia.webp',
-  './ebd.webp'
+  './ebd.webp',
+  './nexus-core/config.js',
+  './nexus-core/user-scope.js',
+  './nexus-core/memory-store.js',
+  './nexus-core/integrations-hub.js',
+  './nexus-core/custom-model-bridge.js',
+  './nexus-core/nexus-orchestrator.js'
 ];
 
 self.addEventListener('install', e => {
